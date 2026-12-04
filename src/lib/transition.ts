@@ -9,5 +9,13 @@ export function smoothly(change: () => void) {
     return
   }
   // the change is drawn at once inside the fade (waiting for a frame here would freeze the screen)
-  document.startViewTransition(() => flushSync(change))
+  quiet(document.startViewTransition(() => flushSync(change)))
+}
+
+/** a fade the browser skips (tab in the background, another fade started) is fine: don't report it as an error */
+export function quiet(t: ViewTransition) {
+  const ignore = () => {}
+  t.ready.catch(ignore)
+  t.updateCallbackDone.catch(ignore)
+  return t.finished.catch(ignore)
 }

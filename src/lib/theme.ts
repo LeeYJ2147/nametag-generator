@@ -2,6 +2,7 @@
 // index.html sets the class before the page paints, so there is no white flash.
 import { useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
+import { quiet } from './transition'
 
 export type Theme = 'light' | 'dark'
 const EVENT = 'nametag-theme-applied'
@@ -33,7 +34,7 @@ export function applyTheme(t: Theme) {
     }
     const done = () => requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')))
     // the whole screen fades softly from old to new (index.css sets the length); older browsers just switch
-    if (document.startViewTransition) document.startViewTransition(() => flip(true)).finished.finally(done)
+    if (document.startViewTransition) void quiet(document.startViewTransition(() => flip(true))).then(done)
     else {
       flip(false)
       done()

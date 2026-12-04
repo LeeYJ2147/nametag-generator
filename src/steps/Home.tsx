@@ -228,37 +228,45 @@ function LanguagePicker() {
       >
         <Globe size={16} className="text-sub" />
         {current?.label}
-        <ChevronDown size={14} className={cx('text-muted transition-transform', open && 'rotate-180')} />
+        <ChevronDown size={14} className={cx('text-muted transition-transform duration-300', open && 'rotate-180')} />
       </button>
-      {open && (
-        <ul
-          role="listbox"
-          aria-label={s.home.language}
-          className="absolute top-full right-0 z-30 mt-1.5 max-h-[min(70vh,520px)] w-48 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-[0_8px_28px_rgba(0,0,0,0.14)]"
-        >
-          {LANGS.map((l) => {
-            const on = l.id === lang
-            return (
-              <li key={l.id}>
-                <button
-                  type="button"
-                  role="option"
-                  lang={l.id}
-                  aria-selected={on}
-                  onClick={() => {
-                    setOpen(false)
-                    if (!on) smoothly(() => setLang(l.id))
-                  }}
-                  className={cx('flex h-9 w-full items-center justify-between rounded-lg px-3 text-left text-[14px] hover:bg-panel', on ? 'font-semibold text-ink' : 'text-sub')}
-                >
-                  {l.label}
-                  {on && <Check size={15} className="text-accent" />}
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+      {/* always in the page so it can open and close softly: it grows out of the button, the names follow one after another */}
+      <ul
+        role="listbox"
+        aria-label={s.home.language}
+        inert={!open}
+        className={cx(
+          'absolute top-full right-0 z-30 mt-1.5 max-h-[min(70vh,520px)] w-48 origin-top-right overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-[0_12px_32px_rgba(0,0,0,0.14)]',
+          'transition-[opacity,translate,scale,visibility] duration-200 ease-[cubic-bezier(.2,.8,.2,1)]',
+          open ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible -translate-y-1 scale-[0.96] opacity-0',
+        )}
+      >
+        {LANGS.map((l, i) => {
+          const on = l.id === lang
+          return (
+            <li
+              key={l.id}
+              className={cx('transition-[opacity,translate] duration-300 ease-out', open ? 'translate-y-0 opacity-100' : '-translate-y-0.5 opacity-0')}
+              style={{ transitionDelay: open ? `${40 + i * 16}ms` : '0ms' }}
+            >
+              <button
+                type="button"
+                role="option"
+                lang={l.id}
+                aria-selected={on}
+                onClick={() => {
+                  setOpen(false)
+                  if (!on) smoothly(() => setLang(l.id))
+                }}
+                className={cx('flex h-9 w-full items-center justify-between rounded-lg px-3 text-left text-[14px] transition-colors hover:bg-panel', on ? 'font-semibold text-ink' : 'text-sub')}
+              >
+                {l.label}
+                {on && <Check size={15} className="text-accent" />}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
     </div>
   )
 }

@@ -572,42 +572,16 @@ function Layers_() {
 
 // ---- centre: the editing area (one face, or both side by side) -------------------------------
 
-/** soft entrance: the editor slides in from the side of the face it is coming to */
-function useEnter(ref: React.RefObject<HTMLDivElement | null>, key: number, from: number) {
-  const first = useRef(true)
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const dx = first.current ? 0 : from * 28
-    first.current = false
-    el.animate(
-      [
-        { opacity: 0, transform: `translateX(${dx}px) scale(0.985)` },
-        { opacity: 1, transform: 'none' },
-      ],
-      { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' },
-    )
-  }, [ref, key, from])
-}
-
 function EditorArea() {
   const project = useStore((st) => st.project)
   const faceIndex = useStore((st) => st.ui.faceIndex)
   const editLayout = useStore((st) => st.ui.editLayout)
   const faces = project.faces.slice(0, faceCount(project.spec))
   const side = faces.length > 1 && editLayout === 'side'
-  const ref = useRef<HTMLDivElement>(null)
-  // in one-face mode the editor glides in when the face changes (back comes from the right, front from the left)
-  useEnter(ref, side ? -1 : faceIndex, faceIndex === 1 ? 1 : -1)
-  if (!side) {
-    return (
-      <div ref={ref} className="h-full">
-        <EditorCanvas />
-      </div>
-    )
-  }
+  // one face: the editor itself softly changes face (the workspace never moves)
+  if (!side) return <EditorCanvas />
   return (
-    <div ref={ref} className="flex h-full">
+    <div className="flex h-full">
       {faces.map((f, i) => (
         <div key={i} className={cx('relative min-w-0 flex-1', i > 0 && 'border-l border-line')}>
           {i === faceIndex ? <EditorCanvas /> : <OtherFace index={i} />}

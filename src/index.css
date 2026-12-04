@@ -73,6 +73,9 @@
   input, select, textarea, button { font: inherit; color: inherit; letter-spacing: inherit; }
   ::selection { background: color-mix(in srgb, var(--color-accent) 30%, transparent); }
   input[type="range"] { accent-color: var(--color-accent); }
+  /* anything that can be clicked shows the hand, so people know it is a button */
+  button, [role="button"], [role="option"], [role="tab"], [role="menuitem"], a[href], label:has(input[type="checkbox"], input[type="radio"], input[type="file"]), select, summary, input[type="checkbox"], input[type="radio"], input[type="range"], input[type="color"] { cursor: pointer; }
+  button:disabled, [aria-disabled="true"], select:disabled, input:disabled { cursor: default; }
 }
 
 .checker {

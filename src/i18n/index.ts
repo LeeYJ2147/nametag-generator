@@ -44,7 +44,8 @@ function pick(): string {
 }
 
 type Bag = Record<string, unknown>
-const isBag = (v: unknown): v is Bag => typeof v === 'object' && v !== null && !Array.isArray(v)
+// only plain { } objects are walked; patterns (/…/), functions and the like are kept as they are
+const isBag = (v: unknown): v is Bag => typeof v === 'object' && v !== null && Object.getPrototypeOf(v) === Object.prototype
 const copy = (v: unknown): unknown => (Array.isArray(v) ? v.map(copy) : isBag(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)])) : v)
 /** make `into` hold `from`, keeping every object and list in place (code that kept a part of `s` sees the change too) */
 function fillIn(into: Bag, from: Bag) {

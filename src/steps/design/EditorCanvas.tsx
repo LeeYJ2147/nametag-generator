@@ -57,6 +57,15 @@ export function EditorCanvas() {
   const drag = useRef<Drag | null>(null)
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
 
+  // switching faces: the workspace stays still, only the card softly fades to the other face
+  const cardRef = useRef<HTMLDivElement>(null)
+  const shownFace = useRef(ui.faceIndex)
+  useLayoutEffect(() => {
+    if (shownFace.current === ui.faceIndex) return
+    shownFace.current = ui.faceIndex
+    cardRef.current?.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' })
+  }, [ui.faceIndex])
+
   useLayoutEffect(() => {
     const el = wrapRef.current
     if (!el) return
@@ -335,6 +344,7 @@ export function EditorCanvas() {
     >
       <div data-workspace="1" className="flex min-h-full min-w-full items-center justify-center p-6">
         <div
+          ref={cardRef}
           className="relative touch-none select-none"
           style={{ width: cw, height: ch, cursor: ui.panImage ? 'grab' : 'default' }}
           onPointerDown={onPointerDown}

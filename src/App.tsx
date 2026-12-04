@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Check as CheckIcon, ChevronLeft, ChevronRight, CircleHelp, FilePlus2, FolderOpen, Lock, Moon, MoreHorizontal, Redo2, Sun, Undo2 } from 'lucide-react'
+import { Check as CheckIcon, ChevronLeft, ChevronRight, FilePlus2, FolderOpen, Lock, Moon, MoreHorizontal, Redo2, Sun, Undo2 } from 'lucide-react'
 import { s, useLang } from './i18n'
 import { smoothly } from './lib/transition'
 import { useStore, restoreAutosave, startAutosave, type Step } from './store/useStore'
@@ -124,11 +124,9 @@ function TopBar() {
           <Redo2 size={18} />
         </IconButton>
         <span className="mx-1 h-5 w-px bg-line" />
-        {/* wide window: everything in a row; narrow: help, light/dark, new and open go into "more" */}
+        {/* wide window: everything in a row; narrow: light/dark, new and open go into "more".
+            The how-to tour lives on the intro page only: each work screen explains itself where it is used. */}
         <span className="hidden items-center gap-1 xl:flex">
-          <IconButton label={s.app.help} onClick={() => useStore.getState().setUI({ tutorial: 0 })}>
-            <CircleHelp size={18} />
-          </IconButton>
           <ThemeToggle />
           <IconButton label={s.app.new} onClick={newFile}>
             <FilePlus2 size={18} />
@@ -183,7 +181,6 @@ function MoreMenu() {
     fn()
   }
   const items: [ReactNode, string, () => void][] = [
-    [<CircleHelp key="h" size={16} />, s.app.help, () => setUI({ tutorial: 0 })],
     [theme === 'dark' ? <Sun key="t" size={16} /> : <Moon key="t" size={16} />, theme === 'dark' ? s.app.toLight : s.app.toDark, () => setUI({ theme: theme === 'dark' ? 'light' : 'dark' })],
     [<FilePlus2 key="n" size={16} />, s.app.new, newFile],
     [<FolderOpen key="o" size={16} />, s.app.open, () => void openFile()],
