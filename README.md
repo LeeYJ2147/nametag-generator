@@ -3,8 +3,8 @@
 엑셀이나 CSV 명단으로 명찰을 한 번에 만들어 PDF로 저장하거나 바로 인쇄하는 웹 앱입니다.
 설치할 것이 없고, 명단과 사진은 브라우저 밖으로 나가지 않습니다(서버로 보내지 않음).
 
-- 웹 주소: https://leeyj2147.github.io/nametag-generator/
-- 인터넷이 없는 곳에서 쓸 때: `nametag-offline.html` 파일 하나를 받아 더블클릭합니다. https://leeyj2147.github.io/nametag-generator/nametag-offline.html 에서 받을 수 있습니다(열린 화면에서 Ctrl+S로 저장). 오프라인 파일에는 글꼴이 프리텐다드(보통·굵게)만 들어 있습니다.
+- 웹 주소: https://namefill.org/ (예전 주소 https://leeyj2147.github.io/nametag-generator/ 로 들어와도 이리로 넘어옵니다)
+- 인터넷이 없는 곳에서 쓸 때: `nametag-offline.html` 파일 하나를 받아 더블클릭합니다. https://namefill.org/nametag-offline.html 에서 받을 수 있습니다(열린 화면에서 Ctrl+S로 저장). 오프라인 파일에는 글꼴이 프리텐다드(보통·굵게)만 들어 있습니다.
 
 권장 브라우저: 크롬 또는 엣지 최신 버전.
 
@@ -129,7 +129,7 @@ npm run build:offline  # dist-offline/index.html 한 파일짜리 오프라인�
 - 대표 주소에 처음 온 사람의 브라우저 언어가 다른 언어면, 위쪽에 "View in English" 같은 버튼이 그 사람의 언어로 뜹니다(언어 파일의 `seo.offer`). 화면을 자동으로 바꾸지는 않습니다. 검색 엔진이 대표 주소를 한국어로 읽어야 하기 때문입니다.
 - `index.html`의 `#page-text`는 자바스크립트를 실행하지 않는 검색 로봇(네이버 등)이 읽을 글이고, 위 언어 파일에서 채워집니다. 실제 화면에서는 앱이 바로 덮어씁니다.
 - 링크를 공유했을 때 보이는 그림은 `public/og.png`(한국어)와 `public/og-en.png`(다른 언어 모두)입니다. 다시 그리려면 `scripts/make-og.mjs` 맨 위의 안내를 따르세요.
-- 도메인 연결: 도메인의 DNS에 CNAME `leeyj2147.github.io`(앞에 이름이 붙은 주소)를 추가하거나, A 기록 `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`(도메인 자체)을 추가합니다. 그다음 저장소 Settings → Pages → Custom domain에 적고 "Enforce HTTPS"를 켭니다. 배포 방식은 그대로입니다.
+- 도메인 연결: 도메인의 DNS에 CNAME `leeyj2147.github.io`(앞에 이름이 붙은 주소)를 추가하거나, A 기록 `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`(도메인 자체)을 추가합니다. 그다음 저장소 Settings → Pages → Custom domain에 적고 "Enforce HTTPS"를 켭니다. DNS 확인이 통과한 뒤 GitHub가 보안 인증서를 받아 오는 데 길게는 하루가 걸리고, 그동안 "Enforce HTTPS" 칸은 눌리지 않습니다. 배포 방식은 그대로입니다. 지금 연결된 도메인은 namefill.org(가비아)입니다.
 - `github.io/nametag-generator/` 같은 하위 주소에서는 `robots.txt`를 검색 엔진이 읽지 않습니다(도메인 맨 위에 있어야 함). 지금은 Google Search Console과 네이버 서치어드바이저에 `sitemap.xml` 주소를 직접 제출하면 됩니다. 두 곳에서 받는 확인용 `<meta>` 태그는 `index.html`의 `<head>`에 붙여 넣습니다.
 
 `main` 브랜치에 push하면 GitHub Actions(`.github/workflows/deploy.yml`)가 테스트, 빌드 후 GitHub Pages에 올립니다. 오프라인판도 같이 만들어 `nametag-offline.html`로 함께 올립니다. 저장소 Settings → Pages → Source를 "GitHub Actions"로 한 번 설정해야 합니다.

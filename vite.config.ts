@@ -9,7 +9,7 @@ import { seoPages } from './scripts/seo-pages'
 // The site's address. When a domain is connected, change only this line (keep the / at the end):
 // search engines, link previews, the language pages, robots.txt and sitemap.xml all take it from here
 // (scripts/seo-pages.ts).
-const SITE_URL = 'https://leeyj2147.github.io/nametag-generator/'
+const SITE_URL = 'https://namefill.org/'
 
 // `vite build --mode offline` produces one self-contained HTML file
 // (dist-offline/index.html) that works from a USB stick or shared drive.
