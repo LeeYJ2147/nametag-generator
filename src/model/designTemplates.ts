@@ -4,7 +4,7 @@
 import { lang, s } from '../i18n'
 import { defaultFamily } from '../lib/fonts'
 import { uid } from './defaults'
-import type { El, Face, PhotoEl, ShapeEl, TextEl } from './types'
+import type { El, Face, PhotoEl, QrEl, ShapeEl, TextEl } from './types'
 import type { Fields } from './fieldMatch'
 
 export type { Fields }
@@ -14,7 +14,24 @@ export interface Brand {
   accent: string
 }
 
-export const DEFAULT_BRAND: Brand = { main: '#15803d', accent: '#7f1d1d' }
+// deep navy with a soft gold: calm, easy on the eye, at home at official events
+export const DEFAULT_BRAND: Brand = { main: '#1f3a5f', accent: '#c9a063' }
+
+/** colour pairs offered beside the brand colours, one click each; the first is the default */
+export const PALETTES: Brand[] = [
+  DEFAULT_BRAND,
+  { main: '#1e2f4f', accent: '#e07a5f' }, // navy, coral
+  { main: '#2f5d50', accent: '#d4a373' }, // forest, sand
+  { main: '#44546a', accent: '#7fb3d5' }, // slate, sky
+  { main: '#6d2e46', accent: '#d89a8a' }, // burgundy, rose
+  { main: '#1d5c8c', accent: '#5fb9a8' }, // ocean, mint
+  { main: '#6b8068', accent: '#c8714d' }, // sage, terracotta
+  { main: '#4b3b6b', accent: '#c3a6e0' }, // plum, lilac
+  { main: '#2d3036', accent: '#f2c230' }, // charcoal, yellow
+  { main: '#2453b3', accent: '#ffc83d' }, // royal blue, sunshine (sports days)
+  { main: '#f08a24', accent: '#3fa7d6' }, // tangerine, sky (kids)
+  { main: '#15803d', accent: '#7f1d1d' }, // green, maroon
+]
 
 export const INK = '#191f28'
 export const SUB = '#4e5968'
@@ -138,7 +155,12 @@ export function text(name: string, content: string, x: number, y: number, w: num
   }
 }
 
-function photo(x: number, y: number, w: number, h: number, round: boolean): PhotoEl {
+/** a QR code; its text may hold {column} tokens, filled per person */
+export function qr(name: string, content: string, x: number, y: number, size: number, color: string): QrEl {
+  return { ...elBase(name, x, y, size, size), type: 'qr', text: content, color, background: null }
+}
+
+export function photo(x: number, y: number, w: number, h: number, round: boolean): PhotoEl {
   return { ...elBase(s.defaults.photo, x, y, w, h), type: 'photo', radius: round ? Math.min(w, h) / 2 : 1.5, fit: 'cover' }
 }
 
@@ -237,91 +259,6 @@ export interface DesignTemplate {
 
 const FRONTS: Pick<DesignTemplate, 'id' | 'build'>[] = [
   {
-    // coloured band across the top with the organisation in it
-    id: 'band',
-    build: (cx) => {
-      const { W, H, b, c, f, u } = cx
-      const bandH = H * (cx.land ? 0.3 : 0.24)
-      const els: El[] = [rect(s.tpl.part.band, -b, -b, W + 2 * b, bandH + b, c.main)]
-      if (f.org) els.push(text(f.org, tok(f.org), W * 0.08, bandH * 0.22, W * 0.84, bandH * 0.56, { color: c.onMain, weight: 700 }))
-      els.push(...stack({ ...cx, f: { ...f, org: null } }, W * 0.08, bandH + u * 0.07, W * 0.84, H - bandH - u * 0.16, { name: INK, org: SUB, title: SUB }))
-      return { background: PAPER, elements: els }
-    },
-  },
-  {
-    // thin stripe down the left edge, text set flush left
-    id: 'stripe',
-    build: (cx) => {
-      const { W, H, b, c, u } = cx
-      const sw = Math.max(3, W * 0.055)
-      const x = sw + u * 0.1
-      return {
-        background: PAPER,
-        elements: [
-          rect(s.tpl.part.band, -b, -b, sw + b, H + 2 * b, c.main),
-          rect(s.tpl.part.line, x, H * 0.2, Math.min(12, W * 0.12), 0.9, c.accent),
-          ...stack(cx, x, H * 0.24, W - x - u * 0.1, H * 0.6, { align: 'left', name: INK, org: c.mainText, title: SUB }),
-        ],
-      }
-    },
-  },
-  {
-    // the whole tag in the brand colour, a short accent rule under the name
-    id: 'solid',
-    build: (cx) => {
-      const { W, H, c, f, u } = cx
-      const els: El[] = []
-      const nameH = H * 0.28
-      const nameY = H * 0.36
-      if (f.org) els.push(text(f.org, tok(f.org), W * 0.08, H * 0.14, W * 0.84, H * 0.13, { color: c.onMain, weight: 500, tracking: 40 }))
-      if (f.name) els.push(text(f.name, tok(f.name), W * 0.06, nameY, W * 0.88, nameH, { color: c.onMain, weight: 800 }))
-      els.push(rect(s.tpl.part.line, (W - Math.min(14, W * 0.14)) / 2, nameY + nameH + u * 0.03, Math.min(14, W * 0.14), 1, c.accent, { radius: 0.5 }))
-      if (f.title) els.push(text(f.title, tok(f.title), W * 0.08, H * 0.74, W * 0.84, H * 0.12, { color: c.onMain, weight: 500 }))
-      return { background: c.main, elements: els }
-    },
-  },
-  {
-    // pale brand background with a white card on it
-    id: 'card',
-    build: (cx) => {
-      const { W, H, c, u } = cx
-      const m = u * 0.07
-      return {
-        background: c.mainPale,
-        elements: [
-          rect(s.tpl.part.card, m, m, W - 2 * m, H - 2 * m, PAPER, { radius: Math.min(4, u * 0.06) }),
-          circle(s.tpl.part.dot, W / 2, m + u * 0.1, Math.max(1.2, u * 0.025), c.main),
-          ...stack(cx, m + u * 0.06, m + u * 0.18, W - 2 * m - u * 0.12, H - 2 * m - u * 0.26, { name: INK, org: c.mainText, title: SUB }),
-        ],
-      }
-    },
-  },
-  {
-    // fine double frame and a serif name, for formal events
-    id: 'frame',
-    build: (cx) => {
-      const { W, H, c, u } = cx
-      const m = u * 0.055
-      const m2 = m + 1.2
-      return {
-        background: PAPER,
-        elements: [
-          rect(s.tpl.part.frame, m, m, W - 2 * m, H - 2 * m, null, { stroke: c.main, strokeWidth: 0.7 }),
-          rect(s.tpl.part.frame, m2, m2, W - 2 * m2, H - 2 * m2, null, { stroke: c.main, strokeWidth: 0.25 }),
-          ...stack(cx, m2 + u * 0.08, m2 + u * 0.1, W - 2 * m2 - u * 0.16, H - 2 * m2 - u * 0.2, {
-            name: INK,
-            org: c.mainText,
-            title: SUB,
-            nameFamily: serif(),
-            nameWeight: 700,
-            orgWeight: 500,
-            orgTracking: 120,
-          }),
-        ],
-      }
-    },
-  },
-  {
     // round photo for each person
     id: 'photo',
     build: (cx) => {
@@ -378,128 +315,9 @@ const FRONTS: Pick<DesignTemplate, 'id' | 'build'>[] = [
       }
     },
   },
-  {
-    // the tag split in two: brand block with the organisation, white side with the person
-    id: 'split',
-    build: (cx) => {
-      const { W, H, b, c, f, u } = cx
-      const els: El[] = []
-      if (cx.land) {
-        const bw = W * 0.36
-        els.push(rect(s.tpl.part.band, -b, -b, bw + b, H + 2 * b, c.main))
-        if (f.org) els.push(text(f.org, tok(f.org), u * 0.08, H * 0.2, bw - u * 0.16, H * 0.6, { color: c.onMain, weight: 700, lines: 3, size: Math.round(Math.min(16, bw * 0.55)) }))
-        const tx = bw + u * 0.1
-        els.push(...stack({ ...cx, f: { ...f, org: null } }, tx, H * 0.24, W - tx - u * 0.08, H * 0.52, { align: 'left', name: INK, org: SUB, title: SUB }))
-      } else {
-        const bh = H * 0.38
-        els.push(rect(s.tpl.part.band, -b, -b, W + 2 * b, bh + b, c.main))
-        if (f.org) els.push(text(f.org, tok(f.org), W * 0.1, bh * 0.2, W * 0.8, bh * 0.6, { color: c.onMain, weight: 700, lines: 2 }))
-        els.push(...stack({ ...cx, f: { ...f, org: null } }, W * 0.08, bh + u * 0.1, W * 0.84, H - bh - u * 0.24, { name: INK, org: SUB, title: SUB }))
-      }
-      els.push(rect(s.tpl.part.line, -b, cx.land ? H - 1.6 : H - 1.6, W + 2 * b, 1.6 + b, c.accent))
-      return { background: PAPER, elements: els }
-    },
-  },
-  {
-    // plain white, big name, one short rule
-    id: 'minimal',
-    build: (cx) => {
-      const { W, H, c, f, u } = cx
-      const x = W * 0.09
-      const w = W * 0.82
-      const els: El[] = [circle(s.tpl.part.dot, W - u * 0.12, u * 0.12, Math.max(1.2, u * 0.03), c.accent)]
-      const nameY = H * 0.26
-      const nameH = H * 0.3
-      if (f.name) els.push(text(f.name, tok(f.name), x, nameY, w, nameH, { color: INK, weight: 700, align: 'left' }))
-      els.push(rect(s.tpl.part.line, x, nameY + nameH + u * 0.04, Math.min(16, W * 0.16), 1.1, c.main))
-      let y = nameY + nameH + u * 0.1
-      for (const k of ['title', 'org'] as const) {
-        if (!f[k]) continue
-        els.push(text(f[k]!, tok(f[k]), x, y, w, H * 0.11, { color: k === 'org' ? c.mainText : SUB, weight: k === 'org' ? 600 : 500, align: 'left' }))
-        y += H * 0.12
-      }
-      return { background: PAPER, elements: els }
-    },
-  },
-  {
-    // event pass: dark header with the event name, coloured footer with the role
-    id: 'pass',
-    build: (cx) => {
-      const { W, H, b, c, f, u } = cx
-      const headH = H * 0.2
-      const footH = H * 0.2
-      const els: El[] = [
-        rect(s.tpl.part.band, -b, -b, W + 2 * b, headH + b, c.mainDeep),
-        text(s.tpl.part.event, s.tpl.event, W * 0.08, headH * 0.2, W * 0.84, headH * 0.6, { color: c.onDeep, weight: 700, tracking: 60 }),
-        rect(s.tpl.part.band, -b, H - footH, W + 2 * b, footH + b, c.accent),
-      ]
-      els.push(...stack({ ...cx, f: { ...f, title: null } }, W * 0.08, headH + u * 0.07, W * 0.84, H - headH - footH - u * 0.14, { name: INK, org: SUB, title: SUB, orgFirst: false }))
-      if (f.title) els.push(text(f.title, tok(f.title), W * 0.08, H - footH * 0.8, W * 0.84, footH * 0.6, { color: c.onAccent, weight: 800, tracking: 80 }))
-      return { background: PAPER, elements: els }
-    },
-  },
 ]
 
 const BACKS: Record<string, Build> = {
-  // band moves to the bottom and carries the name
-  band: (cx) => {
-    const { W, H, b, c, f, u } = cx
-    const bandH = H * (cx.land ? 0.3 : 0.24)
-    const els: El[] = [rect(s.tpl.part.band, -b, H - bandH, W + 2 * b, bandH + b, c.main)]
-    els.push(...info({ ...cx, f: { ...f, name: null } }, W * 0.08, u * 0.12, W * 0.84, H - bandH - u * 0.2, { event: INK, sub: SUB, name: INK }))
-    if (f.name) els.push(text(f.name, tok(f.name), W * 0.08, H - bandH * 0.8, W * 0.84, bandH * 0.6, { color: c.onMain, weight: 700 }))
-    return { background: PAPER, elements: els }
-  },
-  // stripe on the other edge
-  stripe: (cx) => {
-    const { W, H, b, c, u } = cx
-    const sw = Math.max(3, W * 0.055)
-    const x = u * 0.12
-    return {
-      background: PAPER,
-      elements: [
-        rect(s.tpl.part.band, W - sw, -b, sw + b, H + 2 * b, c.main),
-        rect(s.tpl.part.line, x, H * 0.2, Math.min(12, W * 0.12), 0.9, c.accent),
-        ...info(cx, x, H * 0.25, W - sw - x - u * 0.1, H * 0.6, { align: 'left', event: INK, sub: SUB, name: c.mainText }),
-      ],
-    }
-  },
-  solid: (cx) => {
-    const { W, H, c, u } = cx
-    const rw = Math.min(14, W * 0.14)
-    return {
-      background: c.main,
-      elements: [
-        rect(s.tpl.part.line, (W - rw) / 2, H * 0.16, rw, 1, c.accent, { radius: 0.5 }),
-        ...info(cx, W * 0.08, H * 0.16 + u * 0.08, W * 0.84, H * 0.68 - u * 0.08, { event: c.onMain, sub: c.onMain, name: c.onMain }),
-      ],
-    }
-  },
-  card: (cx) => {
-    const { W, H, c, u } = cx
-    const m = u * 0.07
-    return {
-      background: c.mainPale,
-      elements: [
-        rect(s.tpl.part.card, m, m, W - 2 * m, H - 2 * m, PAPER, { radius: Math.min(4, u * 0.06) }),
-        circle(s.tpl.part.dot, W / 2, H - m - u * 0.1, Math.max(1.2, u * 0.025), c.main),
-        ...info(cx, m + u * 0.06, m + u * 0.1, W - 2 * m - u * 0.12, H - 2 * m - u * 0.28, { event: INK, sub: SUB, name: c.mainText }),
-      ],
-    }
-  },
-  frame: (cx) => {
-    const { W, H, c, u } = cx
-    const m = u * 0.055
-    const m2 = m + 1.2
-    return {
-      background: PAPER,
-      elements: [
-        rect(s.tpl.part.frame, m, m, W - 2 * m, H - 2 * m, null, { stroke: c.main, strokeWidth: 0.7 }),
-        rect(s.tpl.part.frame, m2, m2, W - 2 * m2, H - 2 * m2, null, { stroke: c.main, strokeWidth: 0.25 }),
-        ...info(cx, m2 + u * 0.08, m2 + u * 0.1, W - 2 * m2 - u * 0.16, H - 2 * m2 - u * 0.2, { event: INK, sub: SUB, name: c.mainText, eventFamily: serif() }),
-      ],
-    }
-  },
   // same bands as the front, no photo
   photo: (cx) => {
     const { W, H, b, c, u } = cx
@@ -540,75 +358,23 @@ const BACKS: Record<string, Build> = {
       ],
     }
   },
-  // the block moves to the other side and holds the event name
-  split: (cx) => {
-    const { W, H, b, c, u } = cx
-    const els: El[] = []
-    if (cx.land) {
-      const bw = W * 0.36
-      els.push(rect(s.tpl.part.band, W - bw, -b, bw + b, H + 2 * b, c.main))
-      els.push(text(s.tpl.part.event, s.tpl.event, W - bw + u * 0.08, H * 0.2, bw - u * 0.16, H * 0.6, { color: c.onMain, weight: 800, lines: 3, size: Math.round(Math.min(16, bw * 0.55)) }))
-      els.push(...info(cx, u * 0.12, H * 0.28, W - bw - u * 0.22, H * 0.44, { align: 'left', event: INK, sub: SUB, name: INK, noEvent: true }))
-    } else {
-      const bh = H * 0.38
-      els.push(rect(s.tpl.part.band, -b, H - bh, W + 2 * b, bh + b, c.main))
-      els.push(text(s.tpl.part.event, s.tpl.event, W * 0.1, H - bh * 0.8, W * 0.8, bh * 0.6, { color: c.onMain, weight: 800, lines: 2 }))
-      els.push(...info(cx, W * 0.08, u * 0.24, W * 0.84, H - bh - u * 0.36, { event: INK, sub: SUB, name: INK, noEvent: true }))
-    }
-    els.push(rect(s.tpl.part.line, -b, -b, W + 2 * b, 1.6 + b, c.accent))
-    return { background: PAPER, elements: els }
-  },
-  minimal: (cx) => {
-    const { W, H, c, f, u } = cx
-    const x = W * 0.09
-    const w = W * 0.82
-    const els: El[] = [circle(s.tpl.part.dot, u * 0.12, u * 0.12, Math.max(1.2, u * 0.03), c.accent)]
-    const evY = H * 0.24
-    const evH = H * 0.24
-    els.push(text(s.tpl.part.event, s.tpl.event, x, evY, w, evH, { color: INK, weight: 800, align: 'left' }))
-    els.push(rect(s.tpl.part.line, x, evY + evH + u * 0.04, Math.min(16, W * 0.16), 1.1, c.main))
-    els.push(text(s.tpl.part.eventSub, s.tpl.eventSub, x, evY + evH + u * 0.1, w, H * 0.11, { color: SUB, weight: 500, align: 'left' }))
-    if (f.name) els.push(text(f.name, tok(f.name), x, H * 0.76, w, H * 0.12, { color: c.mainText, weight: 700, align: 'left' }))
-    return { background: PAPER, elements: els }
-  },
-  // same header and footer; the body holds the date and place and the name
-  pass: (cx) => {
-    const { W, H, b, c, f, u } = cx
-    const headH = H * 0.2
-    const footH = H * 0.2
-    const els: El[] = [
-      rect(s.tpl.part.band, -b, -b, W + 2 * b, headH + b, c.mainDeep),
-      text(s.tpl.part.event, s.tpl.event, W * 0.08, headH * 0.2, W * 0.84, headH * 0.6, { color: c.onDeep, weight: 700, tracking: 60 }),
-      rect(s.tpl.part.band, -b, H - footH, W + 2 * b, footH + b, c.accent),
-      ...info(cx, W * 0.08, headH + u * 0.08, W * 0.84, H - headH - footH - u * 0.16, { event: INK, sub: SUB, name: INK, noEvent: true }),
-    ]
-    if (f.title) els.push(text(f.title, tok(f.title), W * 0.08, H - footH * 0.8, W * 0.84, footH * 0.6, { color: c.onAccent, weight: 800, tracking: 80 }))
-    return { background: PAPER, elements: els }
-  },
 }
 
 const META: Record<string, Pick<DesignTemplate, 'cat' | 'tags'>> = {
-  band: { cat: 'business', tags: ['띠', '회사', '기본', 'band', 'office'] },
-  stripe: { cat: 'business', tags: ['선', '깔끔', 'line', 'clean'] },
-  solid: { cat: 'basic', tags: ['단색', '강렬', 'bold', 'color'] },
-  card: { cat: 'basic', tags: ['부드러운', '파스텔', 'soft', 'pastel'] },
-  frame: { cat: 'formal', tags: ['격식', '고급', '테두리', '명조', 'elegant', 'border', 'serif'] },
   photo: { cat: 'basic', tags: ['사진', '얼굴', 'photo', 'picture', 'face'] },
   circles: { cat: 'basic', tags: ['원', '모던', 'circle', 'modern'] },
-  split: { cat: 'business', tags: ['분할', '회사', 'split', 'company'] },
-  minimal: { cat: 'business', tags: ['미니멀', '심플', '깔끔', 'simple', 'clean'] },
-  pass: { cat: 'conference', tags: ['출입증', '행사', '컨퍼런스', '스태프', 'badge', 'conference', 'staff', 'event'] },
 }
 
 export const DESIGN_TEMPLATES: DesignTemplate[] = FRONTS.map((t) => ({ ...t, ...META[t.id], back: BACKS[t.id] }))
 
 /** the first person of the practice list, for thumbnails when there is no list */
 export function sampleRow(f: Fields): Record<string, string> {
-  const [org, name, title] = s.data.sampleRows[1]
+  const [org, name, title, , email] = s.data.sampleRows[1]
   const row: Record<string, string> = {}
   if (f.name) row[f.name] = name
   if (f.org) row[f.org] = org
   if (f.title) row[f.title] = title
+  if (f.email && email) row[f.email] = email
   return row
 }
 

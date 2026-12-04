@@ -27,9 +27,7 @@ export const CATEGORIES = ['basic', 'business', 'conference', 'school', 'kids', 
 
 // fixed colours for things that have their own colour whatever the brand
 const WOOD = '#d9a66b'
-const TRUNK = '#8a6343'
 const GREY = '#d1d5db'
-const DISC = '#1f2328'
 
 // ---- shape helpers ---------------------------------------------------------------
 
@@ -43,7 +41,6 @@ function bar(x1: number, y1: number, x2: number, y2: number, thick: number, fill
   return { ...el, rotation: Math.round((Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI) }
 }
 const ellipse = (cx: number, cy: number, w: number, h: number, fill: string, rotation = 0): ShapeEl => ({ ...rect(P().dot, cx - w / 2, cy - h / 2, w, h, fill, { shape: 'ellipse' }), rotation })
-const ring = (cx: number, cy: number, r: number, stroke: string, width: number): ShapeEl => rect(P().dot, cx - r, cy - r, 2 * r, 2 * r, null, { shape: 'ellipse', stroke, strokeWidth: width })
 const faded = <T extends El>(el: T, opacity: number): T => ({ ...el, opacity })
 
 /** the same scatter every time for one design, so thumbnails don't jump */
@@ -57,34 +54,12 @@ function seeded(seed: number) {
   }
 }
 
-function heart(cx: number, cy: number, size: number, fill: string): El[] {
-  const a = size * 0.62
-  const o = a / (2 * Math.SQRT2)
-  return [diamond(cx, cy, a, fill), circle(P().dot, cx - o, cy - o, a / 2, fill), circle(P().dot, cx + o, cy - o, a / 2, fill)]
-}
-function flower(cx: number, cy: number, r: number, petal: string, middle: string): El[] {
-  const out: El[] = []
-  for (let i = 0; i < 5; i++) {
-    const a = (i * 72 - 90) * (Math.PI / 180)
-    out.push(ellipse(cx + Math.cos(a) * r * 0.55, cy + Math.sin(a) * r * 0.55, r * 0.95, r * 0.6, petal, i * 72 - 90))
-  }
-  out.push(circle(P().dot, cx, cy, r * 0.3, middle))
-  return out
-}
 function snowflake(cx: number, cy: number, r: number, color: string): El[] {
   const t = Math.max(0.35, r * 0.12)
   return [0, 60, 120].map((deg) => {
     const a = (deg * Math.PI) / 180
     return bar(cx - Math.cos(a) * r, cy - Math.sin(a) * r, cx + Math.cos(a) * r, cy + Math.sin(a) * r, t, color)
   })
-}
-function tree(x: number, ground: number, r: number, crown: string): El[] {
-  return [rect(P().dot, x - r * 0.16, ground - r * 1.3, r * 0.32, r * 1.3 + 0.5, TRUNK), circle(P().dot, x, ground - r * 1.55, r, crown)]
-}
-function note(x: number, y: number, size: number, color: string, flag = false): El[] {
-  const els: El[] = [ellipse(x, y, size * 1.35, size, color, -20), rect(P().line, x + size * 0.52, y - size * 3, Math.max(0.4, size * 0.16), size * 3, color)]
-  if (flag) els.push(bar(x + size * 0.6, y - size * 3, x + size * 1.3, y - size * 2.2, Math.max(0.4, size * 0.2), color))
-  return els
 }
 
 // ---- how a themed design is put together -----------------------------------------
@@ -171,7 +146,6 @@ const onDark = (bg: string) => ({ ink: onColor(bg), sub: onColor(bg), lead: onCo
 // ---- the themes ------------------------------------------------------------------
 
 export const THEME_TEMPLATES: DesignTemplate[] = [
-  // ===== conference
   themed('lecture', 'conference', ['강연', '세미나', '포럼', '발표', 'lecture', 'seminar', 'forum', 'talk'], (cx) => {
     const { W, H, b, c, u } = cx
     const hh = H * 0.18
@@ -200,44 +174,13 @@ export const THEME_TEMPLATES: DesignTemplate[] = [
         diamond(rx + rw / 2, rh, rw * 0.72, PAPER),
         rect(P().line, -b, H - u * 0.05, W + 2 * b, u * 0.05 + b, c.mainSoft),
       ],
-      safe: { x, y: u * 0.1, w: W - x - u * 0.08, h: H - u * 0.24 },
+      // text kept a little smaller than the other themes: the serif name reads heavy at full size
+      safe: { x, y: u * 0.1 + (H - u * 0.24) * 0.08, w: W - x - u * 0.08, h: (H - u * 0.24) * 0.84 },
       align: 'left',
       nameFamily: serif(),
       ...onWhite(cx),
     }
   }),
-  themed('network', 'conference', ['네트워킹', '연결', '스타트업', 'IT', 'network', 'startup', 'tech', 'meetup'], (cx) => {
-    const { W, H, c, u, land } = cx
-    const ox = land ? W * 0.72 : W * 0.5
-    const oy = land ? H * 0.3 : H * 0.17
-    const r = u * 0.22
-    const pts = [
-      [ox, oy],
-      [ox + r * 0.9, oy - r * 0.45],
-      [ox + r * 0.7, oy + r * 0.85],
-      [ox - r * 0.85, oy + r * 0.55],
-      [ox - r * 0.5, oy - r * 0.8],
-    ]
-    const cols = [c.main, c.accent, c.mainSoft, c.main, c.accent]
-    const lines = [
-      [0, 1],
-      [0, 2],
-      [0, 3],
-      [0, 4],
-      [1, 2],
-      [3, 4],
-    ].map(([a, z]) => bar(pts[a][0], pts[a][1], pts[z][0], pts[z][1], 0.5, c.mainSoft))
-    const nodes = pts.map(([x, y], i) => circle(P().dot, x, y, u * (i === 0 ? 0.055 : 0.035), cols[i]))
-    return {
-      background: PAPER,
-      under: [...lines, ...nodes],
-      safe: land ? { x: W * 0.07, y: H * 0.16, w: W * 0.56, h: H * 0.7 } : { x: W * 0.08, y: H * 0.36, w: W * 0.84, h: H * 0.56 },
-      align: land ? 'left' : 'center',
-      ...onWhite(cx),
-    }
-  }),
-
-  // ===== business
   themed('corner', 'business', ['모서리', '브래킷', '모던', 'corner', 'bracket', 'modern'], (cx) => {
     const { W, H, c, u } = cx
     const m = u * 0.07
@@ -254,58 +197,6 @@ export const THEME_TEMPLATES: DesignTemplate[] = [
       ],
       safe: { x: m + u * 0.08, y: m + u * 0.08, w: W - 2 * m - u * 0.16, h: H - 2 * m - u * 0.16 },
       noEvent: true,
-      ...onWhite(cx),
-    }
-  }),
-  themed('diagonal', 'business', ['사선', '역동', '스포티', 'diagonal', 'dynamic'], (cx) => {
-    const { W, H, c, u, land } = cx
-    const len = Math.hypot(W, H)
-    const a = (cx2: number, cy2: number, h: number, fill: string): ShapeEl => ({ ...rect(P().band, cx2 - len / 2, cy2 - h / 2, len, h, fill), rotation: -32 })
-    return {
-      background: PAPER,
-      under: [a(W, 0, u * 0.42, c.main), a(W - u * 0.02, u * 0.27, u * 0.05, c.accent)],
-      safe: land ? { x: W * 0.07, y: H * 0.3, w: W * 0.62, h: H * 0.6 } : { x: W * 0.08, y: H * 0.5, w: W * 0.84, h: H * 0.44 },
-      align: 'left',
-      ...onWhite(cx),
-    }
-  }),
-  themed('tab', 'business', ['폴더', '탭', '문서', '사무', 'folder', 'tab', 'office'], (cx) => {
-    const { W, H, c, u } = cx
-    const m = u * 0.06
-    const tabH = u * 0.17
-    const top = m + tabH * 0.8
-    return {
-      background: c.mainPale,
-      under: [
-        rect(P().card, m, m, W * 0.42, tabH + 2, PAPER, { radius: 2 }),
-        rect(P().card, m, top, W - 2 * m, H - top - m, PAPER, { radius: 2.5 }),
-        rect(P().line, m + u * 0.05, m + tabH * 0.38, u * 0.05, u * 0.05, c.main, { radius: 0.6 }),
-      ],
-      safe: { x: m + u * 0.08, y: top + u * 0.06, w: W - 2 * m - u * 0.16, h: H - top - m - u * 0.12 },
-      align: 'left',
-      eventBox: { x: m + u * 0.13, y: m + tabH * 0.15, w: W * 0.42 - u * 0.16, h: tabH * 0.7, color: c.mainText },
-      ...onWhite(cx),
-    }
-  }),
-
-  // ===== school
-  themed('pencil', 'school', ['연필', '학교', '공부', '학생', 'pencil', 'school', 'study', 'student'], (cx) => {
-    const { W, H, c, u } = cx
-    const ph = Math.max(4, u * 0.1)
-    const y = H - u * 0.16 - ph
-    const x0 = W * 0.08
-    const x1 = W * 0.8
-    return {
-      background: PAPER,
-      under: [
-        diamond(x1, y + ph / 2, ph * 1.05, WOOD),
-        diamond(x1 + ph * 0.5, y + ph / 2, ph * 0.32, INK),
-        rect(P().band, x0 + ph * 0.9, y, x1 - x0 - ph * 0.9, ph, c.accent),
-        rect(P().line, x0 + ph * 0.9, y + ph * 0.35, x1 - x0 - ph * 0.9, ph * 0.3, c.accentSoft),
-        rect(P().band, x0 + ph * 0.55, y, ph * 0.4, ph, GREY),
-        rect(P().band, x0, y, ph * 0.6, ph, c.main, { radius: ph * 0.25 }),
-      ],
-      safe: { x: W * 0.08, y: u * 0.1, w: W * 0.84, h: y - u * 0.16 },
       ...onWhite(cx),
     }
   }),
@@ -362,51 +253,6 @@ export const THEME_TEMPLATES: DesignTemplate[] = [
     }
   }, false),
 
-  // ===== kids
-  themed('balloons', 'kids', ['풍선', '어린이', '생일', '축하', 'balloon', 'kids', 'birthday'], (cx) => {
-    const { W, H, c, u, land } = cx
-    const bw = u * 0.15
-    const bx = land ? W * 0.8 : W * 0.72
-    const by = land ? H * 0.32 : H * 0.15
-    const items: [number, number, string][] = [
-      [bx - bw * 0.9, by + bw * 0.25, c.mainSoft],
-      [bx + bw * 0.85, by + bw * 0.1, c.accent],
-      [bx, by - bw * 0.15, c.main],
-    ]
-    const els: El[] = []
-    for (const [x, y, col] of items) {
-      els.push(bar(x, y + bw * 0.6, bx, by + bw * 2.6, 0.3, SUB))
-      els.push(ellipse(x, y, bw, bw * 1.22, col))
-      els.push(diamond(x, y + bw * 0.62, bw * 0.16, col))
-    }
-    return {
-      background: c.mainPale,
-      under: els,
-      safe: land ? { x: W * 0.07, y: H * 0.16, w: W * 0.58, h: H * 0.7 } : { x: W * 0.08, y: H * 0.42, w: W * 0.84, h: H * 0.5 },
-      align: land ? 'left' : 'center',
-      ...onWhite(cx),
-    }
-  }),
-  themed('rainbow', 'kids', ['무지개', '어린이', '유치원', '꿈', 'rainbow', 'kids', 'kindergarten'], (cx) => {
-    const { W, H, c, u } = cx
-    const R = u * 0.4
-    const k = R * 0.17
-    const ox = W / 2
-    const oy = H + u * 0.04
-    return {
-      background: PAPER,
-      under: [
-        circle(P().dot, ox, oy, R, c.main),
-        circle(P().dot, ox, oy, R - k, c.accent),
-        circle(P().dot, ox, oy, R - 2 * k, c.mainSoft),
-        circle(P().dot, ox, oy, R - 3 * k, PAPER),
-        circle(P().dot, ox - R * 1.05, H - u * 0.04, u * 0.06, c.mainPale),
-        circle(P().dot, ox + R * 1.05, H - u * 0.04, u * 0.06, c.mainPale),
-      ],
-      safe: { x: W * 0.08, y: u * 0.08, w: W * 0.84, h: H - R - u * 0.12 },
-      ...onWhite(cx),
-    }
-  }, false),
   themed('crayon', 'kids', ['크레파스', '색연필', '미술', '어린이', 'crayon', 'art', 'kids'], (cx) => {
     const { W, H, b, c, u } = cx
     const cols = [c.main, c.accent, c.mainSoft, c.mainDeep, c.accentSoft, c.main]
@@ -446,33 +292,6 @@ export const THEME_TEMPLATES: DesignTemplate[] = [
       ...onWhite(cx),
     }
   }),
-  themed('sunny', 'kids', ['해', '햇님', '여름', '구름', '어린이', 'sun', 'sunny', 'summer', 'cloud'], (cx) => {
-    const { W, H, c, u } = cx
-    const r = u * 0.11
-    const sx = u * 0.15
-    const sy = u * 0.15
-    const rays: El[] = []
-    for (let i = 0; i < 8; i++) {
-      const a = (i * 45 * Math.PI) / 180
-      rays.push(bar(sx + Math.cos(a) * r * 1.4, sy + Math.sin(a) * r * 1.4, sx + Math.cos(a) * r * 1.9, sy + Math.sin(a) * r * 1.9, Math.max(0.6, r * 0.18), c.accent))
-    }
-    const cxl = W - u * 0.2
-    const cyl = H - u * 0.1
-    return {
-      background: PAPER,
-      under: [
-        ...rays,
-        circle(P().dot, sx, sy, r, c.accent),
-        circle(P().dot, cxl - u * 0.08, cyl, u * 0.06, c.mainSoft),
-        circle(P().dot, cxl, cyl - u * 0.04, u * 0.08, c.mainSoft),
-        circle(P().dot, cxl + u * 0.09, cyl, u * 0.055, c.mainSoft),
-      ],
-      safe: { x: W * 0.12, y: u * 0.3, w: W * 0.76, h: H - u * 0.48 },
-      ...onWhite(cx),
-    }
-  }),
-
-  // ===== sports
   themed('track', 'sports', ['트랙', '육상', '달리기', '체육대회', '운동회', 'track', 'running', 'sports day'], (cx) => {
     const { W, H, b, c, u } = cx
     const th = H * 0.26
@@ -483,86 +302,6 @@ export const THEME_TEMPLATES: DesignTemplate[] = [
       background: PAPER,
       under: [rect(P().band, -b, y, W + 2 * b, th + b, c.main), ...lanes, rect(P().line, W * 0.78, y, 1.2, th + b, PAPER), rect(P().line, -b, y - 1.2, W + 2 * b, 1.2, c.accent)],
       safe: { x: W * 0.08, y: u * 0.08, w: W * 0.84, h: y - u * 0.14 },
-      ...onWhite(cx),
-    }
-  }),
-  themed('ball', 'sports', ['공', '농구', '구기', '스포츠', '동호회', 'ball', 'basketball', 'sports'], (cx) => {
-    const { W, H, c, u, land } = cx
-    const r = u * 0.42
-    const bx = W - r * 0.35
-    const by = H - r * 0.35
-    const seam = mix(c.accent, '#000000', 0.45)
-    return {
-      background: PAPER,
-      under: [
-        circle(P().dot, bx, by, r, c.accent),
-        bar(bx - r, by, bx + r, by, 0.6, seam, false),
-        bar(bx, by - r, bx, by + r, 0.6, seam, false),
-        ring(bx, by, r * 0.62, seam, 0.5),
-      ],
-      safe: land ? { x: W * 0.07, y: H * 0.12, w: W * 0.58, h: H * 0.72 } : { x: W * 0.08, y: H * 0.08, w: W * 0.84, h: H * 0.5 },
-      align: 'left',
-      ...onWhite(cx),
-    }
-  }),
-  themed('jersey', 'sports', ['유니폼', '줄무늬', '팀', '체육대회', 'jersey', 'stripes', 'team'], (cx) => {
-    const { W, H, b, c, u } = cx
-    const s1 = Math.max(3, W * 0.05)
-    const s2 = Math.max(1, W * 0.015)
-    const g = s2
-    return {
-      background: PAPER,
-      under: [
-        rect(P().band, -b, -b, s1 + b, H + 2 * b, c.main),
-        rect(P().band, s1 + g, -b, s2, H + 2 * b, c.accent),
-        rect(P().band, W - s1, -b, s1 + b, H + 2 * b, c.main),
-        rect(P().band, W - s1 - g - s2, -b, s2, H + 2 * b, c.accent),
-      ],
-      safe: { x: s1 + g + s2 + u * 0.08, y: u * 0.1, w: W - 2 * (s1 + g + s2 + u * 0.08), h: H - u * 0.2 },
-      ...onWhite(cx),
-    }
-  }, false),
-  themed('medal', 'sports', ['메달', '시상', '우승', '대회', 'medal', 'award', 'winner', 'tournament'], (cx) => {
-    const { W, H, c, u, land } = cx
-    const r = u * 0.12
-    const mx = land ? W * 0.17 : W / 2
-    const my = land ? H * 0.55 : H * 0.26
-    const rw = r * 0.7
-    return {
-      background: PAPER,
-      under: [
-        bar(mx - r * 1.1, -2, mx - r * 0.1, my - r * 0.6, rw, c.main, false),
-        bar(mx + r * 1.1, -2, mx + r * 0.1, my - r * 0.6, rw, c.mainDeep, false),
-        circle(P().dot, mx, my, r, c.accent),
-        ring(mx, my, r * 0.72, PAPER, 0.5),
-      ],
-      safe: land ? { x: W * 0.32, y: H * 0.14, w: W * 0.62, h: H * 0.72 } : { x: W * 0.08, y: H * 0.42, w: W * 0.84, h: H * 0.5 },
-      align: land ? 'left' : 'center',
-      ...onWhite(cx),
-    }
-  }),
-
-  // ===== outdoor
-  themed('mountain', 'outdoor', ['산', '등산', '산악회', '산행', '트레킹', 'mountain', 'hiking', 'trekking'], (cx) => {
-    const { W, H, b, c, u } = cx
-    const peak = (x: number, height: number, size: number, fill: string, snow: boolean): El[] => {
-      const d = size / Math.SQRT2
-      const apex = H - height
-      const els: El[] = [diamond(x, apex + d, size, fill)]
-      if (snow) els.push(diamond(x, apex + (size * 0.28) / Math.SQRT2, size * 0.28, PAPER))
-      return els
-    }
-    const ph = H * 0.4
-    return {
-      background: PAPER,
-      under: [
-        circle(P().dot, W * 0.8, H - ph * 1.05, u * 0.07, c.accent),
-        ...peak(W * 0.3, ph * 0.8, ph * 1.3, c.mainSoft, false),
-        ...peak(W * 0.62, ph, ph * 1.45, c.main, true),
-        ...peak(W * 0.95, ph * 0.6, ph, c.mainSoft, false),
-        rect(P().band, -b, H - u * 0.05, W + 2 * b, u * 0.05 + b, c.mainDeep),
-      ],
-      safe: { x: W * 0.08, y: u * 0.08, w: W * 0.84, h: H - ph - u * 0.12 },
       ...onWhite(cx),
     }
   }),
@@ -591,57 +330,6 @@ export const THEME_TEMPLATES: DesignTemplate[] = [
       ...onDark(c.mainDeep),
     }
   }),
-  themed('forest', 'outdoor', ['숲', '나무', '소풍', '야유회', '자연', 'forest', 'tree', 'picnic', 'nature'], (cx) => {
-    const { W, H, b, c, u } = cx
-    const gh = u * 0.07
-    const gy = H - gh
-    const r = u * 0.08
-    const n = Math.max(4, Math.round(W / (r * 3)))
-    const els: El[] = []
-    const cols = [c.main, c.mainSoft, c.accent, c.main]
-    for (let i = 0; i < n; i++) els.push(...tree(((i + 0.5) * W) / n, gy, r * (i % 2 ? 0.8 : 1), cols[i % cols.length]))
-    return {
-      background: c.mainPale,
-      under: [...els, rect(P().band, -b, gy, W + 2 * b, gh + b, c.mainSoft)],
-      safe: { x: W * 0.08, y: u * 0.08, w: W * 0.84, h: gy - r * 2.6 - u * 0.12 },
-      ...onWhite(cx),
-    }
-  }, false),
-  themed('wave', 'outdoor', ['바다', '파도', '여름', '해변', '워크숍', 'sea', 'wave', 'beach', 'summer'], (cx) => {
-    const { W, H, c, u } = cx
-    const r = u * 0.09
-    const els: El[] = [circle(P().dot, W * 0.78, H - r * 2.6, u * 0.08, c.accent)]
-    for (let x = -r; x < W + r * 2; x += r * 1.5) els.push(circle(P().dot, x, H - r * 0.55, r, c.mainSoft))
-    for (let x = -r * 0.25; x < W + r * 2; x += r * 1.5) els.push(circle(P().dot, x, H + r * 0.2, r, c.main))
-    return {
-      background: PAPER,
-      under: els,
-      safe: { x: W * 0.08, y: u * 0.08, w: W * 0.84, h: H - r * 3.6 - u * 0.1 },
-      ...onWhite(cx),
-    }
-  }, false),
-
-  // ===== music
-  themed('notes', 'music', ['음표', '음악회', '합창', '연주회', '공연', 'music', 'note', 'concert', 'choir'], (cx) => {
-    const { W, H, b, c, u } = cx
-    const sp = u * 0.035
-    const top = H - u * 0.28
-    const staff: El[] = []
-    for (let i = 0; i < 5; i++) staff.push(rect(P().line, -b, top + i * sp, W + 2 * b, 0.3, c.mainSoft))
-    const ns = sp * 1.05
-    return {
-      background: PAPER,
-      under: [
-        ...staff,
-        ...note(W * 0.2, top + sp * 3, ns, c.main),
-        ...note(W * 0.38, top + sp * 1.5, ns, c.accent, true),
-        ...note(W * 0.58, top + sp * 2.5, ns, c.main),
-        ...note(W * 0.8, top + sp * 1, ns, c.main, true),
-      ],
-      safe: { x: W * 0.08, y: u * 0.08, w: W * 0.84, h: top - sp * 3.5 - u * 0.08 },
-      ...onWhite(cx),
-    }
-  }, false),
   themed('piano', 'music', ['피아노', '건반', '음악회', '연주회', 'piano', 'keys', 'recital'], (cx) => {
     const { W, H, b, c, u } = cx
     const kh = H * 0.22
@@ -659,36 +347,6 @@ export const THEME_TEMPLATES: DesignTemplate[] = [
       ...onWhite(cx),
     }
   }, false),
-  themed('vinyl', 'music', ['레코드', 'LP', '음악', '공연', '파티', 'vinyl', 'record', 'music', 'dj'], (cx) => {
-    const { W, H, c, u, land } = cx
-    const r = u * 0.42
-    const dx = land ? W - r * 0.35 : W / 2
-    const dy = land ? H / 2 : H - r * 0.35
-    const grooves: El[] = [0.9, 0.78, 0.66, 0.54].map((k) => ring(dx, dy, r * k, '#3a3f45', 0.3))
-    return {
-      background: PAPER,
-      under: [circle(P().dot, dx, dy, r, DISC), ...grooves, circle(P().dot, dx, dy, r * 0.36, c.main), circle(P().dot, dx, dy, r * 0.05, PAPER)],
-      safe: land ? { x: W * 0.07, y: H * 0.14, w: W - r * 0.65 - W * 0.12, h: H * 0.72 } : { x: W * 0.08, y: u * 0.08, w: W * 0.84, h: H - r * 1.4 - u * 0.14 },
-      align: land ? 'left' : 'center',
-      ...onWhite(cx),
-    }
-  }),
-  themed('spotlight', 'music', ['무대', '조명', '공연', '연극', '시상식', 'stage', 'spotlight', 'theater', 'show'], (cx) => {
-    const { W, H, b, c, u } = cx
-    return {
-      background: c.mainDeep,
-      under: [
-        faded(ellipse(W / 2, H * 0.32, W * 0.8, H * 1.1, PAPER), 0.08),
-        faded(ellipse(W / 2, H * 0.4, W * 0.55, H * 0.8, PAPER), 0.08),
-        faded(ellipse(W / 2, H - u * 0.08, W * 0.7, u * 0.12, c.mainSoft), 0.35),
-        rect(P().band, -b, H - u * 0.04, W + 2 * b, u * 0.04 + b, c.accent),
-      ],
-      safe: { x: W * 0.1, y: u * 0.1, w: W * 0.8, h: H - u * 0.28 },
-      ...onDark(c.mainDeep),
-    }
-  }, false),
-
-  // ===== party
   themed('confetti', 'party', ['컨페티', '파티', '축하', '송년회', '생일', 'confetti', 'party', 'celebration'], (cx) => {
     const { W, H, c, u } = cx
     const rnd = seeded(11)
@@ -711,95 +369,6 @@ export const THEME_TEMPLATES: DesignTemplate[] = [
       ...onWhite(cx),
     }
   }, false),
-  themed('garland', 'party', ['가랜드', '깃발', '파티', '축제', '환영', 'bunting', 'garland', 'festival', 'welcome'], (cx) => {
-    const { W, H, b, c, u } = cx
-    const ly = u * 0.08
-    const fs = u * 0.13
-    const n = Math.max(4, Math.round(W / (fs * 1.6)))
-    const cols = [c.main, c.accent, c.mainSoft]
-    const flags: El[] = []
-    for (let i = 0; i < n; i++) flags.push(diamond(((i + 0.5) * W) / n, ly, fs, cols[i % 3]))
-    return {
-      background: PAPER,
-      under: [...flags, rect(P().band, -b, -b, W + 2 * b, ly + b, PAPER), rect(P().line, -b, ly - 0.25, W + 2 * b, 0.5, SUB)],
-      safe: { x: W * 0.08, y: ly + fs * 0.75 + u * 0.06, w: W * 0.84, h: H - ly - fs * 0.75 - u * 0.16 },
-      ...onWhite(cx),
-    }
-  }, false),
-  themed('dots', 'party', ['물방울', '도트', '귀여운', '파티', 'polka', 'dots', 'cute'], (cx) => {
-    const { W, H, c, u } = cx
-    const sp = u * 0.12
-    const els: El[] = []
-    for (let row = 0, y = 0; y < H + sp; row++, y += sp * 0.87) for (let x = row % 2 ? sp / 2 : 0; x < W + sp; x += sp) els.push(faded(circle(P().dot, x, y, u * 0.025, c.mainSoft), 0.45))
-    const m = u * 0.12
-    return {
-      background: c.main,
-      under: [...els, rect(P().card, m, m, W - 2 * m, H - 2 * m, PAPER, { radius: Math.min(5, u * 0.08) })],
-      safe: { x: m + u * 0.06, y: m + u * 0.06, w: W - 2 * m - u * 0.12, h: H - 2 * m - u * 0.12 },
-      ...onWhite(cx),
-    }
-  }, false),
-
-  // ===== formal
-  themed('laurel', 'formal', ['월계수', '시상식', '수상', '격식', '기념식', 'laurel', 'award', 'ceremony', 'formal'], (cx) => {
-    const { W, H, c, u } = cx
-    const ox = W / 2
-    const oy = H * 0.52
-    const R = Math.min(W * 0.44, H * 0.44)
-    const els: El[] = []
-    // two arcs of leaves, from the bottom up each side; each leaf lies along the arc
-    for (let i = 0; i < 7; i++) {
-      const deg = 112 + i * 17
-      const a = (deg * Math.PI) / 180
-      const col = i % 2 ? c.accent : c.main
-      // a pair of leaves on each step, splayed out from the line of the arc
-      for (const k of [-1, 1]) {
-        const rr = R + k * u * 0.028
-        const rot = Math.round(deg + 90 + k * 28)
-        els.push(ellipse(ox + Math.cos(a) * rr, oy + Math.sin(a) * rr, u * 0.085, u * 0.034, col, rot))
-        els.push(ellipse(ox - Math.cos(a) * rr, oy + Math.sin(a) * rr, u * 0.085, u * 0.034, col, -rot))
-      }
-    }
-    return {
-      background: PAPER,
-      under: els,
-      safe: { x: ox - R * 0.72, y: oy - R * 0.8, w: R * 1.44, h: R * 1.5 },
-      nameFamily: serif(),
-      ...onWhite(cx),
-    }
-  }, false),
-
-  // ===== club
-  themed('heart', 'club', ['하트', '봉사', '나눔', '자원봉사', '동호회', 'heart', 'volunteer', 'charity'], (cx) => {
-    const { W, H, c, u, land } = cx
-    const hs = u * 0.24
-    const hx = land ? W * 0.17 : W / 2
-    const hy = land ? H / 2 : H * 0.2
-    return {
-      background: PAPER,
-      under: [...heart(hx, hy, hs, c.main), ...heart(hx + hs * 0.65, hy - hs * 0.45, hs * 0.38, c.accent), ...heart(hx - hs * 0.6, hy + hs * 0.5, hs * 0.28, c.mainSoft)],
-      safe: land ? { x: W * 0.33, y: H * 0.14, w: W * 0.61, h: H * 0.72 } : { x: W * 0.08, y: H * 0.38, w: W * 0.84, h: H * 0.54 },
-      align: land ? 'left' : 'center',
-      ...onWhite(cx),
-    }
-  }),
-
-  // ===== season
-  themed('spring', 'season', ['봄', '벚꽃', '꽃', '입학', 'spring', 'blossom', 'flower'], (cx) => {
-    const { W, H, c, u } = cx
-    const r = u * 0.08
-    return {
-      background: PAPER,
-      under: [
-        ...flower(W - r * 1.1, r * 1.1, r * 1.5, c.mainSoft, c.accent),
-        ...flower(W - r * 3.2, r * 0.6, r, c.main, c.accentSoft),
-        ...flower(r * 1.2, H - r * 1.2, r * 1.3, c.mainSoft, c.accent),
-        ...flower(r * 3.1, H - r * 0.5, r * 0.8, c.main, c.accentSoft),
-      ],
-      safe: { x: W * 0.1, y: H * 0.18, w: W * 0.8, h: H * 0.64 },
-      ...onWhite(cx),
-    }
-  }),
   themed('snow', 'season', ['겨울', '눈', '송년회', '연말', '크리스마스', 'winter', 'snow', 'christmas', 'year end'], (cx) => {
     const { W, H, c, u } = cx
     const rnd = seeded(5)

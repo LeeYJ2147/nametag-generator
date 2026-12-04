@@ -9,6 +9,7 @@ import { Button, cx } from '../components/ui'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { SceneThumb } from '../components/Tutorial'
 import { newProject } from '../model/defaults'
+import { DEFAULT_BRAND } from '../model/designTemplates'
 import { CONTACT_EMAIL, SPONSOR_URL, contactHref } from '../config'
 import { goStep } from '../App'
 
@@ -216,7 +217,7 @@ function useReveal(root: RefObject<HTMLElement | null>) {
   }, [root])
 }
 
-/** situations it is made for: a picture and two sentences each, sides taking turns */
+/** situations it is made for: a picture, a small label and a two-line hook each, sides taking turns */
 function UseCases() {
   return (
     <section className="border-t border-line py-14">
@@ -226,8 +227,8 @@ function UseCases() {
           <article key={u.id} className="reveal grid items-center gap-6 md:grid-cols-2 md:gap-14">
             <UsePicture id={u.id} alt={u.title} className={cx(i % 2 === 1 && 'md:order-2')} />
             <div className="md:px-2">
-              <h3 className="text-[22px] leading-snug font-bold tracking-[-0.02em] text-ink">{u.title}</h3>
-              <p className="mt-3 text-[16px] leading-relaxed text-sub">{u.body}</p>
+              <p className="text-[14px] font-semibold text-accent">{u.title}</p>
+              <h3 className="mt-2 text-[30px] leading-[1.25] font-bold tracking-[-0.03em] whitespace-pre-line text-ink max-sm:text-[26px]">{u.hook}</h3>
             </div>
           </article>
         ))}
@@ -510,28 +511,32 @@ function PrintedPage({ people }: { people: string[][] }) {
   )
 }
 
-/** one fold-over tag as printed: the front, the fold line, and the back upside down (it reads the right way once folded) */
+/**
+ * one fold-over tag as printed, in the "team colour" design (src/model/cleanTemplates.ts):
+ * the front, the fold line, and the back upside down (it reads the right way once folded)
+ */
 function FoldTag({ org, name, title }: { org: string; name: string; title: string }) {
-  const [a, b] = s.app.brand
+  const { main, accent } = DEFAULT_BRAND
   return (
     <div className="flex h-full flex-col outline outline-[0.5px] outline-[#D1D6DB]">
-      <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-2">
-        <span className="absolute top-0 left-0 h-full w-[3px] bg-[#3182F6]" />
-        <span className="absolute top-[7px] left-[9px] flex items-center gap-[3px]">
-          <Logo size={10} />
-          <span className="text-[6px] font-extrabold tracking-[-0.02em]">
-            <span className="text-paper-ink">{a}</span>
-            <span className="text-[#3182F6]">{b}</span>
-          </span>
-        </span>
-        <span className="mt-2 max-w-full truncate text-[7px] text-paper-muted">{org}</span>
-        <span className="max-w-full truncate text-[17px] leading-tight font-bold tracking-[-0.02em] text-paper-ink">{name}</span>
-        <span className="mt-0.5 max-w-full truncate text-[7px] text-paper-sub">{title}</span>
+      <div className="relative flex flex-1 flex-col overflow-hidden bg-paper">
+        <div className="relative flex-[64] overflow-hidden px-[9px] pt-[7px]" style={{ background: main }}>
+          {/* two stripes running off the top-right corner */}
+          <span className="absolute top-[2px] -right-[30px] h-[3px] w-[90px] -rotate-[32deg]" style={{ background: accent }} />
+          <span className="absolute top-[10px] -right-[28px] h-[1.5px] w-[90px] -rotate-[32deg] bg-white/35" />
+          <span className="block text-[5px] font-semibold tracking-[0.16em] text-white/90">{s.tpl.event}</span>
+          <span className="mt-[5px] block text-[21px] leading-none font-black tracking-[-0.02em] text-white">{title}</span>
+        </div>
+        <div className="flex flex-[36] flex-col justify-center px-[9px]">
+          <span className="max-w-full truncate text-[12px] leading-tight font-extrabold tracking-[-0.02em] text-paper-ink">{name}</span>
+          <span className="max-w-full truncate text-[6px] text-paper-sub">{org}</span>
+        </div>
       </div>
       <div className="border-t border-dashed border-[#3182F6]/60" />
-      <div className="flex flex-1 rotate-180 flex-col items-center justify-center gap-1 overflow-hidden bg-[#EEF4FF] px-2">
-        <Logo size={16} />
-        <span className="max-w-full truncate text-[12px] leading-tight font-bold tracking-[-0.02em] text-paper-ink">{name}</span>
+      <div className="relative flex flex-1 rotate-180 flex-col items-start justify-center overflow-hidden bg-paper px-[9px]">
+        <span className="absolute inset-x-0 top-0 h-[5px]" style={{ background: main }} />
+        <span className="text-[7px] font-bold text-paper-ink">{s.tpl.event}</span>
+        <span className="mt-[3px] max-w-full truncate text-[12px] leading-tight font-bold tracking-[-0.02em] text-paper-ink">{name}</span>
         <span className="max-w-full truncate text-[6px] text-paper-sub">{org}</span>
       </div>
     </div>

@@ -10,6 +10,7 @@ import type { Face } from '../../model/types'
 import { ROLES, guessFields, type Fields, type Role } from '../../model/fieldMatch'
 import {
   DEFAULT_BRAND,
+  PALETTES,
   buildTemplate,
   detectBrand,
   normHex,
@@ -155,6 +156,24 @@ export function TemplateTool() {
   return (
     <div>
       <div className="mb-2 text-[12px] font-semibold text-sub">{s.tpl.brand}</div>
+      {/* ready colour pairs: half main, half accent */}
+      <div className="mb-3 flex flex-wrap gap-1.5">
+        {PALETTES.map((p) => {
+          const on = normHex(brand.main) === normHex(p.main) && normHex(brand.accent) === normHex(p.accent)
+          return (
+            <button
+              key={p.main + p.accent}
+              type="button"
+              aria-label={`${p.main} · ${p.accent}`}
+              aria-pressed={on}
+              title={`${p.main} · ${p.accent}`}
+              onClick={() => setBrand({ ...p })}
+              className={cx('h-7 w-7 rounded-full transition-transform hover:scale-110', on ? 'ring-2 ring-accent ring-offset-2 ring-offset-surface' : 'shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)]')}
+              style={{ background: `linear-gradient(135deg, ${p.main} 50%, ${p.accent} 50%)` }}
+            />
+          )
+        })}
+      </div>
       <div className="grid grid-cols-2 gap-2">
         <label className="block">
           <span className="mb-1 block text-[12px] text-muted">{s.tpl.main}</span>
