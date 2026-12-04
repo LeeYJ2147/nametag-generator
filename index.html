@@ -4,16 +4,67 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>네임필 · 명단으로 만드는 명찰</title>
+    <title>네임필 · 엑셀 명단으로 명찰 만들기</title>
+    <!-- what search engines and link previews show. %SITE_URL% is filled in from vite.config.ts -->
+    <meta name="description" content="엑셀·CSV 명단을 올리면 사람마다 이름이 바뀌는 명찰을 한 번에 디자인하고, 재단선까지 맞춘 인쇄용 PDF로 받는 무료 명찰 제작 서비스. 가입 없이 쓰고, 명단은 내 브라우저 밖으로 나가지 않아요." />
+    <link rel="canonical" href="%SITE_URL%" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="네임필" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:url" content="%SITE_URL%" />
+    <meta property="og:title" content="네임필 · 엑셀 한 장이면, 명찰 백 장" />
+    <meta property="og:description" content="명단만 올리면 인쇄까지 끝나는 명찰 제작 서비스. 무료, 가입 없이, 재단선까지 맞춘 인쇄용 PDF." />
+    <meta property="og:image" content="%SITE_URL%og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="접는 명찰 네 개가 재단 표시와 함께 인쇄된 A4 용지" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "네임필",
+        "alternateName": "NameFill",
+        "url": "%SITE_URL%",
+        "image": "%SITE_URL%og.png",
+        "description": "엑셀·CSV 명단으로 명찰을 디자인하고 재단선까지 맞춘 인쇄용 PDF로 받는 무료 명찰 제작 서비스",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Web",
+        "inLanguage": ["ko", "en", "zh-Hans", "zh-Hant", "ja", "es", "pt", "de", "fr", "it", "ru", "ar", "tr"],
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+      }
+    </script>
     <script>
+      document.documentElement.classList.add('js')
       try {
         var t = localStorage.getItem('nametag-theme')
         if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark')
       } catch (e) {}
     </script>
+    <style>
+      /* the plain text below is for search engines that don't run scripts; the app replaces it */
+      .js #page-text { display: none; }
+      #page-text { max-width: 640px; margin: 64px auto; padding: 0 24px; font-family: system-ui, sans-serif; line-height: 1.6; color: #191f28; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main id="page-text">
+        <h1>엑셀 한 장이면, 명찰 백 장.</h1>
+        <p>명단만 올리면 인쇄까지 끝나는 명찰 제작 서비스, 네임필.</p>
+        <p>엑셀이나 CSV 명단을 올리면 사람마다 소속, 이름, 직함이 바뀌는 명찰을 한 번에 만들 수 있어요. 테이블에 세우는 접는 명찰(명패), 목걸이 명찰, 카드 명찰 모두 됩니다. 종이 한 장에 몇 개 넣을지 정하면 재단선과 접는 선까지 맞춘 인쇄용 PDF로 저장하거나 바로 인쇄해요.</p>
+        <p>가입 없이 무료로 쓰고, 명단은 내 브라우저 밖으로 나가지 않아요.</p>
+        <h2>이렇게 진행돼요</h2>
+        <ol>
+          <li>명단: 엑셀이나 CSV 명단을 불러와요</li>
+          <li>명찰 규격: 명찰 크기와 앞뒷면을 정해요</li>
+          <li>디자인: 명찰을 꾸며요</li>
+          <li>용지 배치: 종이 한 장에 몇 개 넣을지 정해요</li>
+          <li>출력: PDF로 저장하거나 인쇄해요</li>
+        </ol>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

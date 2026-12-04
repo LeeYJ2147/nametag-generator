@@ -7,7 +7,7 @@ export const ko = {
     name: '네임필',
     // the name split for the two-tone wordmark (second part in blue)
     brand: ['네임', '필'] as [string, string],
-    docTitle: '네임필 · 명단으로 만드는 명찰',
+    docTitle: '네임필 · 엑셀 명단으로 명찰 만들기',
     untitled: '새 명찰',
     projectName: '프로젝트 이름 (눌러서 바꾸기)',
     new: '새로 만들기',

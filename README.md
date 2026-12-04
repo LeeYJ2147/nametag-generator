@@ -121,6 +121,14 @@ npm run build:offline  # dist-offline/index.html 한 파일짜리 오프라인�
 
 색은 `src/index.css`의 `@theme`(밝은 화면)과 `:root.dark`(어두운 화면)에 한 번씩 적혀 있습니다. 화면 바탕은 `surface`, 명찰·용지처럼 인쇄되는 흰 종이는 `paper`(어두운 화면에서도 흰색)로 구분합니다. 밝기 전환은 `src/lib/theme.ts`가 맡습니다.
 
+### 검색 노출과 도메인
+
+- 사이트 주소는 `vite.config.ts`의 `SITE_URL` 한 줄에만 적혀 있습니다. 검색 엔진용 대표 주소, 링크 미리보기, `robots.txt`, `sitemap.xml`이 모두 여기서 만들어집니다. 도메인을 연결하면 이 줄만 바꾸면 됩니다(끝의 `/` 유지).
+- 검색 결과 설명과 링크 미리보기 문구는 `index.html`의 `<head>`에 있습니다. 같은 파일의 `#page-text`는 자바스크립트를 실행하지 않는 검색 로봇(네이버 등)이 읽을 글입니다. 처음 화면 문구를 바꾸면 여기도 같이 맞춰 주세요. 실제 화면에서는 앱이 이 글을 바로 덮어씁니다.
+- 링크를 공유했을 때 보이는 그림은 `public/og.png`(1200×630)입니다. 다시 그리려면 `scripts/make-og.mjs` 맨 위의 안내를 따르세요.
+- 도메인 연결: 도메인의 DNS에 CNAME `leeyj2147.github.io`(앞에 이름이 붙은 주소)를 추가하거나, A 기록 `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`(도메인 자체)을 추가합니다. 그다음 저장소 Settings → Pages → Custom domain에 적고 "Enforce HTTPS"를 켭니다. 배포 방식은 그대로입니다.
+- `github.io/nametag-generator/` 같은 하위 주소에서는 `robots.txt`를 검색 엔진이 읽지 않습니다(도메인 맨 위에 있어야 함). 지금은 Google Search Console과 네이버 서치어드바이저에 `sitemap.xml` 주소를 직접 제출하면 됩니다. 두 곳에서 받는 확인용 `<meta>` 태그는 `index.html`의 `<head>`에 붙여 넣습니다.
+
 `main` 브랜치에 push하면 GitHub Actions(`.github/workflows/deploy.yml`)가 테스트, 빌드 후 GitHub Pages에 올립니다. 오프라인판도 같이 만들어 `nametag-offline.html`로 함께 올립니다. 저장소 Settings → Pages → Source를 "GitHub Actions"로 한 번 설정해야 합니다.
 
 ### 구조
