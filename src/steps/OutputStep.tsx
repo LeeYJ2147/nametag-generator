@@ -1,0 +1,283 @@
+import { useEffect, useMemo, useState } from 'react'
+import { s } from '../i18n'
+import { useStore } from '../store/useStore'
+import { Button, Check, Field, NumInput, Note, Section, Select, cx } from '../components/ui'
+import { PagePreview } from '../components/PagePreview'
+import { buildPlan } from '../lib/imposition'
+import { checkRows, guideSteps, outputEntries, type Warning } from '../lib/output'
+import { downloadBlob } from '../lib/projectFile'
+import { usePreload } from '../lib/hooks'
+
+export function OutputStep() {
+  return (
+    <div className="flex h-full">
+      <aside className="flex w-80 shrink-0 flex-col border-r border-line">
+        <Who />
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col bg-panel">
+        <Pages />
+      </div>
+      <aside className="w-80 shrink-0 overflow-auto border-l border-line">
+        <Actions />
+        <Checks />
+      </aside>
+    </div>
+  )
+}
+
+function Who() {
+  const project = useStore((st) => st.project)
+  const mutate = useStore((st) => st.mutate)
+  const { data, output } = project
+  const excluded = new Set(output.excluded)
+  const cols = data.columns.slice(0, 3)
+  return (
+    <>
+      <Section title={s.output.who}>
+        <div className="grid grid-cols-[1fr_auto] items-end gap-2">
+          <Field label={s.output.sort}>
+            <Select
+              value={output.sortBy ?? ''}
+              onChange={(v) => mutate((p) => void (p.output.sortBy = v || null))}
+              options={[{ value: '', label: s.output.sortNone }, ...data.columns.map((c) => ({ value: c, label: c }))]}
+            />
+          </Field>
+          <Check checked={output.sortDesc} onChange={(v) => mutate((p) => void (p.output.sortDesc = v))} label={s.output.desc} />
+        </div>
+        <Field label={s.output.blanks} hint={s.output.blanksHint}>
+          <NumInput value={output.blanks} min={0} max={500} precision={0} onChange={(v) => mutate((p) => void (p.output.blanks = v))} />
+        </Field>
+        {data.rows.length > 0 && (
+          <div className="flex gap-1.5">
+            <Button size="sm" onClick={() => mutate((p) => void (p.output.excluded = []))}>
+              {s.output.all}
+            </Button>
+            <Button size="sm" onClick={() => mutate((p) => void (p.output.excluded = p.data.rows.map((_, i) => i)))}>
+              {s.output.nonePick}
+            </Button>
+          </div>
+        )}
+      </Section>
+      <div className="min-h-0 flex-1 overflow-auto">
+        <table className="w-full text-xs">
+          <tbody>
+            {data.rows.map((r, i) => (
+              <tr
+                key={i}
+                className={cx('cursor-pointer border-b border-line hover:bg-panel', excluded.has(i) && 'text-[#a0a5ab]')}
+                onClick={() =>
+                  mutate((p) => {
+                    const set = new Set(p.output.excluded)
+                    if (set.has(i)) set.delete(i)
+                    else set.add(i)
+                    p.output.excluded = [...set].sort((a, b) => a - b)
+                  })
+                }
+              >
+                <td className="w-8 py-1.5 pl-4">
+                  <input type="checkbox" readOnly checked={!excluded.has(i)} className="pointer-events-none accent-[#1f5fbf]" />
+                </td>
+                <td className="w-8 text-muted tabular-nums">{i + 1}</td>
+                {cols.map((c) => (
+                  <td key={c} className="max-w-28 truncate py-1.5 pr-2">
+                    {r[c]}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  )
+}
+
+function usePlanInfo() {
+  const project = useStore((st) => st.project)
+  const plan = useMemo(() => buildPlan(project.spec, project.sheet), [project.spec, project.sheet])
+  const entries = useMemo(() => outputEntries(project), [project])
+  const per = plan.front.length
+  const sheets = per ? Math.ceil(entries.length / per) : 0
+  return { project, plan, entries, per, sheets, pages: sheets * (plan.back ? 2 : 1) + (project.sheet.guidePage ? 1 : 0) }
+}
+
+function Pages() {
+  const { project, plan, entries, per, sheets, pages } = usePlanInfo()
+  const [page, setPage] = useState(0)
+  const p = Math.min(page, Math.max(0, sheets - 1))
+  const chunk = useMemo(() => entries.slice(p * per, (p + 1) * per).map((e) => e.row), [entries, p, per])
+  usePreload(project, project.faces, chunk)
+  const width = plan.back ? 340 : 460
+  return (
+    <>
+      <div className="flex h-11 shrink-0 items-center gap-3 border-b border-line bg-white px-4">
+        <span className="font-semibold">{s.output.total(entries.length, sheets, pages)}</span>
+        {sheets > 1 && (
+          <div className="ml-auto flex items-center gap-1">
+            <Button size="sm" variant="ghost" disabled={p === 0} onClick={() => setPage(p - 1)}>
+              ◀
+            </Button>
+            <span className="w-20 text-center text-xs tabular-nums">{s.output.page(p + 1, sheets)}</span>
+            <Button size="sm" variant="ghost" disabled={p >= sheets - 1} onClick={() => setPage(p + 1)}>
+              ▶
+            </Button>
+          </div>
+        )}
+      </div>
+      <div className="min-h-0 flex-1 overflow-auto">
+        {!entries.length ? (
+          <div className="p-8">
+            <Note>{s.output.nothing}</Note>
+          </div>
+        ) : (
+          <div className="flex items-start justify-center gap-8 p-6">
+            <figure>
+              {plan.back && <figcaption className="mb-2 text-xs text-muted">{s.layout.frontPage}</figcaption>}
+              <PagePreview project={project} plan={plan} side="front" rows={chunk} width={width} />
+            </figure>
+            {plan.back && (
+              <figure>
+                <figcaption className="mb-2 text-xs text-muted">{s.layout.backPage}</figcaption>
+                <PagePreview project={project} plan={plan} side="back" rows={chunk} width={width} />
+              </figure>
+            )}
+          </div>
+        )}
+      </div>
+    </>
+  )
+}
+
+function Actions() {
+  const project = useStore((st) => st.project)
+  const mutate = useStore((st) => st.mutate)
+  const { entries } = usePlanInfo()
+  const [busy, setBusy] = useState<string | null>(null)
+  const [msg, setMsg] = useState<{ tone: 'info' | 'error'; text: string } | null>(null)
+
+  const run = async (kind: 'pdf' | 'print' | 'test') => {
+    setMsg(null)
+    setBusy(s.output.working(0, 1))
+    try {
+      const { buildPdf } = await import('../lib/pdfExport')
+      const res = await buildPdf(project, entries.map((e) => e.row), {
+        test: kind === 'test',
+        onProgress: (d, t) => setBusy(s.output.working(d, t)),
+      })
+      const blob = new Blob([res.bytes as BlobPart], { type: 'application/pdf' })
+      const safe = (project.name || 'nametag').replace(/[\\/:*?"<>|]/g, '_')
+      if (kind === 'print') printBlob(blob)
+      else downloadBlob(blob, kind === 'test' ? s.output.testFile(safe) : `${safe}.pdf`)
+      setMsg({ tone: 'info', text: s.output.done(res.pages) })
+    } catch (e) {
+      console.error(e)
+      setMsg({ tone: 'error', text: `${s.output.failed} ${e instanceof Error ? e.message : ''}` })
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  return (
+    <>
+      <Section title={s.output.print}>
+        <Button variant="primary" className="w-full" disabled={!!busy || !entries.length} onClick={() => run('pdf')}>
+          {s.output.pdf}
+        </Button>
+        <Button className="w-full" disabled={!!busy || !entries.length} onClick={() => run('print')}>
+          {s.output.printNow}
+        </Button>
+        <Note tone="warn">{s.output.printNote}</Note>
+        <Check checked={project.sheet.guidePage} onChange={(v) => mutate((p) => void (p.sheet.guidePage = v))} label={s.output.guidePage} />
+        {busy && <p className="text-xs text-muted">{busy}</p>}
+        {msg && <Note tone={msg.tone === 'error' ? 'error' : 'info'}>{msg.text}</Note>}
+      </Section>
+      <Section title={s.output.test}>
+        <p className="text-[11px] leading-snug text-muted">{s.output.testHint}</p>
+        <Button size="sm" disabled={!!busy} onClick={() => run('test')}>
+          {s.output.test}
+        </Button>
+      </Section>
+      <Section title={s.output.guide}>
+        <ol className="list-decimal space-y-1 pl-4 text-xs leading-relaxed">
+          {guideSteps(project).map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ol>
+      </Section>
+    </>
+  )
+}
+
+function printBlob(blob: Blob) {
+  const url = URL.createObjectURL(blob)
+  const frame = document.createElement('iframe')
+  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'
+  frame.src = url
+  frame.onload = () => {
+    try {
+      frame.contentWindow?.focus()
+      frame.contentWindow?.print()
+    } catch {
+      window.open(url, '_blank')
+    }
+  }
+  document.body.appendChild(frame)
+  setTimeout(() => {
+    frame.remove()
+    URL.revokeObjectURL(url)
+  }, 10 * 60_000)
+}
+
+function Checks() {
+  const { project, entries } = usePlanInfo()
+  const setUI = useStore((st) => st.setUI)
+  const [warnings, setWarnings] = useState<Warning[] | null>(null)
+  useEffect(() => {
+    setWarnings(null)
+    let alive = true
+    const t = setTimeout(() => {
+      checkRows(project, entries.map((e) => e.row)).then((w) => alive && setWarnings(w))
+    }, 300)
+    return () => {
+      alive = false
+      clearTimeout(t)
+    }
+  }, [project, entries])
+  const label: Record<Warning['kind'], string> = {
+    overflow: s.output.wOverflow,
+    shrunk: s.output.wShrunk,
+    photo: s.output.wPhoto,
+    qr: s.output.wQr,
+    glyph: s.output.wGlyph,
+  }
+  return (
+    <Section title={s.output.check}>
+      {warnings === null ? (
+        <p className="text-xs text-muted">{s.output.checking}</p>
+      ) : !warnings.length ? (
+        <p className="text-xs">{s.output.allGood}</p>
+      ) : (
+        <ul className="max-h-96 space-y-1 overflow-auto text-xs">
+          {warnings.slice(0, 300).map((w, i) => {
+            const src = entries[w.row]?.src
+            return (
+              <li key={i} className="flex items-start gap-2 rounded border border-line px-2 py-1.5">
+                <span className="min-w-0 flex-1">
+                  <span className={cx('font-medium', w.kind === 'shrunk' ? 'text-[#7a5a12]' : 'text-[#9b2c1f]')}>{label[w.kind]}</span>
+                  <span className="block truncate text-muted">
+                    {src === null || src === undefined ? s.output.blankRow : `${src + 1}.`} {w.element} · {w.detail}
+                  </span>
+                </span>
+                {src !== null && src !== undefined && (
+                  <Button size="sm" variant="ghost" onClick={() => setUI({ step: 2, previewRow: src, selected: [] })}>
+                    {s.output.show}
+                  </Button>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </Section>
+  )
+}

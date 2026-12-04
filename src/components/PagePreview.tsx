@@ -1,0 +1,101 @@
+import { useEffect, useRef } from 'react'
+import type { Project, Row } from '../model/types'
+import type { Plan, Slot } from '../lib/imposition'
+import { mul, type Mat } from '../lib/geom'
+import { drawFace } from '../lib/render'
+import { useLoadTick } from '../lib/hooks'
+
+/** one printed page drawn with real data, as it will come out of the printer */
+export function PagePreview({
+  project,
+  plan,
+  side,
+  rows,
+  width,
+  showMargins,
+  children,
+  className,
+}: {
+  project: Project
+  plan: Plan
+  side: 'front' | 'back'
+  /** one per slot; undefined = empty slot (drawn as outline) */
+  rows: (Row | undefined)[]
+  width: number
+  showMargins?: boolean
+  children?: React.ReactNode
+  className?: string
+}) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  const tick = useLoadTick()
+  const scale = width / plan.pageW
+  const height = plan.pageH * scale
+
+  useEffect(() => {
+    const c = ref.current
+    if (!c) return
+    const dpr = window.devicePixelRatio || 1
+    c.width = Math.round(width * dpr)
+    c.height = Math.round(height * dpr)
+    const slots: Slot[] = (side === 'front' ? plan.front : plan.back) ?? []
+    const ctx = c.getContext('2d')!
+    const k = scale * dpr
+    const base: Mat = [k, 0, 0, k, 0, 0]
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0, 0, c.width, c.height)
+    ctx.setTransform(...base)
+    const thin = 1 / (scale)
+
+    if (showMargins) {
+      const m = project.sheet.margin
+      ctx.strokeStyle = '#c9d6ea'
+      ctx.lineWidth = thin
+      ctx.setLineDash([3 * thin, 3 * thin])
+      ctx.strokeRect(m.left, m.top, plan.pageW - m.left - m.right, plan.pageH - m.top - m.bottom)
+      ctx.setLineDash([])
+    }
+
+    slots.forEach((slot, i) => {
+      const row = rows[i]
+      for (const pl of slot.placements) {
+        const face = project.faces[pl.face]
+        if (!face) continue
+        if (row) {
+          ctx.save()
+          ctx.setTransform(...base)
+          ctx.beginPath()
+          ctx.rect(pl.clip.x, pl.clip.y, pl.clip.w, pl.clip.h)
+          ctx.clip()
+          ctx.setTransform(...mul(base, pl.m))
+          drawFace(ctx, face, project.spec.width, project.spec.height, { project, row, quality: 'proxy', editor: false })
+          ctx.restore()
+        }
+        ctx.setTransform(...base)
+        ctx.strokeStyle = row ? 'rgba(0,0,0,0.35)' : '#b8bec5'
+        ctx.lineWidth = thin
+        if (!row) ctx.setLineDash([2 * thin, 2 * thin])
+        ctx.strokeRect(pl.box.x, pl.box.y, pl.box.w, pl.box.h)
+        ctx.setLineDash([])
+      }
+      if (slot.fold) {
+        ctx.setTransform(...base)
+        ctx.strokeStyle = '#1f5fbf'
+        ctx.lineWidth = thin
+        ctx.setLineDash([3 * thin, 2 * thin])
+        ctx.beginPath()
+        ctx.moveTo(slot.fold[0], slot.fold[1])
+        ctx.lineTo(slot.fold[2], slot.fold[3])
+        ctx.stroke()
+        ctx.setLineDash([])
+      }
+    })
+  }, [project, plan, side, rows, width, height, scale, showMargins, tick])
+
+  return (
+    <div className={`relative shrink-0 shadow-[0_1px_4px_rgba(0,0,0,0.15)] ${className ?? ''}`} style={{ width, height }}>
+      <canvas ref={ref} style={{ width, height }} className="block" />
+      {children}
+    </div>
+  )
+}
