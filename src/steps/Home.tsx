@@ -80,16 +80,17 @@ export function Home() {
 
   const page = useRef<HTMLDivElement>(null)
   useReveal(page)
-  // the top bar turns to frosted glass once the page scrolls under it
+  // the top bar starts blurring what is under it once the page scrolls
   const [scrolled, setScrolled] = useState(false)
 
   return (
     <div ref={page} className="h-full overflow-auto bg-surface" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 8)}>
-      {/* the top bar runs edge to edge; once the page scrolls under it, what passes behind shows softly through glass, with a faint line at its foot.
-          The bar has no entrance animation itself: an animated ancestor would keep the glass from blurring what is behind */}
+      {/* the top bar runs edge to edge; once the page scrolls under it, what passes behind is blurred, fading out below the bar (.top-blur, .top-fade in index.css).
+          The bar has no entrance animation itself: an animated ancestor would keep the blur from reaching what is behind */}
       <div className="sticky top-0 z-30">
-        <span aria-hidden className={cx('glass pointer-events-none absolute inset-0 border-b border-line/80 transition-opacity duration-300', scrolled ? 'opacity-100' : 'opacity-0')} />
-        <header className="relative mx-auto flex h-16 max-w-6xl items-center gap-2.5 px-8 max-sm:px-5 lg:px-12">
+        <span aria-hidden className={cx('top-blur pointer-events-none absolute inset-x-0 top-0 h-[120px] transition-opacity duration-300', scrolled ? 'opacity-100' : 'opacity-0')} />
+        <span aria-hidden className={cx('top-fade pointer-events-none absolute inset-0 transition-opacity duration-300', scrolled ? 'opacity-100' : 'opacity-0')} />
+        <header className="relative mx-auto flex h-[72px] max-w-6xl items-center gap-2.5 px-8 max-sm:px-5 lg:px-12">
           <a
             href="#top"
             aria-label={s.app.name}
@@ -110,7 +111,7 @@ export function Home() {
           </span>
         </header>
       </div>
-      <div className="mx-auto flex min-h-[calc(100%-4rem)] max-w-6xl flex-col px-8 max-sm:px-5 lg:px-12">
+      <div className="mx-auto flex min-h-[calc(100%-72px)] max-w-6xl flex-col px-8 max-sm:px-5 lg:px-12">
         <section className="grid flex-1 items-center gap-14 py-12 lg:grid-cols-[1fr_minmax(0,460px)]">
           <div>
             <h1 style={d(90)} className="enter text-[38px] leading-[1.22] font-bold tracking-[-0.03em] whitespace-pre-line text-ink lg:text-[48px]">{s.home.title}</h1>

@@ -152,13 +152,16 @@
 }
 .enter { animation: enter 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0ms); }
 
-/* glass for what floats while the page moves under it (intro page top bar, the floating preview bar):
-   mostly the page colour, with what passes behind showing through softly blurred.
-   A light blur keeps shapes recognisable; a heavy one smears them into a mosaic */
-.glass {
-  background: color-mix(in srgb, var(--color-surface) 76%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
-  backdrop-filter: blur(14px) saturate(180%);
+/* the intro page's top bar, built the way morphic.com builds theirs: no edge, no line.
+   .top-fade is the bar itself: the page colour at the very top, fading to nothing.
+   .top-blur is a taller layer behind it that blurs what passes under the bar; its mask keeps the
+   blur full for the top 40% and lets it melt away below, so there is never a hard edge. */
+.top-fade { background: linear-gradient(color-mix(in srgb, var(--color-surface) 72%, transparent) 0%, transparent 100%); }
+.top-blur {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(#000 40%, transparent 100%);
+  mask-image: linear-gradient(#000 40%, transparent 100%);
 }
 
 /* parts of the intro page further down fade up as they scroll into view (src/steps/Home.tsx useReveal) */

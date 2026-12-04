@@ -901,7 +901,7 @@ function DesignPreview() {
       {two && (
         // a small floating bar, like the page controls in a slide editor. It stays put at the bottom;
         // the buttons that only make sense for one face fold away smoothly in side-by-side view.
-        <div className="glass absolute bottom-6 left-1/2 flex w-max max-w-[calc(100%-24px)] -translate-x-1/2 items-center rounded-2xl p-1">
+        <div className="absolute bottom-6 left-1/2 flex w-max max-w-[calc(100%-24px)] -translate-x-1/2 items-center rounded-xl bg-surface p-1 shadow-[0_2px_10px_rgba(0,0,0,0.08)]">
             <Segmented
               size="sm"
               value={ui.previewLayout}
