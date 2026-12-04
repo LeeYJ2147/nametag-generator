@@ -300,20 +300,117 @@ export function Wordmark({ size = 18 }: { size?: number | string }) {
   )
 }
 
-/** an A4 sheet of finished tags, drawn plainly, with the practice list's placeholder names */
+// ---- the picture on the intro page: what actually comes out of the printer ---------------------
+// An A4 page with four fold-over tags (front on top, back printed upside down below the fold line),
+// trim marks in the margins and a second page behind it. Sizes are in mm, like the real layout:
+// 90×60 tags, 10mm margins, 4mm gaps.
+const PAGE = { w: 210, h: 297 }
+const TAG = { w: 90, h: 60 }
+const GAP = 4
+const COLS = [13, 13 + TAG.w + GAP] // left edge of each column
+const ROWS = [26.5, 26.5 + TAG.h * 2 + GAP] // top edge of each row (a tag is two faces tall)
+const at = (x: number, y: number, w: number, h: number): CSSProperties => ({
+  left: `${(x / PAGE.w) * 100}%`,
+  top: `${(y / PAGE.h) * 100}%`,
+  width: `${(w / PAGE.w) * 100}%`,
+  height: `${(h / PAGE.h) * 100}%`,
+})
+
 function SheetDrawing() {
   const people = s.data.sampleRows.slice(1, 9)
   return (
-    <div style={d(240)} className="enter hidden justify-center rounded-3xl bg-panel px-10 py-10 lg:flex" aria-hidden>
-      <div className="grid aspect-[210/297] w-[300px] grid-cols-2 content-center gap-2.5 bg-paper p-4 shadow-[0_10px_30px_rgba(0,0,0,0.10)]">
-        {people.map(([org, name, title]) => (
-          <div key={name} className="relative flex aspect-[90/60] flex-col items-center justify-center px-2 outline outline-1 outline-[#e3e6ea]">
-            <span className="max-w-full truncate text-[7px] text-paper-muted">{org}</span>
-            <span className="mt-0.5 max-w-full truncate text-[15px] leading-tight font-bold text-paper-ink">{name}</span>
-            <span className="mt-0.5 max-w-full truncate text-[7px] text-paper-sub">{title}</span>
-            <span className="absolute inset-x-0 top-0 h-1 bg-accent" />
-          </div>
-        ))}
+    <div style={d(240)} className="enter group/sheet hidden flex-col items-center rounded-3xl bg-panel px-10 pt-10 pb-7 lg:flex" aria-hidden>
+      <div className="relative w-[320px]">
+        {/* page 2 peeking out from behind */}
+        <div className="absolute inset-0 origin-bottom-left translate-x-3 rotate-[4deg] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/sheet:translate-x-6 group-hover/sheet:rotate-[7deg]">
+          <PrintedPage people={people.slice(4, 8)} />
+        </div>
+        <div className="relative transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/sheet:-rotate-1">
+          <PrintedPage people={people.slice(0, 4)} />
+        </div>
+      </div>
+      {/* what the marks on the page mean */}
+      <div className="mt-7 flex items-center gap-5 text-[12px] text-sub">
+        <span className="flex items-center gap-1.5">
+          <span className="w-4 border-t-[1.5px] border-muted" />
+          {s.layout.cutMarks}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="w-4 border-t-[1.5px] border-dashed border-accent" />
+          {s.spec.foldLine}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function PrintedPage({ people }: { people: string[][] }) {
+  const edgesX = COLS.flatMap((x) => [x, x + TAG.w])
+  const edgesY = ROWS.flatMap((y) => [y, y + TAG.h * 2])
+  const folds = ROWS.map((y) => y + TAG.h)
+  const top = ROWS[0]
+  const bottom = ROWS[1] + TAG.h * 2
+  const left = COLS[0]
+  const right = COLS[1] + TAG.w
+  return (
+    <div className="relative aspect-[210/297] w-full bg-paper shadow-[0_1px_2px_rgba(0,0,0,0.06),0_12px_32px_rgba(0,0,0,0.12)]">
+      {people.map((row, i) => (
+        <div key={i} className="absolute" style={at(COLS[i % 2], ROWS[Math.floor(i / 2)], TAG.w, TAG.h * 2)}>
+          <FoldTag org={row[0]} name={row[1]} title={row[2]} />
+        </div>
+      ))}
+      {/* trim marks in the margins, and a short dashed mark where each tag folds */}
+      <svg viewBox={`0 0 ${PAGE.w} ${PAGE.h}`} className="pointer-events-none absolute inset-0 h-full w-full">
+        <g stroke="#8B95A1" strokeWidth="0.35">
+          {edgesX.map((x, i) => (
+            <g key={'x' + i}>
+              <line x1={x} y1={top - 9} x2={x} y2={top - 3} />
+              <line x1={x} y1={bottom + 3} x2={x} y2={bottom + 9} />
+            </g>
+          ))}
+          {edgesY.map((y, i) => (
+            <g key={'y' + i}>
+              <line x1={left - 9} y1={y} x2={left - 3} y2={y} />
+              <line x1={right + 3} y1={y} x2={right + 9} y2={y} />
+            </g>
+          ))}
+        </g>
+        <g stroke="#3182F6" strokeWidth="0.35" strokeDasharray="1.2 1">
+          {folds.map((y, i) => (
+            <g key={'f' + i}>
+              <line x1={left - 9} y1={y} x2={left - 3} y2={y} />
+              <line x1={right + 3} y1={y} x2={right + 9} y2={y} />
+            </g>
+          ))}
+        </g>
+      </svg>
+    </div>
+  )
+}
+
+/** one fold-over tag as printed: the front, the fold line, and the back upside down (it reads the right way once folded) */
+function FoldTag({ org, name, title }: { org: string; name: string; title: string }) {
+  const [a, b] = s.app.brand
+  return (
+    <div className="flex h-full flex-col outline outline-[0.5px] outline-[#D1D6DB]">
+      <div className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-2">
+        <span className="absolute top-0 left-0 h-full w-[3px] bg-[#3182F6]" />
+        <span className="absolute top-[7px] left-[9px] flex items-center gap-[3px]">
+          <Logo size={10} />
+          <span className="text-[6px] font-extrabold tracking-[-0.02em]">
+            <span className="text-paper-ink">{a}</span>
+            <span className="text-[#3182F6]">{b}</span>
+          </span>
+        </span>
+        <span className="mt-2 max-w-full truncate text-[7px] text-paper-muted">{org}</span>
+        <span className="max-w-full truncate text-[17px] leading-tight font-bold tracking-[-0.02em] text-paper-ink">{name}</span>
+        <span className="mt-0.5 max-w-full truncate text-[7px] text-paper-sub">{title}</span>
+      </div>
+      <div className="border-t border-dashed border-[#3182F6]/60" />
+      <div className="flex flex-1 rotate-180 flex-col items-center justify-center gap-1 overflow-hidden bg-[#EEF4FF] px-2">
+        <Logo size={16} />
+        <span className="max-w-full truncate text-[12px] leading-tight font-bold tracking-[-0.02em] text-paper-ink">{name}</span>
+        <span className="max-w-full truncate text-[6px] text-paper-sub">{org}</span>
       </div>
     </div>
   )
