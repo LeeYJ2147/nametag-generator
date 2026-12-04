@@ -6,20 +6,20 @@ import { PagePreview } from '../components/PagePreview'
 import { buildPlan } from '../lib/imposition'
 import { checkRows, guideSteps, outputEntries, printOrder, type Warning } from '../lib/output'
 import { downloadBlob } from '../lib/projectFile'
-import { usePreload } from '../lib/hooks'
+import { useNarrow, usePreload } from '../lib/hooks'
 import { SPONSOR_URL } from '../config'
 import { Heart } from 'lucide-react'
 
 export function OutputStep() {
   return (
-    <div className="flex h-full">
-      <aside className="flex w-80 shrink-0 flex-col border-r border-line bg-surface">
+    <div className="flex h-full max-md:flex-col max-md:overflow-y-auto">
+      <aside className="flex w-80 shrink-0 flex-col border-r border-line bg-surface max-md:order-3 max-md:h-[70vh] max-md:w-full max-md:border-t max-md:border-r-0">
         <Who />
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col bg-panel">
+      <div className="flex min-w-0 flex-1 flex-col bg-panel max-md:order-2 max-md:h-[60vh] max-md:flex-none">
         <Pages />
       </div>
-      <aside className="scroll-thin w-80 shrink-0 overflow-auto border-l border-line bg-surface">
+      <aside className="scroll-thin w-80 shrink-0 overflow-auto border-l border-line bg-surface max-md:order-1 max-md:w-full max-md:overflow-visible max-md:border-b max-md:border-l-0">
         <Actions />
         <Checks />
       </aside>
@@ -110,11 +110,13 @@ function Pages() {
   const p = Math.min(page, Math.max(0, sheets - 1))
   const chunk = useMemo(() => entries.slice(p * per, (p + 1) * per).map((e) => e.row), [entries, p, per])
   usePreload(project, project.faces, chunk)
-  const width = plan.back ? 340 : 460
+  const narrow = useNarrow()
+  // a phone shows the front and back pages one under the other, as wide as the screen allows
+  const width = narrow ? Math.min(460, window.innerWidth - 48) : plan.back ? 340 : 460
   return (
     <>
       <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface px-5">
-        <span className="text-[16px] font-bold">{s.output.total(entries.length, sheets, pages)}</span>
+        <span className="min-w-0 truncate text-[16px] font-bold max-md:text-[14px]">{s.output.total(entries.length, sheets, pages)}</span>
         {sheets > 1 && (
           <div className="ml-auto flex items-center gap-1">
             <Button size="sm" variant="ghost" disabled={p === 0} onClick={() => setPage(p - 1)}>
@@ -133,7 +135,7 @@ function Pages() {
             <Note>{s.output.nothing}</Note>
           </div>
         ) : (
-          <div className="flex items-start justify-center gap-8 p-6">
+          <div className={cx('flex items-start justify-center', narrow ? 'flex-col items-center gap-5 p-6' : 'gap-8 p-6')}>
             <figure>
               {plan.back && <figcaption className="mb-2 text-xs text-muted">{s.layout.frontPage}</figcaption>}
               <PagePreview project={project} plan={plan} side="front" rows={chunk} width={width} />

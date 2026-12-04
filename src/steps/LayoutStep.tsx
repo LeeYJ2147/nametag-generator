@@ -66,8 +66,8 @@ export function LayoutStep() {
   }
 
   return (
-    <div className="flex h-full">
-      <aside className="scroll-thin w-[380px] shrink-0 overflow-auto border-r border-line bg-surface">
+    <div className="flex h-full max-md:flex-col max-md:overflow-y-auto">
+      <aside className="scroll-thin w-[380px] shrink-0 overflow-auto border-r border-line bg-surface max-md:order-2 max-md:w-full max-md:overflow-visible max-md:border-r-0">
         <Section title={s.layout.paper}>
           <div className="grid grid-cols-[1fr_auto] gap-2">
             <Select
@@ -213,10 +213,10 @@ export function LayoutStep() {
         <Presets />
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col bg-panel">
-        <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface px-5">
-          <span className="text-[16px] font-bold">{s.layout.perPage(perPage)}</span>
-          {rows.length > 0 && <span className="text-[14px] text-sub">{s.layout.summary(rows.length, sheets, !!plan.back)}</span>}
+      <div className="flex min-w-0 flex-1 flex-col bg-panel max-md:sticky max-md:top-0 max-md:z-10 max-md:h-[50vh] max-md:flex-none max-md:border-b max-md:border-line">
+        <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface px-5 max-md:h-11 max-md:px-4">
+          <span className="text-[16px] font-bold whitespace-nowrap max-md:text-[15px]">{s.layout.perPage(perPage)}</span>
+          {rows.length > 0 && <span className="min-w-0 truncate text-[14px] text-sub max-md:text-[13px]">{s.layout.summary(rows.length, sheets, !!plan.back)}</span>}
         </div>
         <SheetCanvas rows={rows} plan={plan} />
       </div>
@@ -453,8 +453,10 @@ function SheetCanvas({ rows, plan }: { rows: ReturnType<typeof rowsForOutput>; p
   const warn = layoutWarnings(plan)
   const two = !!plan.back
   const page = pageSize(project.sheet)
-  const avail = two ? (size.w - 112) / 2 : size.w - 80
-  const width = Math.max(200, Math.min(avail, ((size.h - 96) * page.w) / page.h))
+  // a phone gets thinner margins around the page(s)
+  const tight = size.w < 500
+  const avail = tight ? (two ? (size.w - 56) / 2 : size.w - 40) : two ? (size.w - 112) / 2 : size.w - 80
+  const width = Math.max(tight ? 100 : 200, Math.min(avail, ((size.h - (tight ? 72 : 96)) * page.w) / page.h))
   const scale = width / page.w
   const manual = project.sheet.mode === 'manual'
   const drag = useRef<{ i: number; sx: number; sy: number; ox: number; oy: number; dx: number; dy: number; moved: boolean } | null>(null)
@@ -463,7 +465,7 @@ function SheetCanvas({ rows, plan }: { rows: ReturnType<typeof rowsForOutput>; p
   return (
     <div className="relative min-h-0 flex-1">
       <div ref={wrap} className="absolute inset-0 overflow-auto" onPointerDown={(e) => e.target === e.currentTarget && setSel(null)}>
-        <div className="flex min-h-full items-start justify-center gap-8 p-8 pb-24" onPointerDown={(e) => e.target === e.currentTarget && setSel(null)}>
+        <div className={cx('flex min-h-full items-start justify-center', tight ? 'gap-4 p-4 pb-14' : 'gap-8 p-8 pb-24')} onPointerDown={(e) => e.target === e.currentTarget && setSel(null)}>
           <figure>
             {two && <figcaption className="mb-2 text-[13px] font-medium text-sub">{s.layout.frontPage}</figcaption>}
             <PagePreview project={project} plan={plan} side="front" rows={sample} width={width} showMargins emptyLabels={empty}>

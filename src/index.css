@@ -62,6 +62,8 @@
 
 @layer base {
   html, body, #root { height: 100%; }
+  /* phones: the visible height, so the bottom tool buttons stay above the browser's own toolbar */
+  #root { height: 100dvh; }
   body {
     margin: 0;
     color: var(--color-ink);
@@ -76,6 +78,10 @@
   /* anything that can be clicked shows the hand, so people know it is a button */
   button, [role="button"], [role="option"], [role="tab"], [role="menuitem"], a[href], label:has(input[type="checkbox"], input[type="radio"], input[type="file"]), select, summary, input[type="checkbox"], input[type="radio"], input[type="range"], input[type="color"] { cursor: pointer; }
   button:disabled, [aria-disabled="true"], select:disabled, input:disabled { cursor: default; }
+  /* iPhone and iPad zoom the whole page in when a field under 16px is tapped; 16px stops that */
+  @supports (-webkit-touch-callout: none) {
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select, textarea { font-size: max(16px, 1em); }
+  }
 }
 
 .checker {

@@ -23,12 +23,12 @@ export function DataStep() {
     if (f) void read(f)
   }, [read])
   return (
-    <div className="flex h-full bg-panel">
-      <div className="min-w-0 flex-1 overflow-auto">
+    <div className="flex h-full bg-panel max-md:flex-col max-md:overflow-y-auto">
+      <div className="min-w-0 flex-1 overflow-auto max-md:min-h-[65vh]">
         {pending ? <Preview pending={pending} onDone={() => setPending(null)} /> : hasData ? <DataTable onRead={setPending} /> : <Importer onRead={setPending} />}
       </div>
       {hasData && !pending && (
-        <aside className="scroll-thin w-80 shrink-0 overflow-auto border-l border-line bg-surface">
+        <aside className="scroll-thin w-80 shrink-0 overflow-auto border-l border-line bg-surface max-md:w-full max-md:overflow-visible max-md:border-t max-md:border-l-0">
           <Links />
           <Group title={s.data.photos} info={s.data.photosAbout} open={!!data.photoColumn}>
             <PhotoSetup />
@@ -188,7 +188,7 @@ function Preview({ pending, onDone }: { pending: Pending; onDone: () => void }) 
           </Button>
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-auto p-6">
+      <div className="min-h-0 flex-1 overflow-auto p-6 max-md:p-3">
         <div className="overflow-hidden rounded-2xl bg-surface">
           <table className="w-full border-collapse text-[13px]">
             <tbody>
@@ -221,15 +221,15 @@ function DataTable({ onRead }: { onRead: (p: Pending) => void }) {
   const [limit, setLimit] = useState(300)
   return (
     <div className="flex h-full flex-col">
-      <div className="flex shrink-0 items-center gap-3 border-b border-line bg-surface px-6 py-4">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
+      <div className="flex shrink-0 items-center gap-3 border-b border-line bg-surface px-6 py-4 max-md:flex-wrap max-md:gap-y-2.5 max-md:px-4 max-md:py-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
           <FileSpreadsheet size={20} />
         </span>
         <div className="min-w-0">
           <h1 className="truncate text-[18px] font-bold">{data.sourceName}</h1>
           <p className="text-[13px] text-sub">{s.data.summary(data.rows.length, data.columns.length)}</p>
         </div>
-        <div className="ml-auto flex gap-1.5">
+        <div className="ml-auto flex gap-1.5 max-md:ml-0 max-md:basis-full">
           <Button
             size="sm"
             onClick={async () => {
@@ -256,7 +256,7 @@ function DataTable({ onRead }: { onRead: (p: Pending) => void }) {
           </Button>
         </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-auto p-6">
+      <div className="min-h-0 flex-1 overflow-auto p-6 max-md:p-3">
         <div className="overflow-hidden rounded-2xl bg-surface">
           <table className="w-full border-collapse text-[13px]">
             <thead className="sticky top-0 bg-surface">

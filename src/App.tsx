@@ -96,7 +96,7 @@ function TopBar() {
 
   // three columns: the steps always sit in the middle, the project name gives way when the window is narrow
   return (
-    <header className="grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-line bg-surface px-3 lg:px-4">
+    <header className="grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-line bg-surface px-3 max-sm:gap-1 max-sm:px-1.5 lg:px-4">
       <div className="flex min-w-0 items-center gap-1.5">
         <Tip label={s.app.home} side="bottom">
           <button type="button" aria-label={s.app.home} className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-panel" onClick={() => smoothly(() => useStore.getState().setUI({ home: true, selected: [], preview: false }))}>
@@ -105,7 +105,7 @@ function TopBar() {
         </Tip>
         <input
           title={s.app.projectName}
-          className="h-9 w-full max-w-56 min-w-0 truncate rounded-lg px-2 text-[15px] font-semibold outline-none hover:bg-panel focus:bg-panel"
+          className="h-9 w-full max-w-56 min-w-0 truncate rounded-lg px-2 text-[15px] font-semibold outline-none hover:bg-panel focus:bg-panel max-sm:hidden"
           value={name}
           onChange={(e) => mutate((p) => void (p.name = e.target.value), { coalesce: 'name' })}
           aria-label={s.app.projectName}
@@ -117,13 +117,15 @@ function TopBar() {
         <NextButton />
       </div>
       <div className="flex min-w-0 items-center justify-end gap-1">
-        <IconButton label={`${s.app.undo} (Ctrl+Z)`} disabled={!canUndo} onClick={undo}>
-          <Undo2 size={18} />
-        </IconButton>
-        <IconButton label={`${s.app.redo} (Ctrl+Y)`} disabled={!canRedo} onClick={redo}>
-          <Redo2 size={18} />
-        </IconButton>
-        <span className="mx-1 h-5 w-px bg-line" />
+        <span className="flex items-center gap-1 max-sm:hidden">
+          <IconButton label={`${s.app.undo} (Ctrl+Z)`} disabled={!canUndo} onClick={undo}>
+            <Undo2 size={18} />
+          </IconButton>
+          <IconButton label={`${s.app.redo} (Ctrl+Y)`} disabled={!canRedo} onClick={redo}>
+            <Redo2 size={18} />
+          </IconButton>
+          <span className="mx-1 h-5 w-px bg-line" />
+        </span>
         {/* wide window: everything in a row; narrow: light/dark, new and open go into "more".
             The how-to tour lives on the intro page only: each work screen explains itself where it is used. */}
         <span className="hidden items-center gap-1 xl:flex">
@@ -180,7 +182,17 @@ function MoreMenu() {
     setOpen(false)
     fn()
   }
-  const items: [ReactNode, string, () => void][] = [
+  const canUndo = useStore((st) => st.past.length > 0)
+  const canRedo = useStore((st) => st.future.length > 0)
+  // on a phone, undo and redo live here too (the header has no room for them)
+  const phone = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 639px)').matches
+  const items: [ReactNode, string, () => void, boolean?][] = [
+    ...(phone
+      ? ([
+          [<Undo2 key="u" size={16} />, s.app.undo, () => useStore.getState().undo(), !canUndo],
+          [<Redo2 key="r" size={16} />, s.app.redo, () => useStore.getState().redo(), !canRedo],
+        ] as [ReactNode, string, () => void, boolean][])
+      : []),
     [theme === 'dark' ? <Sun key="t" size={16} /> : <Moon key="t" size={16} />, theme === 'dark' ? s.app.toLight : s.app.toDark, () => setUI({ theme: theme === 'dark' ? 'light' : 'dark' })],
     [<FilePlus2 key="n" size={16} />, s.app.new, newFile],
     [<FolderOpen key="o" size={16} />, s.app.open, () => void openFile()],
@@ -192,8 +204,8 @@ function MoreMenu() {
       </IconButton>
       {open && (
         <div role="menu" className="absolute top-full right-0 z-40 mt-1.5 w-52 rounded-xl border border-line bg-surface p-1 shadow-[0_8px_28px_rgba(0,0,0,0.14)]">
-          {items.map(([icon, label, fn]) => (
-            <button key={label} type="button" role="menuitem" onClick={pick(fn)} className="flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-left text-[14px] text-ink hover:bg-panel">
+          {items.map(([icon, label, fn, off]) => (
+            <button key={label} type="button" role="menuitem" disabled={off} onClick={pick(fn)} className="flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-left text-[14px] text-ink hover:bg-panel disabled:opacity-40">
               <span className="text-sub">{icon}</span>
               {label}
             </button>

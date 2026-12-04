@@ -78,8 +78,8 @@ export function SpecStep() {
   }
 
   return (
-    <div className="flex h-full">
-      <aside className="scroll-thin w-[400px] shrink-0 overflow-auto border-r border-line bg-surface">
+    <div className="flex h-full max-md:flex-col max-md:overflow-y-auto">
+      <aside className="scroll-thin w-[400px] shrink-0 overflow-auto border-r border-line bg-surface max-md:order-2 max-md:w-full max-md:overflow-visible max-md:border-r-0">
         <Section title={s.spec.size} info={s.spec.sizeHint}>
           <div className="grid grid-cols-3 gap-2">
             {[...TAG_PRESETS, ...mine].map((pr) => {
@@ -192,7 +192,7 @@ export function SpecStep() {
         </Group>
       </aside>
 
-      <div className="min-w-0 flex-1 overflow-auto bg-work">
+      <div className="min-w-0 flex-1 overflow-auto bg-work max-md:sticky max-md:top-0 max-md:z-10 max-md:h-[40vh] max-md:flex-none max-md:border-b max-md:border-line">
         <SpecPreview />
       </div>
     </div>
@@ -260,7 +260,7 @@ function SpecPreview() {
     1,
     Math.min(
       8,
-      two ? (room.w - 32 - 168) / (printedW + W) : (room.w - 32) / W,
+      two ? (room.w - 32 - (room.w < 500 ? 84 : 168)) / (printedW + W) : (room.w - 32) / W,
       two ? (room.h - 24 - 120) / Math.max(printedH, H) : (room.h - 24 - 48) / H,
     ),
   )
@@ -268,15 +268,15 @@ function SpecPreview() {
   const empty = (i: number) => project.faces[i]?.name ?? ''
 
   return (
-    <div ref={box} className="flex h-full min-h-0 flex-col items-center justify-center p-6">
+    <div ref={box} className="flex h-full min-h-0 flex-col items-center justify-center p-6 max-md:p-3">
       {/* drawings sit straight on the gray workspace like paper on a desk, no card around them */}
       <div>
         {two ? (
-          <div className="flex items-center gap-8">
+          <div className="flex items-center gap-8 max-md:gap-2">
             <figure className="flex flex-col items-center">
               <StepCaption n={1} text={s.spec.printed} />
               <PrintedUnit k={k} gap={GAP} />
-              <div className="mt-3 flex w-full justify-center gap-6 text-[12px] text-sub">
+              <div className="mt-3 flex w-full justify-center gap-6 text-[12px] whitespace-nowrap text-sub max-md:mt-2 max-md:text-[11px]">
                 {fold && (
                   <span className="flex items-center gap-1.5">
                     <span className="inline-block w-5 border-t-2 border-dashed border-accent" />
@@ -286,11 +286,11 @@ function SpecPreview() {
                 {duplex && <span>{s.spec.duplexSides}</span>}
               </div>
             </figure>
-            <div className="flex w-24 shrink-0 flex-col items-center gap-2 text-center">
+            <div className="flex w-24 shrink-0 flex-col items-center gap-2 text-center max-md:w-16">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-accent shadow-sm">
                 <ArrowRight size={20} />
               </span>
-              <span className="text-[12px] leading-snug font-medium text-sub">{fold ? s.spec.actFold : s.spec.actDuplex}</span>
+              <span className="text-[12px] leading-snug font-medium text-sub max-md:text-[11px]">{fold ? s.spec.actFold : s.spec.actDuplex}</span>
             </div>
             <figure className="flex flex-col items-center">
               <StepCaption n={2} text={s.spec.folded} />
@@ -311,7 +311,7 @@ function SpecPreview() {
               </div>
               <button
                 type="button"
-                className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-lg bg-surface px-3 text-[13px] font-medium text-ink shadow-sm transition-colors hover:bg-panel"
+                className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-lg bg-surface px-3 text-[13px] font-medium whitespace-nowrap text-ink shadow-sm transition-colors hover:bg-panel max-md:mt-2.5 max-md:h-7 max-md:px-2 max-md:text-[12px]"
                 onClick={() => setTurned(!turned)}
               >
                 <Repeat size={15} /> {turned ? s.spec.seeFront : s.spec.seeBack}
@@ -333,7 +333,7 @@ function SpecPreview() {
 
 function StepCaption({ n, text }: { n?: number; text: string }) {
   return (
-    <figcaption className="mb-4 flex items-center gap-2 text-[14px] font-semibold">
+    <figcaption className="mb-4 flex items-center gap-2 text-[14px] font-semibold whitespace-nowrap max-md:mb-2 max-md:gap-1.5 max-md:text-[12px]">
       {n && <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ink text-[12px] text-surface">{n}</span>}
       {text}
     </figcaption>

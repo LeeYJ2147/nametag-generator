@@ -20,6 +20,19 @@ export function usePreload(project: Project, faces: Face[], rows: (Row | null)[]
   }, [project, faces, rows])
 }
 
+const NARROW = '(max-width: 767px)'
+const narrowNow = () => typeof matchMedia !== 'undefined' && matchMedia(NARROW).matches
+const onNarrow = (cb: () => void) => {
+  if (typeof matchMedia === 'undefined') return () => {}
+  const m = matchMedia(NARROW)
+  m.addEventListener('change', cb)
+  return () => m.removeEventListener('change', cb)
+}
+/** true on a phone-width screen (under 768px), where the panels stack top to bottom instead of side by side */
+export function useNarrow(): boolean {
+  return useSyncExternalStore(onNarrow, narrowNow, () => false)
+}
+
 export function useKey(handler: (e: KeyboardEvent) => void, deps: unknown[]) {
   useEffect(() => {
     const h = (e: KeyboardEvent) => {

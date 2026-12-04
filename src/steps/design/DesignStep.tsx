@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
+  ChevronDown,
   ChevronLeft,
   Columns2,
   ChevronRight,
@@ -42,7 +43,7 @@ import { newElement, newText, uid } from '../../model/defaults'
 import type { Asset, El, ElType, ImageEl, QrEl, ShapeEl } from '../../model/types'
 import { importImageFile } from '../../lib/assets'
 import { faceCount } from '../../lib/imposition'
-import { useKey, usePreload } from '../../lib/hooks'
+import { useKey, useNarrow, usePreload } from '../../lib/hooks'
 import { goStep } from '../../App'
 import { EditorCanvas, PAD } from './EditorCanvas'
 import { Props } from './Props'
@@ -58,21 +59,34 @@ export function DesignStep() {
   usePreload(project, faces, rows)
   useShortcuts()
   useEffect(() => savePanels({ panelOpen: ui.panelOpen, inspectorOpen: ui.inspectorOpen }), [ui.panelOpen, ui.inspectorOpen])
+  // a phone has room for one panel under the canvas: picking something on the tag shows its settings
+  const narrow = useNarrow()
+  const picked = ui.selected.length > 0
+  const setUI = useStore((st) => st.setUI)
+  useEffect(() => {
+    if (narrow && picked && useStore.getState().ui.panelOpen) setUI({ panelOpen: false, inspectorOpen: true })
+  }, [narrow, picked, setUI])
 
+  // phone: canvas on top, then one panel, then the tool buttons along the bottom
   return (
-    <div className="flex h-full">
+    <div className="flex h-full max-md:flex-col">
       <ToolRail />
       {ui.panelOpen && (
-        <aside className={cx('scroll-thin shrink-0 overflow-auto border-r border-line bg-surface', ui.tool === 'template' ? 'w-[300px]' : 'w-64')}>
+        <aside
+          className={cx(
+            'scroll-thin shrink-0 overflow-auto border-r border-line bg-surface max-md:order-2 max-md:h-[45%] max-md:w-full max-md:border-t max-md:border-r-0',
+            ui.tool === 'template' ? 'w-[300px]' : 'w-64',
+          )}
+        >
           <ToolPanel />
         </aside>
       )}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col max-md:order-1 max-md:min-h-0">
         <CanvasBar />
         <div className="min-h-0 flex-1">{ui.preview ? <DesignPreview /> : <EditorArea />}</div>
       </div>
-      {ui.inspectorOpen && (
-        <aside className="scroll-thin w-[300px] shrink-0 overflow-auto border-l border-line bg-surface">
+      {ui.inspectorOpen && !(narrow && ui.panelOpen) && (
+        <aside className="scroll-thin w-[300px] shrink-0 overflow-auto border-l border-line bg-surface max-md:order-3 max-md:h-[42%] max-md:w-full max-md:border-t max-md:border-l-0">
           <Props />
         </aside>
       )}
@@ -231,7 +245,7 @@ function ToolRail() {
   const open = useStore((st) => st.ui.panelOpen)
   const setUI = useStore((st) => st.setUI)
   return (
-    <nav className="flex w-[72px] shrink-0 flex-col items-center gap-1 border-r border-line bg-surface py-3">
+    <nav className="flex w-[72px] shrink-0 flex-col items-center gap-1 border-r border-line bg-surface py-3 max-md:order-last max-md:w-full max-md:flex-row max-md:justify-around max-md:gap-0 max-md:border-t max-md:border-r-0 max-md:px-1 max-md:py-1 max-md:pb-[max(0.25rem,env(safe-area-inset-bottom))]">
       {TOOLS.map((t) => (
         <button
           key={t.id}
@@ -239,7 +253,7 @@ function ToolRail() {
           // clicking the open tool again folds the panel, like other design tools
           onClick={() => setUI(open && tool === t.id ? { panelOpen: false } : { tool: t.id, panelOpen: true })}
           className={cx(
-            'flex h-14 w-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-colors',
+            'flex h-14 w-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-colors max-md:h-12 max-md:w-12 max-md:text-[10px]',
             open && tool === t.id ? 'bg-accent-soft text-accent' : 'text-sub hover:bg-panel hover:text-ink',
           )}
         >
@@ -247,7 +261,7 @@ function ToolRail() {
           {s.design.tools[t.id]}
         </button>
       ))}
-      <div className="mt-auto">
+      <div className="mt-auto max-md:hidden">
         <IconButton label={open ? s.design.panelClose : s.design.panelOpen} side="right" onClick={() => setUI({ panelOpen: !open })}>
           {open ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
         </IconButton>
@@ -263,7 +277,9 @@ function ToolPanel() {
       <div className="mb-1 flex items-center justify-between">
         <h2 className="text-[17px] font-bold">{s.design.tools[tool]}</h2>
         <IconButton size={28} label={s.design.panelClose} onClick={() => useStore.getState().setUI({ panelOpen: false })}>
-          <PanelLeftClose size={16} />
+          {/* on a phone the panel sits under the canvas, so it folds downward */}
+          <PanelLeftClose size={16} className="max-md:hidden" />
+          <ChevronDown size={18} className="md:hidden" />
         </IconButton>
       </div>
       {s.design.toolHints[tool] && <p className="mb-4 text-[13px] leading-snug text-muted">{s.design.toolHints[tool]}</p>}
@@ -580,8 +596,10 @@ function EditorArea() {
   const project = useStore((st) => st.project)
   const faceIndex = useStore((st) => st.ui.faceIndex)
   const editLayout = useStore((st) => st.ui.editLayout)
+  const narrow = useNarrow()
   const faces = project.faces.slice(0, faceCount(project.spec))
-  const side = faces.length > 1 && editLayout === 'side'
+  // a phone is too narrow for both faces side by side
+  const side = faces.length > 1 && editLayout === 'side' && !narrow
   // one face: the editor itself softly changes face (the workspace never moves)
   if (!side) return <EditorCanvas />
   return (
@@ -662,6 +680,7 @@ function CanvasBar() {
       .filter(Boolean)
       .join(' · ')}`
   }
+  const narrow = useNarrow()
   const zoomStep = (dir: 1 | -1) => {
     const z = ui.zoom === 'fit' ? 3.78 : ui.zoom
     const next = dir > 0 ? ZOOMS.find((x) => x > z + 0.01) : [...ZOOMS].reverse().find((x) => x < z - 0.01)
@@ -688,7 +707,7 @@ function CanvasBar() {
         ) : (
           <span className="shrink-0 text-[14px] font-semibold whitespace-nowrap">{faces[0].name}</span>
         )}
-        {faces.length > 1 && (
+        {faces.length > 1 && !narrow && (
           <IconButton
             label={s.design.editBoth}
             active={ui.editLayout === 'side' && !ui.preview}
