@@ -108,7 +108,7 @@ function TopBar() {
           />
         </Tip>
       </div>
-      <div className="mx-auto flex items-center gap-1">
+      <div className="mx-auto flex items-center">
         <BackButton />
         <Stepper />
         <NextButton />
@@ -160,29 +160,30 @@ function TopBar() {
 function Stepper() {
   const step = useStore((st) => st.ui.step)
   const progress = useStore((st) => st.project.progress)
+  // one rounded track: the joins fill with blue up to the furthest step reached, so it reads as a single progress bar
   return (
-    <nav className="flex items-center" aria-label={s.app.stepsLabel}>
+    <nav className="flex items-center rounded-full bg-panel p-1" aria-label={s.app.stepsLabel}>
       {s.app.steps.map((label, i) => {
         const current = i === step
         const open = i <= progress
         const done = open && !current && i < progress
         return (
           <div key={label} className="flex items-center">
-            {i > 0 && <span className={cx('mx-1 h-px w-4 xl:w-6', i <= progress ? 'bg-accent/40' : 'bg-line')} />}
+            {i > 0 && <span className={cx('h-[3px] w-4 rounded-full transition-colors duration-500 xl:w-6', i <= progress ? 'bg-accent' : 'bg-line-strong')} />}
             <Tip label={open ? s.app.stepHints[i] : s.app.locked} side="bottom">
               <button
                 type="button"
                 disabled={!open}
                 onClick={() => goStep(i as Step)}
                 className={cx(
-                  'flex h-9 items-center gap-2 rounded-full pr-3 pl-1.5 whitespace-nowrap transition-colors',
-                  current ? 'bg-ink text-surface' : open ? 'text-ink hover:bg-panel' : 'cursor-not-allowed text-muted',
+                  'flex h-8 items-center gap-2 rounded-full pl-1 whitespace-nowrap transition-colors',
+                  current ? 'bg-ink pr-3 text-surface' : open ? 'pr-1 text-ink hover:bg-panel-2 xl:pr-3' : 'cursor-not-allowed pr-1 text-muted xl:pr-3',
                 )}
               >
                 <span
                   className={cx(
-                    'flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-semibold tabular-nums',
-                    current ? 'bg-surface text-ink' : done ? 'bg-accent text-white' : open ? 'bg-panel-2 text-sub' : 'bg-panel text-muted',
+                    'flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-semibold tabular-nums transition-colors',
+                    current ? 'bg-surface text-ink' : done ? 'bg-accent text-white' : open ? 'bg-accent-soft text-accent' : 'bg-surface text-faint',
                   )}
                 >
                   {done ? <CheckIcon size={14} strokeWidth={3} /> : !open ? <Lock size={11} strokeWidth={2.5} /> : i + 1}
@@ -224,39 +225,53 @@ function SaveDialog({ onClose }: { onClose: () => void }) {
   )
 }
 
+// < and > stay small round buttons beside the steps; hovering one opens it to show its word
+const reveal = 'max-w-0 overflow-hidden text-[14px] font-semibold whitespace-nowrap opacity-0 transition-all duration-300 group-hover:max-w-[7em] group-hover:opacity-100 group-focus-visible:max-w-[7em] group-focus-visible:opacity-100'
+
 function BackButton() {
   const step = useStore((st) => st.ui.step)
   return (
-    <IconButton label={step > 0 ? s.app.prevTo(s.app.steps[step - 1]) : s.app.prev} disabled={step === 0} onClick={() => goStep((step - 1) as Step)}>
-      <ChevronLeft size={20} />
-    </IconButton>
+    // fixed slot, so opening the button never shifts the steps; it opens toward the left
+    <span className="relative mr-2 ml-10 h-9 w-9 shrink-0">
+      <button
+        type="button"
+        aria-label={step > 0 ? s.app.prevTo(s.app.steps[step - 1]) : s.app.prev}
+        disabled={step === 0}
+        onClick={() => goStep((step - 1) as Step)}
+        className="group absolute top-0 right-0 z-10 flex h-9 items-center rounded-full bg-surface px-2 text-sub transition-all duration-300 hover:bg-panel hover:pr-3.5 hover:text-ink focus-visible:pr-3.5 disabled:pointer-events-none disabled:opacity-30"
+      >
+        <ChevronLeft size={20} className="shrink-0" />
+        <span className={cx(reveal, 'group-hover:ml-0.5')}>{s.app.prev}</span>
+      </button>
+    </span>
   )
 }
 
 function NextButton() {
   const step = useStore((st) => st.ui.step)
   const hasData = useStore((st) => st.project.data.rows.length > 0)
-  if (step >= 4) return null
+  if (step >= 4) return <span className="mr-10 ml-2 w-9 shrink-0" />
   const next = (step + 1) as Step
-  const skipList = step === 0 && !hasData
-  return (
-    // right after the steps, mirroring the back arrow before them: it reads as "go on to the next step"
-    <Tip label={s.app.nextTo(s.app.steps[next])} side="bottom">
-      <Button
-        variant={skipList ? 'default' : 'primary'}
-        onClick={() => goStep(next)}
-        className={cx('group ml-3 h-10 rounded-full pr-3.5 pl-4.5 whitespace-nowrap', !skipList && 'shadow-[0_4px_14px_rgba(49,130,246,0.28)]')}
-      >
-        {skipList ? (
-          s.app.skipList
-        ) : (
-          <>
-            {s.app.next}
-            <span className="font-normal opacity-80">· {s.app.steps[next]}</span>
-          </>
-        )}
-        <ChevronRight size={18} className="transition-transform group-hover:translate-x-0.5" />
+  // first step with no list yet: a plain worded button, since it means "go on without a list"
+  if (step === 0 && !hasData) {
+    return (
+      <Button onClick={() => goStep(next)} className="mr-6 ml-2 h-9 rounded-full whitespace-nowrap">
+        {s.app.skipList} <ChevronRight size={16} />
       </Button>
-    </Tip>
+    )
+  }
+  return (
+    // fixed slot like the back button; this one opens toward the right
+    <span className="relative mr-10 ml-2 h-9 w-9 shrink-0">
+      <button
+        type="button"
+        aria-label={s.app.nextTo(s.app.steps[next])}
+        onClick={() => goStep(next)}
+        className="group absolute top-0 left-0 z-10 flex h-9 items-center rounded-full bg-accent px-2 text-white shadow-[0_4px_14px_rgba(49,130,246,0.3)] transition-all duration-300 hover:bg-accent-strong hover:pl-4 focus-visible:pl-4"
+      >
+        <span className={cx(reveal, 'group-hover:mr-0.5')}>{s.app.next}</span>
+        <ChevronRight size={20} className="shrink-0" />
+      </button>
+    </span>
   )
 }
