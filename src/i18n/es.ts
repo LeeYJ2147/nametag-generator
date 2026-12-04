@@ -569,4 +569,12 @@ export const es: Strings = {
     photoColumn: /사진|photo|image|foto|imagen|파일|file|archivo/i,
     nameColumn: /이름|성명|name|nombre/i,
   },
+  // what search engines and link previews show for this language's page (also read by vite.config.ts)
+  seo: {
+    description: 'Sube una lista de Excel o CSV, diseña credenciales que cambian para cada persona y descarga un PDF listo para imprimir con marcas de corte. Gratis, sin registro y tu lista nunca sale de tu navegador.',
+    about: 'Sube una lista de Excel o CSV y crea credenciales en las que el departamento, el nombre y el cargo cambian para cada persona. Sirve para tarjetas plegables de mesa, credenciales con cordón y tarjetas tamaño carné. Elige cuántas caben en una hoja y guarda un PDF listo para imprimir con marcas de corte y de plegado, o imprime directamente. Gratis, sin registro, y tu lista nunca sale de tu navegador.',
+    imageAlt: 'Una hoja A4 impresa con cuatro credenciales plegables y marcas de corte',
+    /** on the Korean main page, offered to visitors whose browser is set to this language */
+    offer: 'Ver en español',
+  },
 }

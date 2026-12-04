@@ -567,4 +567,12 @@ export const it: Strings = {
     photoColumn: /사진|photo|image|파일|file|foto|immagine/i,
     nameColumn: /이름|성명|name|nome/i,
   },
+  // what search engines and link previews show for this language's page (also read by vite.config.ts)
+  seo: {
+    description: 'Carica un elenco Excel o CSV, crea badge che cambiano per ogni persona e scarica un PDF pronto per la stampa con segni di taglio. Gratis, senza registrazione, e il tuo elenco non lascia mai il browser.',
+    about: 'Carica un elenco Excel o CSV e crea badge in cui reparto, nome e ruolo cambiano per ogni persona. Vanno bene segnaposto da tavolo pieghevoli, badge con cordino e formato tessera. Scegli quanti metterne su un foglio e salva un PDF pronto per la stampa con segni di taglio e di piega, oppure stampa subito. Gratis, senza registrazione, e il tuo elenco non lascia mai il browser.',
+    imageAlt: 'Un foglio A4 stampato con quattro segnaposto pieghevoli e segni di taglio',
+    /** on the Korean main page, offered to visitors whose browser is set to this language */
+    offer: 'Visualizza in italiano',
+  },
 }

@@ -567,4 +567,12 @@ export const ja: Strings = {
     photoColumn: /사진|photo|image|파일|file|写真|画像|ファイル/i,
     nameColumn: /이름|성명|name|氏名|名前/i,
   },
+  // what search engines and link previews show for this language's page (also read by vite.config.ts)
+  seo: {
+    description: 'ExcelやCSVの名簿をアップロードするだけで、一人ひとり名前が変わる名札をまとめてデザインし、トンボ付きの印刷用PDFで保存できる無料の名札作成サービス。登録不要で、名簿はブラウザの外に出ません。',
+    about: 'ExcelやCSVの名簿をアップロードすると、所属・氏名・役職が一人ずつ変わる名札をまとめて作れます。机に立てる二つ折りの名札、ネックストラップ用、カードサイズにも対応。用紙1枚に何枚並べるかを決めれば、トンボと折り線まで入った印刷用PDFとして保存、またはそのまま印刷できます。登録不要・無料で、名簿はブラウザの外に出ません。',
+    imageAlt: '二つ折りの名札4枚がトンボ付きで印刷されたA4用紙',
+    /** on the Korean main page, offered to visitors whose browser is set to this language */
+    offer: '日本語で表示',
+  },
 }

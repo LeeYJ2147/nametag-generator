@@ -569,4 +569,12 @@ export const pt: Strings = {
     photoColumn: /사진|photo|image|foto|imagem|파일|file|arquivo/i,
     nameColumn: /이름|성명|name|nome/i,
   },
+  // what search engines and link previews show for this language's page (also read by vite.config.ts)
+  seo: {
+    description: 'Envie uma lista do Excel ou CSV, crie crachás que mudam para cada pessoa e baixe um PDF pronto para impressão com marcas de corte. Grátis, sem cadastro, e sua lista nunca sai do seu navegador.',
+    about: 'Envie uma lista do Excel ou CSV e crie crachás em que o setor, o nome e o cargo mudam para cada pessoa. Funciona para prismas de mesa dobráveis, crachás com cordão e cartões. Escolha quantos cabem em uma folha e salve um PDF pronto para impressão com marcas de corte e dobra, ou imprima na hora. Grátis, sem cadastro, e sua lista nunca sai do seu navegador.',
+    imageAlt: 'Uma folha A4 impressa com quatro crachás dobráveis e marcas de corte',
+    /** on the Korean main page, offered to visitors whose browser is set to this language */
+    offer: 'Ver em português',
+  },
 }

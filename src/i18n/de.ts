@@ -567,4 +567,12 @@ export const de: Strings = {
     photoColumn: /사진|photo|foto|image|bild|파일|file|datei/i,
     nameColumn: /이름|성명|name/i,
   },
+  // what search engines and link previews show for this language's page (also read by vite.config.ts)
+  seo: {
+    description: 'Excel- oder CSV-Liste hochladen, Namensschilder für jede Person gestalten und als druckfertiges PDF mit Schnittmarken herunterladen. Kostenlos, ohne Anmeldung – deine Liste verlässt nie deinen Browser.',
+    about: 'Lade eine Excel- oder CSV-Liste hoch und erstelle Namensschilder, auf denen Abteilung, Name und Funktion für jede Person wechseln. Tischaufsteller zum Falten, Umhängeschilder und Kartenformat sind möglich. Lege fest, wie viele auf ein Blatt passen, und speichere ein druckfertiges PDF mit Schnitt- und Falzmarken oder drucke direkt. Kostenlos, ohne Anmeldung, und deine Liste verlässt nie deinen Browser.',
+    imageAlt: 'Ein A4-Blatt mit vier gedruckten Tischaufstellern und Schnittmarken',
+    /** on the Korean main page, offered to visitors whose browser is set to this language */
+    offer: 'Auf Deutsch ansehen',
+  },
 }

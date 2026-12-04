@@ -567,4 +567,12 @@ export const tr: Strings = {
     photoColumn: /사진|photo|image|파일|file|fotoğraf|fotograf|resim|dosya/i,
     nameColumn: /이름|성명|name|ad soyad|adı|isim/i,
   },
+  // what search engines and link previews show for this language's page (also read by vite.config.ts)
+  seo: {
+    description: 'Excel veya CSV listenizi yükleyin, her kişi için değişen yaka kartları tasarlayın ve kesim işaretli, baskıya hazır PDF olarak indirin. Ücretsiz, üyelik gerektirmez; listeniz tarayıcınızdan hiç çıkmaz.',
+    about: 'Excel veya CSV listenizi yükleyin; birim, ad ve unvanın her kişi için değiştiği yaka kartları oluşturun. Katlanır masa isimlikleri, boyun askılı kartlar ve kart boyutu desteklenir. Bir sayfaya kaç tane sığacağını seçin, ardından kesim ve katlama işaretli, baskıya hazır PDF kaydedin ya da hemen yazdırın. Ücretsiz, üyelik gerektirmez ve listeniz tarayıcınızdan hiç çıkmaz.',
+    imageAlt: 'Dört katlanır isimlik ve kesim işaretleri basılmış bir A4 sayfa',
+    /** on the Korean main page, offered to visitors whose browser is set to this language */
+    offer: 'Türkçe görüntüle',
+  },
 }

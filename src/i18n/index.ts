@@ -33,15 +33,34 @@ const languages: Record<string, { label: string; strings: Strings }> = {
 export const LANGS = Object.entries(languages).map(([id, l]) => ({ id, label: l.label }))
 
 const KEY = 'nametag-lang'
-function pick(): string {
+function saved(): string | null {
   try {
-    const saved = localStorage.getItem(KEY)
-    if (saved && saved in languages) return saved
+    const v = localStorage.getItem(KEY)
+    return v && v in languages ? v : null
   } catch {
-    // storage blocked: fall back to Korean
+    return null // storage blocked
   }
-  return 'ko'
 }
+/** the language of the page's own address (…/en/, …/ja/): set on <html data-page-lang> by the build */
+const pageLang = typeof document !== 'undefined' ? document.documentElement.dataset.pageLang : undefined
+function pick(): string {
+  if (pageLang && pageLang in languages) return pageLang
+  return saved() ?? 'ko'
+}
+
+/** a language the visitor's browser asks for, offered on the main page when they haven't picked one yet */
+export function suggestedLang(): string | null {
+  if (pageLang || saved() || typeof navigator === 'undefined') return null
+  for (const want of navigator.languages ?? [navigator.language]) {
+    const w = want.toLowerCase()
+    const hit =
+      w.startsWith('zh') ? (/(hant|tw|hk|mo)/.test(w) ? 'zh-Hant' : 'zh-Hans') : Object.keys(languages).find((id) => id === w.split('-')[0])
+    if (hit) return hit === lang ? null : hit
+  }
+  return null
+}
+/** that language's own words for "view in …" */
+export const offerLabel = (id: string) => languages[id]?.strings.seo.offer ?? ''
 
 type Bag = Record<string, unknown>
 // only plain { } objects are walked; patterns (/…/), functions and the like are kept as they are

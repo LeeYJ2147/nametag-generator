@@ -567,4 +567,12 @@ export const fr: Strings = {
     photoColumn: /사진|photo|image|파일|file|fichier/i,
     nameColumn: /이름|성명|name|nom/i,
   },
+  // what search engines and link previews show for this language's page (also read by vite.config.ts)
+  seo: {
+    description: 'Importez une liste Excel ou CSV, créez des badges personnalisés pour chaque personne et téléchargez un PDF prêt à imprimer avec traits de coupe. Gratuit, sans inscription, et votre liste ne quitte jamais votre navigateur.',
+    about: 'Importez une liste Excel ou CSV et créez des badges dont le service, le nom et la fonction changent pour chaque personne. Chevalets de table pliants, badges à cordon et formats carte sont possibles. Choisissez combien en mettre par feuille, puis enregistrez un PDF prêt à imprimer avec traits de coupe et de pliage, ou imprimez directement. Gratuit, sans inscription, et votre liste ne quitte jamais votre navigateur.',
+    imageAlt: 'Une feuille A4 imprimée avec quatre chevalets pliants et des traits de coupe',
+    /** on the Korean main page, offered to visitors whose browser is set to this language */
+    offer: 'Voir en français',
+  },
 }

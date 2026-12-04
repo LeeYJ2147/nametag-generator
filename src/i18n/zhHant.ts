@@ -567,4 +567,12 @@ export const zhHant: Strings = {
     photoColumn: /사진|photo|image|파일|file|照片|相片|頭像|圖片|檔/i,
     nameColumn: /이름|성명|name|姓名|名字|名稱/i,
   },
+  // what search engines and link previews show for this language's page (also read by vite.config.ts)
+  seo: {
+    description: '上傳 Excel 或 CSV 名單，即可批次設計每人姓名各不相同的名牌，並下載附裁切線的列印用 PDF。免費、免註冊，名單不會離開你的瀏覽器。',
+    about: '上傳 Excel 或 CSV 名單，就能一次做出單位、姓名、職稱因人而異的名牌。桌上摺疊名牌、掛繩識別證和卡片式名牌都可以。設定一張紙放幾個後，即可儲存含裁切線與摺線的列印用 PDF，或直接列印。免費使用、免註冊，名單不會離開你的瀏覽器。',
+    imageAlt: '印有四個摺疊名牌與裁切標記的 A4 紙',
+    /** on the Korean main page, offered to visitors whose browser is set to this language */
+    offer: '以繁體中文檢視',
+  },
 }

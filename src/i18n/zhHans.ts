@@ -567,4 +567,12 @@ export const zhHans: Strings = {
     photoColumn: /사진|photo|image|파일|file|照片|相片|头像|图片|文件/i,
     nameColumn: /이름|성명|name|姓名|名字|名称/i,
   },
+  // what search engines and link previews show for this language's page (also read by vite.config.ts)
+  seo: {
+    description: '上传 Excel 或 CSV 名单，即可批量设计每人姓名各不相同的胸牌，并下载带裁切线的打印用 PDF。免费、无需注册，名单不会离开你的浏览器。',
+    about: '上传 Excel 或 CSV 名单，就能一次做出部门、姓名、职务因人而异的胸牌。桌面折叠台卡、挂绳胸牌和卡片式胸牌都可以。设定一张纸放几个后，即可保存含裁切线和折线的打印用 PDF，或直接打印。免费使用，无需注册，名单不会离开你的浏览器。',
+    imageAlt: '印有四个折叠台卡和裁切标记的 A4 纸',
+    /** on the Korean main page, offered to visitors whose browser is set to this language */
+    offer: '查看简体中文版',
+  },
 }

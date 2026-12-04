@@ -575,4 +575,12 @@ export const ar: Strings = {
     photoColumn: /사진|photo|image|파일|file|صورة|ملف/i,
     nameColumn: /이름|성명|name|الاسم|اسم/i,
   },
+  // what search engines and link previews show for this language's page (also read by vite.config.ts)
+  seo: {
+    description: 'ارفع قائمة Excel أو CSV وصمّم بطاقات أسماء تتغيّر لكل شخص، ثم نزّل ملف PDF جاهزًا للطباعة مع علامات القص. مجاني ومن دون تسجيل، ولا تغادر قائمتك متصفحك.',
+    about: 'ارفع قائمة Excel أو CSV وأنشئ بطاقات أسماء يتغيّر فيها القسم والاسم والمسمى الوظيفي لكل شخص. تصلح للبطاقات المطوية على الطاولة وبطاقات الحبل وبطاقات بحجم الكرت. اختر عدد البطاقات في الورقة الواحدة، ثم احفظ ملف PDF جاهزًا للطباعة مع علامات القص والطي أو اطبع مباشرة. مجاني ومن دون تسجيل، ولا تغادر قائمتك متصفحك.',
+    imageAlt: 'ورقة A4 مطبوع عليها أربع بطاقات أسماء مطوية مع علامات القص',
+    /** on the Korean main page, offered to visitors whose browser is set to this language */
+    offer: 'عرض بالعربية',
+  },
 }

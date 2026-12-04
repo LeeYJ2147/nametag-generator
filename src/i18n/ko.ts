@@ -576,6 +576,14 @@ export const ko = {
     photoColumn: /사진|photo|image|파일/i,
     nameColumn: /이름|성명|name/i,
   },
+  // what search engines and link previews show for this language's page (also read by vite.config.ts)
+  seo: {
+    description: '엑셀·CSV 명단을 올리면 사람마다 이름이 바뀌는 명찰을 한 번에 디자인하고, 재단선까지 맞춘 인쇄용 PDF로 받는 무료 명찰 제작 서비스. 가입 없이 쓰고, 명단은 내 브라우저 밖으로 나가지 않아요.',
+    about: '엑셀이나 CSV 명단을 올리면 사람마다 소속, 이름, 직함이 바뀌는 명찰을 한 번에 만들 수 있어요. 테이블에 세우는 접는 명찰(명패), 목걸이 명찰, 카드 명찰 모두 됩니다. 종이 한 장에 몇 개 넣을지 정하면 재단선과 접는 선까지 맞춘 인쇄용 PDF로 저장하거나 바로 인쇄해요. 가입 없이 무료로 쓰고, 명단은 내 브라우저 밖으로 나가지 않아요.',
+    imageAlt: '접는 명찰 네 개가 재단 표시와 함께 인쇄된 A4 용지',
+    /** on the Korean main page, offered to visitors whose browser is set to this language */
+    offer: '한국어로 보기',
+  },
 }
 
 export type Strings = typeof ko

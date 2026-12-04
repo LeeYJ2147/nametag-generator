@@ -5,7 +5,7 @@ export const en: Strings = {
   app: {
     name: 'NameFill',
     brand: ['Name', 'Fill'] as [string, string],
-    docTitle: 'NameFill · Name tags from your list',
+    docTitle: 'NameFill · Make name tags from a spreadsheet',
     untitled: 'New name tags',
     projectName: 'Project name (click to rename)',
     new: 'New',
@@ -566,5 +566,13 @@ export const en: Strings = {
   detect: {
     photoColumn: /사진|photo|image|파일|file/i,
     nameColumn: /이름|성명|name/i,
+  },
+  // what search engines and link previews show for this language's page (also read by vite.config.ts)
+  seo: {
+    description: 'Upload an Excel or CSV list and design name tags that change for each person, then download a print-ready PDF with cut marks. Free, no sign-up, and your list never leaves your browser.',
+    about: 'Upload an Excel or CSV list and make name tags where the department, name and title change for every person. Fold-over table tents, lanyard badges and card-size tags all work. Choose how many go on a sheet, then save a print-ready PDF with cut and fold marks, or print right away. Free to use with no sign-up, and your list never leaves your browser.',
+    imageAlt: 'An A4 sheet printed with four fold-over name tags and cut marks',
+    /** on the Korean main page, offered to visitors whose browser is set to this language */
+    offer: 'View in English',
   },
 }
