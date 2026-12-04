@@ -85,12 +85,11 @@ export function Home() {
 
   return (
     <div ref={page} className="h-full overflow-auto bg-surface" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 8)}>
-      <div className="mx-auto flex min-h-full max-w-6xl flex-col px-8 max-sm:px-5 lg:px-12">
-        {/* raised: the entrance animation makes each part its own layer, and the language menu must stay above the parts below.
-            The bar itself has no entrance animation: an animated ancestor would keep the glass from blurring what is behind */}
-        <div className="sticky top-0 z-30 -mx-4 pt-3 pb-1">
-        <header className="relative flex h-14 shrink-0 items-center gap-2.5 rounded-2xl px-4">
-          <span aria-hidden className={cx('glass pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-300', scrolled ? 'opacity-100' : 'opacity-0')} />
+      {/* the top bar runs edge to edge; once the page scrolls under it, what passes behind shows softly through glass, with a faint line at its foot.
+          The bar has no entrance animation itself: an animated ancestor would keep the glass from blurring what is behind */}
+      <div className="sticky top-0 z-30">
+        <span aria-hidden className={cx('glass pointer-events-none absolute inset-0 border-b border-line/80 transition-opacity duration-300', scrolled ? 'opacity-100' : 'opacity-0')} />
+        <header className="relative mx-auto flex h-16 max-w-6xl items-center gap-2.5 px-8 max-sm:px-5 lg:px-12">
           <a
             href="#top"
             aria-label={s.app.name}
@@ -110,8 +109,8 @@ export function Home() {
             <LanguagePicker />
           </span>
         </header>
-        </div>
-
+      </div>
+      <div className="mx-auto flex min-h-[calc(100%-4rem)] max-w-6xl flex-col px-8 max-sm:px-5 lg:px-12">
         <section className="grid flex-1 items-center gap-14 py-12 lg:grid-cols-[1fr_minmax(0,460px)]">
           <div>
             <h1 style={d(90)} className="enter text-[38px] leading-[1.22] font-bold tracking-[-0.03em] whitespace-pre-line text-ink lg:text-[48px]">{s.home.title}</h1>

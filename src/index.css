@@ -152,12 +152,13 @@
 }
 .enter { animation: enter 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0ms); }
 
-/* glass for what floats while the page moves under it (intro page bar, the floating preview bar):
-   what passes behind is blurred away; no rim line, no shadow */
+/* glass for what floats while the page moves under it (intro page top bar, the floating preview bar):
+   mostly the page colour, with what passes behind showing through softly blurred.
+   A light blur keeps shapes recognisable; a heavy one smears them into a mosaic */
 .glass {
-  background: color-mix(in srgb, var(--color-surface) 62%, transparent);
-  -webkit-backdrop-filter: blur(28px) saturate(170%);
-  backdrop-filter: blur(28px) saturate(170%);
+  background: color-mix(in srgb, var(--color-surface) 76%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
 }
 
 /* parts of the intro page further down fade up as they scroll into view (src/steps/Home.tsx useReveal) */
