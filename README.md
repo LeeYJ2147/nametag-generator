@@ -8,9 +8,15 @@
 
 권장 브라우저: 크롬 또는 엣지 최신 버전.
 
+오류 제보·문의: june040929@gmail.com (처음 화면과 사용법 창 아래에도 있습니다)
+
 ---
 
 ## 사용 순서
+
+처음 화면에서 "시작하기"를 누르면 작업이 시작됩니다. 하던 작업이 브라우저에 남아 있으면 "이어서 하기"(마지막으로 간 단계로)와 "새로 시작"이 나옵니다. 작업 중에 왼쪽 위 로고를 누르면 처음 화면으로 돌아갑니다(작업은 그대로 남음).
+
+"사용법 보기"(작업 중에는 위쪽의 ? 버튼)를 누르면 단계별로 짧은 움직이는 그림과 설명이 나옵니다. 화살표, 아래 점, 키보드 ← →, 옆으로 끌기로 넘깁니다.
 
 화면 위쪽의 5단계를 차례로 진행합니다. 오른쪽 위 "다음" 버튼으로 넘어가며, 아직 가 보지 않은 단계는 잠겨 있습니다. 지나온 단계는 언제든 위쪽에서 눌러 돌아가 고칠 수 있습니다. 버튼 옆 ⓘ에 마우스를 올리면 자세한 설명이 나옵니다.
 
@@ -105,6 +111,10 @@ npm run build          # dist/ 에 배포용 파일
 npm run build:offline  # dist-offline/index.html 한 파일짜리 오프라인판
 ```
 
+문의 메일 주소는 `src/config.ts`의 `CONTACT_EMAIL` 한 곳만 바꾸면 처음 화면과 사용법 창에 함께 반영됩니다.
+
+사용법 창의 움직이는 그림은 `src/components/Tutorial.tsx`에 단계별 함수(`SceneData` 등)로 들어 있습니다. 영상 파일이 아니라 화면 조각(div)을 브라우저 애니메이션으로 움직이는 것이라 오프라인판에서도 그대로 나오고, 화면을 바꾸면 여기 그림도 글자만 고쳐 맞출 수 있습니다. 시간은 한 바퀴(5.6초)를 0~1로 나눈 값으로 적습니다. 설명 글은 `src/i18n/ko.ts`의 `tutorial`에 있습니다.
+
 `main` 브랜치에 push하면 GitHub Actions(`.github/workflows/deploy.yml`)가 테스트, 빌드 후 GitHub Pages에 올립니다. 오프라인판도 같이 만들어 `nametag-offline.html`로 함께 올립니다. 저장소 Settings → Pages → Source를 "GitHub Actions"로 한 번 설정해야 합니다.
 
 ### 구조
@@ -122,8 +132,9 @@ src/
     sheetImport.ts  엑셀/CSV 읽기 (SheetJS), 필요할 때만 불러옴
     output.ts       인쇄 대상 목록, 출력 전 점검, 인쇄 안내 문구
   store/        상태(zustand), 되돌리기, 자동 저장(IndexedDB)
-  components/   공통 화면 부품(ui.tsx: 버튼, 입력칸, 스위치, 툴팁 …)
-  steps/        단계별 화면 (design/ 은 디자인 툴: 메뉴·캔버스·속성 패널)
+  components/   공통 화면 부품(ui.tsx: 버튼, 입력칸, 스위치, 툴팁 …, Tutorial.tsx: 사용법 창)
+  config.ts     문의 메일 주소처럼 관리자가 바꿀 만한 값
+  steps/        단계별 화면 (Home.tsx 처음 화면, design/ 은 디자인 툴: 메뉴·캔버스·속성 패널)
   i18n/         화면 문구
 scripts/copy-fonts.mjs   npm 패키지의 글꼴(인쇄용 + 화면용 프리텐다드)을 public/fonts 로 복사 (dev/build 전에 자동 실행)
 docs/UX-시나리오.md      화면 설계 원칙과 대표 사용 흐름. 화면을 고칠 때 먼저 읽기

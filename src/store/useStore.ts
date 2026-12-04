@@ -27,6 +27,10 @@ export interface UIState {
   shortcuts: boolean
   /** design preview: one face at a time (flip) or both side by side */
   previewLayout: 'flip' | 'side'
+  /** intro page shown instead of the steps */
+  home: boolean
+  /** how-to popup shown */
+  tutorial: boolean
 }
 
 export type Tool = 'text' | 'shape' | 'image' | 'photo' | 'qr' | 'layers'
@@ -71,7 +75,7 @@ let lastCoalesce: { key: string; at: number } | null = null
 
 export const useStore = create<Store>((set, get) => ({
   project: newProject(),
-  ui: { step: 0, faceIndex: 0, selected: [], previewRow: 0, panImage: false, zoom: 'fit', notice: null, preview: false, tool: 'text', shortcuts: false, previewLayout: 'flip', ...initialPanels() },
+  ui: { step: 0, faceIndex: 0, selected: [], previewRow: 0, panImage: false, zoom: 'fit', notice: null, preview: false, tool: 'text', shortcuts: false, previewLayout: 'flip', home: true, tutorial: false, ...initialPanels() },
   past: [],
   future: [],
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check as CheckIcon, ChevronLeft, FilePlus2, FolderOpen, Lock, Redo2, Undo2 } from 'lucide-react'
+import { Check as CheckIcon, ChevronLeft, CircleHelp, FilePlus2, FolderOpen, Lock, Redo2, Undo2 } from 'lucide-react'
 import { s } from './i18n'
 import { useStore, restoreAutosave, startAutosave, type Step } from './store/useStore'
 import { Button, IconButton, Modal, Switch, Tip, cx } from './components/ui'
@@ -12,16 +12,20 @@ import { DesignStep } from './steps/design/DesignStep'
 import { LayoutStep } from './steps/LayoutStep'
 import { OutputStep } from './steps/OutputStep'
 import { pickFiles } from './components/ui'
+import { Home, Logo } from './steps/Home'
+import { Tutorial } from './components/Tutorial'
 
 export default function App() {
   const step = useStore((st) => st.ui.step)
+  const home = useStore((st) => st.ui.home)
   const notice = useStore((st) => st.ui.notice)
   const setUI = useStore((st) => st.setUI)
 
   useEffect(() => {
     let stop: (() => void) | undefined
     restoreAutosave().then((ok) => {
-      if (ok && useStore.getState().project.data.rows.length + useStore.getState().project.faces[0].elements.length > 0)
+      // the intro page offers "continue" itself, so only say so when already working
+      if (ok && !useStore.getState().ui.home && useStore.getState().project.data.rows.length + useStore.getState().project.faces[0].elements.length > 0)
         setUI({ notice: s.app.restored })
       stop = startAutosave()
     })
@@ -53,10 +57,17 @@ export default function App() {
 
   return (
     <div className="flex h-full flex-col">
-      <TopBar />
-      <main className="min-h-0 flex-1">
-        <Body />
-      </main>
+      {home ? (
+        <Home />
+      ) : (
+        <>
+          <TopBar />
+          <main className="min-h-0 flex-1">
+            <Body />
+          </main>
+        </>
+      )}
+      <Tutorial />
       {notice && (
         <div className="rise fixed bottom-8 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-5 py-2.5 text-[14px] text-white shadow-lg">{notice}</div>
       )}
@@ -81,11 +92,11 @@ function TopBar() {
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-white px-4">
       <div className="flex min-w-0 items-center gap-2.5">
-        <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden className="shrink-0">
-          <rect x="2" y="6" width="28" height="20" rx="5" fill="#3182f6" />
-          <rect x="7" y="12" width="12" height="3" rx="1.5" fill="#fff" />
-          <rect x="7" y="18" width="8" height="2.4" rx="1.2" fill="#cfe2ff" />
-        </svg>
+        <Tip label={s.app.home} side="bottom">
+          <button type="button" aria-label={s.app.home} className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-panel" onClick={() => useStore.getState().setUI({ home: true, selected: [], preview: false })}>
+            <Logo />
+          </button>
+        </Tip>
         <Tip label={s.app.projectName} side="bottom">
           <input
             className="h-9 w-36 min-w-0 rounded-lg px-2 text-[15px] font-semibold outline-none hover:bg-panel focus:bg-panel lg:w-52"
@@ -100,6 +111,10 @@ function TopBar() {
         <Stepper />
       </div>
       <div className="flex items-center gap-1">
+        <IconButton label={s.app.help} onClick={() => useStore.getState().setUI({ tutorial: true })}>
+          <CircleHelp size={18} />
+        </IconButton>
+        <span className="mx-1.5 h-5 w-px bg-line" />
         <IconButton label={`${s.app.undo} (Ctrl+Z)`} disabled={!canUndo} onClick={undo}>
           <Undo2 size={18} />
         </IconButton>
