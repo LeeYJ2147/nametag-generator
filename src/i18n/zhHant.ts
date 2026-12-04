@@ -45,7 +45,7 @@ export const zhHant: Strings = {
     resume: '繼續上次',
     startOver: '重新開始',
     tutorial: '看看怎麼用',
-    stepsTitle: '流程是這樣的',
+    stepsTitle: '五步，直接列印。',
     stepOpen: '查看這一步的用法',
     contact: '發現問題或想要新功能？歡迎告訴我們',
     contactSubject: '[NameFill] 意見回饋',
@@ -623,7 +623,7 @@ export const zhHant: Strings = {
   },
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
-    title: '適用情境',
+    title: '每個場合，都剛剛好。',
     items: [
       { id: 'meeting', title: '會議桌牌', hook: '一份名單，\n每個座位都有名字。' },
       { id: 'conference', title: '研討會·學術會議', hook: '正面是名字，\n背面是一天的行程。' },

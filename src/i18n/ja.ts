@@ -45,7 +45,7 @@ export const ja: Strings = {
     resume: '続きから',
     startOver: '最初から',
     tutorial: '使い方を見る',
-    stepsTitle: '作成の流れ',
+    stepsTitle: '5ステップで、印刷まで。',
     stepOpen: 'このステップの使い方を見る',
     contact: '不具合や要望があればお知らせください',
     contactSubject: '[NameFill] ご意見',
@@ -623,7 +623,7 @@ export const ja: Strings = {
   },
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
-    title: 'こんな場面で',
+    title: 'どんな場面にも、ぴったり。',
     items: [
       { id: 'meeting', title: '会議の卓上名札', hook: 'リストは一枚。\n名前は全部の席に。' },
       { id: 'conference', title: 'セミナー・学会', hook: '表には名前、\n裏には一日の予定。' },

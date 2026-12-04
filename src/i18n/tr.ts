@@ -45,7 +45,7 @@ export const tr: Strings = {
     resume: 'Devam et',
     startOver: 'Baştan başla',
     tutorial: 'Nasıl çalıştığını gör',
-    stepsTitle: 'Nasıl ilerliyor',
+    stepsTitle: 'Beş adım. Baskıya hazır.',
     stepOpen: 'bu adımın nasıl çalıştığını gör',
     contact: 'Bir sorun mu buldunuz ya da bir şey mi eksik? Bize yazın',
     contactSubject: '[NameFill] Geri bildirim',
@@ -623,7 +623,7 @@ export const tr: Strings = {
   },
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
-    title: 'Şu anlarda işe yarar',
+    title: 'Her etkinliğe uygun.',
     items: [
       { id: 'meeting', title: 'Toplantılar', hook: 'Tek liste.\nHer koltukta bir isim.' },
       { id: 'conference', title: 'Konferanslar', hook: 'Önde isim.\nArkada bütün gün.' },

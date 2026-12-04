@@ -144,7 +144,7 @@ export function Home() {
         </section>
 
         <section className="border-t border-line py-12">
-          <h2 style={d(420)} className="enter mb-6 text-[20px] font-bold">{s.home.stepsTitle}</h2>
+          <h2 style={d(420)} className="enter mb-8 text-[32px] leading-tight font-bold tracking-[-0.03em] max-sm:text-[26px]">{s.home.stepsTitle}</h2>
           <ol className="grid gap-5 sm:grid-cols-12 lg:grid-cols-5">
             {s.app.steps.map((name, i) => (
               <StepCard key={name} delay={480 + i * 70} index={i} name={name} hint={s.app.stepHints[i]} onOpen={() => setUI({ tutorial: i })} />
@@ -221,7 +221,7 @@ function useReveal(root: RefObject<HTMLElement | null>) {
 function UseCases() {
   return (
     <section className="border-t border-line py-14">
-      <h2 className="reveal mb-10 text-[20px] font-bold">{s.uses.title}</h2>
+      <h2 className="reveal mb-12 text-[32px] leading-tight font-bold tracking-[-0.03em] max-sm:text-[26px]">{s.uses.title}</h2>
       <div className="space-y-14 md:space-y-20">
         {s.uses.items.map((u, i) => (
           <article key={u.id} className="reveal grid items-center gap-6 md:grid-cols-2 md:gap-14">

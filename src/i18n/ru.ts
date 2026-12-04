@@ -58,7 +58,7 @@ export const ru: Strings = {
     resume: 'Продолжить',
     startOver: 'Начать заново',
     tutorial: 'Как это работает',
-    stepsTitle: 'Как это делается',
+    stepsTitle: 'Пять шагов — и можно печатать.',
     stepOpen: 'посмотреть, как работает этот шаг',
     contact: 'Нашли ошибку или чего-то не хватает? Напишите нам',
     contactSubject: '[NameFill] Отзыв',
@@ -636,7 +636,7 @@ export const ru: Strings = {
   },
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
-    title: 'Когда пригодится',
+    title: 'Для любого события.',
     items: [
       { id: 'meeting', title: 'Совещания', hook: 'Один список.\nИмя на каждом месте.' },
       { id: 'conference', title: 'Конференции', hook: 'Спереди — имя.\nСзади — весь день.' },

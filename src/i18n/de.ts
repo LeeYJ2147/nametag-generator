@@ -45,7 +45,7 @@ export const de: Strings = {
     resume: 'Weitermachen',
     startOver: 'Neu anfangen',
     tutorial: 'So funktioniert’s',
-    stepsTitle: 'So geht’s',
+    stepsTitle: 'Fünf Schritte. Fertig zum Drucken.',
     stepOpen: 'Diesen Schritt erklären',
     contact: 'Fehler gefunden oder etwas vermisst? Schreib uns',
     contactSubject: '[NameFill] Feedback',
@@ -623,7 +623,7 @@ export const de: Strings = {
   },
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
-    title: 'Wofür es passt',
+    title: 'Für jeden Anlass gemacht.',
     items: [
       { id: 'meeting', title: 'Besprechungen', hook: 'Eine Liste.\nEin Name an jedem Platz.' },
       { id: 'conference', title: 'Konferenzen', hook: 'Vorne der Name.\nHinten der ganze Tag.' },

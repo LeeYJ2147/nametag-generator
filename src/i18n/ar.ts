@@ -53,7 +53,7 @@ export const ar: Strings = {
     resume: 'متابعة',
     startOver: 'ابدأ من جديد',
     tutorial: 'شاهد كيف يعمل',
-    stepsTitle: 'كيف تسير الأمور',
+    stepsTitle: 'خمس خطوات، وجاهز للطباعة.',
     stepOpen: 'شاهد كيف تعمل هذه الخطوة',
     contact: 'وجدت مشكلة أو ينقصك شيء؟ أخبرنا',
     contactSubject: '[NameFill] ملاحظات',
@@ -631,7 +631,7 @@ export const ar: Strings = {
   },
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
-    title: 'متى تحتاجه',
+    title: 'لكل مناسبة.',
     items: [
       { id: 'meeting', title: 'الاجتماعات', hook: 'قائمة واحدة.\nاسم على كل مقعد.' },
       { id: 'conference', title: 'المؤتمرات', hook: 'الاسم في الأمام.\nواليوم كله في الخلف.' },

@@ -1,4 +1,22 @@
-# 활용 사례 사진 만들기 (Gemini)
+# 활용 사례 사진
+
+첫 화면 "어느 자리에나, 꼭 맞게." 영역의 사진 6장(`public/usecases/<번호 이름>.jpg`)은 Blender로 만든 3D 제품 사진입니다.
+명찰 면은 `tags/` 폴더의 실제 네임필 디자인 그림을 그대로 붙여서, 사진 속 글자가 바뀌거나 뭉개지지 않습니다.
+
+## 다시 만들기 (Blender 2.93 이상)
+
+```
+blender -b -P docs/usecases/blender/scene.py -- conference out.png
+```
+
+- 장면 이름: `meeting`, `conference`, `onboarding`, `kids`, `sports`, `wedding`
+- 맨 뒤에 `preview`를 붙이면 작고 빠르게 미리 봅니다.
+- 나온 PNG를 JPG(가로 1600px, 400KB 이하)로 바꿔 `public/usecases/<장면 이름>.jpg`로 넣으면 사이트에 바로 나옵니다.
+- 명찰 디자인을 바꾸려면 `tags/`의 그림을 바꾼 뒤 다시 렌더링하면 됩니다. 배경색, 목걸이 줄 색, 카메라 위치는 `scene.py`의 장면별 함수(`s_meeting` 등)에 있습니다.
+
+---
+
+## (참고) Gemini로 만들기
 
 첫 화면의 "이럴 때 써요" 영역에 들어갈 사진 6장을 만드는 방법입니다.
 사진이 없으면 사이트는 명찰 그림을 대신 보여 줍니다. 사진을 넣으면 그 자리에 사진이 나옵니다.

@@ -45,7 +45,7 @@ export const zhHans: Strings = {
     resume: '继续上次',
     startOver: '重新开始',
     tutorial: '看看怎么用',
-    stepsTitle: '流程是这样的',
+    stepsTitle: '五步，直接打印。',
     stepOpen: '查看这一步的用法',
     contact: '发现问题或想要新功能？欢迎告诉我们',
     contactSubject: '[NameFill] 意见反馈',
@@ -623,7 +623,7 @@ export const zhHans: Strings = {
   },
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
-    title: '适用场景',
+    title: '每个场合，都刚刚好。',
     items: [
       { id: 'meeting', title: '会议桌牌', hook: '一份名单，\n每个座位都有名字。' },
       { id: 'conference', title: '研讨会·学术会议', hook: '正面是名字，\n背面是一天的日程。' },

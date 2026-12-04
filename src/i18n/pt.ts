@@ -45,7 +45,7 @@ export const pt: Strings = {
     resume: 'Continuar',
     startOver: 'Recomeçar',
     tutorial: 'Ver como funciona',
-    stepsTitle: 'Como funciona',
+    stepsTitle: 'Cinco passos. Pronto para imprimir.',
     stepOpen: 'ver como funciona esta etapa',
     contact: 'Encontrou um problema ou sentiu falta de algo? Conte para a gente',
     contactSubject: '[NameFill] Feedback',
@@ -625,7 +625,7 @@ export const pt: Strings = {
   },
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
-    title: 'Para estas ocasiões',
+    title: 'Para cada ocasião.',
     items: [
       { id: 'meeting', title: 'Reuniões', hook: 'Uma lista.\nUm nome em cada lugar.' },
       { id: 'conference', title: 'Congressos', hook: 'O nome na frente.\nO dia inteiro no verso.' },

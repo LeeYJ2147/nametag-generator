@@ -47,7 +47,7 @@ export const ko = {
     resume: '이어서 하기',
     startOver: '새로 시작',
     tutorial: '사용법 보기',
-    stepsTitle: '이렇게 진행돼요',
+    stepsTitle: '다섯 단계면, 인쇄까지.',
     stepOpen: '이 단계 사용법 보기',
     contact: '오류를 발견했거나 바라는 기능이 있으면 알려 주세요',
     contactSubject: '[네임필] 문의',
@@ -632,7 +632,7 @@ export const ko = {
   },
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
-    title: '이럴 때 써요',
+    title: '어느 자리에나, 꼭 맞게.',
     items: [
       { id: 'meeting', title: '회의·간담회 명패', hook: '명단은 한 장.\n명패는 자리마다.' },
       { id: 'conference', title: '세미나·학회 명찰', hook: '앞에는 이름,\n뒤에는 하루 일정.' },
