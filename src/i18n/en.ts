@@ -13,6 +13,7 @@ export const en: Strings = {
     save: 'Save',
     undo: 'Undo',
     redo: 'Redo',
+    more: 'More',
     newConfirm: 'Clear the current work and start over? Anything not saved will be lost.',
     restored: 'Picked up where you left off',
     openFailed: 'Could not open the project file.',

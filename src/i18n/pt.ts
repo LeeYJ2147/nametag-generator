@@ -13,6 +13,7 @@ export const pt: Strings = {
     save: 'Salvar',
     undo: 'Desfazer',
     redo: 'Refazer',
+    more: 'Mais',
     newConfirm: 'Apagar o trabalho atual e começar do zero? O que não foi salvo será perdido.',
     restored: 'Continuamos de onde você parou',
     openFailed: 'Não foi possível abrir o arquivo do projeto.',

@@ -13,6 +13,7 @@ export const zhHant: Strings = {
     save: '儲存',
     undo: '復原',
     redo: '重做',
+    more: '更多',
     newConfirm: '要清除目前的內容並重新開始嗎？尚未儲存的內容會消失。',
     restored: '已接續上次的進度',
     openFailed: '無法開啟專案檔案。',

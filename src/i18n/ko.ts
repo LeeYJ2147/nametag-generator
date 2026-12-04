@@ -15,6 +15,7 @@ export const ko = {
     save: '저장',
     undo: '되돌리기',
     redo: '다시 하기',
+    more: '더보기',
     newConfirm: '지금 작업을 지우고 새로 시작할까요? 저장하지 않은 내용은 사라집니다.',
     restored: '하던 작업을 불러왔어요',
     openFailed: '프로젝트 파일을 열지 못했습니다.',

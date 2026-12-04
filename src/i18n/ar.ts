@@ -21,6 +21,7 @@ export const ar: Strings = {
     save: 'حفظ',
     undo: 'تراجع',
     redo: 'إعادة',
+    more: 'المزيد',
     newConfirm: 'مسح العمل الحالي والبدء من جديد؟ سيضيع كل ما لم يُحفظ.',
     restored: 'تابعنا من حيث توقفت',
     openFailed: 'تعذّر فتح ملف المشروع.',

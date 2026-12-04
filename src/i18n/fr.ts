@@ -13,6 +13,7 @@ export const fr: Strings = {
     save: 'Enregistrer',
     undo: 'Annuler',
     redo: 'Rétablir',
+    more: 'Plus',
     newConfirm: 'Effacer le travail en cours et repartir de zéro ? Ce qui n’est pas enregistré sera perdu.',
     restored: 'Vous reprenez là où vous vous étiez arrêté',
     openFailed: 'Impossible d’ouvrir le fichier du projet.',

@@ -13,6 +13,7 @@ export const tr: Strings = {
     save: 'Kaydet',
     undo: 'Geri al',
     redo: 'Yinele',
+    more: 'Daha fazla',
     newConfirm: 'Mevcut çalışma silinip baştan başlansın mı? Kaydedilmeyen her şey kaybolur.',
     restored: 'Kaldığınız yerden devam ediyorsunuz',
     openFailed: 'Proje dosyası açılamadı.',

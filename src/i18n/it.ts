@@ -13,6 +13,7 @@ export const it: Strings = {
     save: 'Salva',
     undo: 'Annulla',
     redo: 'Ripeti',
+    more: 'Altro',
     newConfirm: 'Cancellare il lavoro attuale e ricominciare? Quello che non hai salvato andrà perso.',
     restored: 'Riprendi da dove eri rimasto',
     openFailed: 'Non è stato possibile aprire il file del progetto.',

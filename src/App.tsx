@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Check as CheckIcon, ChevronLeft, ChevronRight, CircleHelp, FilePlus2, FolderOpen, Lock, Redo2, Undo2 } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Check as CheckIcon, ChevronLeft, ChevronRight, CircleHelp, FilePlus2, FolderOpen, Lock, Moon, MoreHorizontal, Redo2, Sun, Undo2 } from 'lucide-react'
 import { s } from './i18n'
 import { useStore, restoreAutosave, startAutosave, type Step } from './store/useStore'
 import { Button, IconButton, Modal, Switch, Tip, cx } from './components/ui'
@@ -88,67 +88,54 @@ function TopBar() {
   const name = useStore((st) => st.project.name)
   const canUndo = useStore((st) => st.past.length > 0)
   const canRedo = useStore((st) => st.future.length > 0)
-  const { mutate, undo, redo, load } = useStore.getState()
+  const { mutate, undo, redo } = useStore.getState()
   const [saving, setSaving] = useState(false)
 
+  // three columns: the steps always sit in the middle, the project name gives way when the window is narrow
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface px-4">
-      <div className="flex min-w-0 items-center gap-2.5">
+    <header className="grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-line bg-surface px-3 lg:px-4">
+      <div className="flex min-w-0 items-center gap-1.5">
         <Tip label={s.app.home} side="bottom">
-          <button type="button" aria-label={s.app.home} className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg hover:bg-panel" onClick={() => useStore.getState().setUI({ home: true, selected: [], preview: false })}>
+          <button type="button" aria-label={s.app.home} className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-panel" onClick={() => useStore.getState().setUI({ home: true, selected: [], preview: false })}>
             <Logo size={32} />
           </button>
         </Tip>
-        <Tip label={s.app.projectName} side="bottom">
-          <input
-            className="h-9 w-36 min-w-0 rounded-lg px-2 text-[15px] font-semibold outline-none hover:bg-panel focus:bg-panel lg:w-52"
-            value={name}
-            onChange={(e) => mutate((p) => void (p.name = e.target.value), { coalesce: 'name' })}
-            aria-label={s.app.projectName}
-          />
-        </Tip>
+        <input
+          title={s.app.projectName}
+          className="h-9 w-full max-w-56 min-w-0 truncate rounded-lg px-2 text-[15px] font-semibold outline-none hover:bg-panel focus:bg-panel"
+          value={name}
+          onChange={(e) => mutate((p) => void (p.name = e.target.value), { coalesce: 'name' })}
+          aria-label={s.app.projectName}
+        />
       </div>
-      <div className="mx-auto flex items-center">
+      <div className="flex items-center">
         <BackButton />
         <Stepper />
         <NextButton />
       </div>
-      <div className="flex items-center gap-1">
-        <IconButton label={s.app.help} onClick={() => useStore.getState().setUI({ tutorial: 0 })}>
-          <CircleHelp size={18} />
-        </IconButton>
-        <ThemeToggle />
-        <span className="mx-1.5 h-5 w-px bg-line" />
+      <div className="flex min-w-0 items-center justify-end gap-1">
         <IconButton label={`${s.app.undo} (Ctrl+Z)`} disabled={!canUndo} onClick={undo}>
           <Undo2 size={18} />
         </IconButton>
         <IconButton label={`${s.app.redo} (Ctrl+Y)`} disabled={!canRedo} onClick={redo}>
           <Redo2 size={18} />
         </IconButton>
-        <span className="mx-1.5 h-5 w-px bg-line" />
-        <IconButton
-          label={s.app.new}
-          onClick={() => {
-            if (confirm(s.app.newConfirm)) load(newProject())
-          }}
-        >
-          <FilePlus2 size={18} />
-        </IconButton>
-        <IconButton
-          label={s.app.open}
-          onClick={async () => {
-            const [f] = await pickFiles(`${FILE_EXT},.json`)
-            if (!f) return
-            try {
-              load(await openProjectFile(f))
-            } catch {
-              alert(s.app.openFailed)
-            }
-          }}
-        >
-          <FolderOpen size={18} />
-        </IconButton>
-        <Button size="sm" variant="soft" className="ml-1" onClick={() => setSaving(true)}>
+        <span className="mx-1 h-5 w-px bg-line" />
+        {/* wide window: everything in a row; narrow: help, light/dark, new and open go into "more" */}
+        <span className="hidden items-center gap-1 xl:flex">
+          <IconButton label={s.app.help} onClick={() => useStore.getState().setUI({ tutorial: 0 })}>
+            <CircleHelp size={18} />
+          </IconButton>
+          <ThemeToggle />
+          <IconButton label={s.app.new} onClick={newFile}>
+            <FilePlus2 size={18} />
+          </IconButton>
+          <IconButton label={s.app.open} onClick={openFile}>
+            <FolderOpen size={18} />
+          </IconButton>
+        </span>
+        <MoreMenu />
+        <Button size="sm" variant="soft" className="ml-1 shrink-0" onClick={() => setSaving(true)}>
           {s.app.save}
         </Button>
       </div>
@@ -157,40 +144,164 @@ function TopBar() {
   )
 }
 
+function newFile() {
+  if (confirm(s.app.newConfirm)) useStore.getState().load(newProject())
+}
+
+async function openFile() {
+  const [f] = await pickFiles(`${FILE_EXT},.json`)
+  if (!f) return
+  try {
+    useStore.getState().load(await openProjectFile(f))
+  } catch {
+    alert(s.app.openFailed)
+  }
+}
+
+/** narrow windows: the less-used header buttons in one small menu */
+function MoreMenu() {
+  const theme = useStore((st) => st.ui.theme)
+  const setUI = useStore((st) => st.setUI)
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const out = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false)
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('pointerdown', out, true)
+    window.addEventListener('keydown', key)
+    return () => {
+      window.removeEventListener('pointerdown', out, true)
+      window.removeEventListener('keydown', key)
+    }
+  }, [open])
+  const pick = (fn: () => void) => () => {
+    setOpen(false)
+    fn()
+  }
+  const items: [ReactNode, string, () => void][] = [
+    [<CircleHelp key="h" size={16} />, s.app.help, () => setUI({ tutorial: 0 })],
+    [theme === 'dark' ? <Sun key="t" size={16} /> : <Moon key="t" size={16} />, theme === 'dark' ? s.app.toLight : s.app.toDark, () => setUI({ theme: theme === 'dark' ? 'light' : 'dark' })],
+    [<FilePlus2 key="n" size={16} />, s.app.new, newFile],
+    [<FolderOpen key="o" size={16} />, s.app.open, () => void openFile()],
+  ]
+  return (
+    <div ref={ref} className="relative xl:hidden">
+      <IconButton label={s.app.more} active={open} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <MoreHorizontal size={18} />
+      </IconButton>
+      {open && (
+        <div role="menu" className="absolute top-full right-0 z-40 mt-1.5 w-52 rounded-xl border border-line bg-surface p-1 shadow-[0_8px_28px_rgba(0,0,0,0.14)]">
+          {items.map(([icon, label, fn]) => (
+            <button key={label} type="button" role="menuitem" onClick={pick(fn)} className="flex h-9 w-full items-center gap-2.5 rounded-lg px-3 text-left text-[14px] text-ink hover:bg-panel">
+              <span className="text-sub">{icon}</span>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function Stepper() {
   const step = useStore((st) => st.ui.step)
   const progress = useStore((st) => st.project.progress)
-  // one rounded track: the joins fill with blue up to the furthest step reached, so it reads as a single progress bar
+  return (
+    <div className="group/steps relative flex items-center">
+      {/* narrow window: just dots, like a photo carousel; the full steps open over them on hover */}
+      <div aria-hidden className="flex h-9 items-center gap-1.5 rounded-full bg-panel px-3.5 transition-opacity duration-200 group-focus-within/steps:opacity-0 group-hover/steps:opacity-0 lg:hidden">
+        {s.app.steps.map((label, i) => (
+          <span key={label} className={cx('h-1.5 rounded-full transition-all duration-300', i === step ? 'w-5 bg-accent' : i < step ? 'w-1.5 bg-accent' : i <= progress ? 'w-1.5 bg-accent/35' : 'w-1.5 bg-line-strong')} />
+        ))}
+      </div>
+      <div
+        className={cx(
+          'transition-all duration-200',
+          'max-lg:pointer-events-none max-lg:absolute max-lg:top-1/2 max-lg:left-1/2 max-lg:z-30 max-lg:-translate-x-1/2 max-lg:-translate-y-1/2 max-lg:scale-90 max-lg:opacity-0 max-lg:shadow-[0_8px_28px_rgba(0,0,0,0.16)] max-lg:rounded-full',
+          'max-lg:group-hover/steps:pointer-events-auto max-lg:group-hover/steps:scale-100 max-lg:group-hover/steps:opacity-100',
+          'max-lg:group-focus-within/steps:pointer-events-auto max-lg:group-focus-within/steps:scale-100 max-lg:group-focus-within/steps:opacity-100',
+        )}
+      >
+        <Steps step={step} progress={progress} />
+      </div>
+    </div>
+  )
+}
+
+const SWEEP = 170 // ms for the blue fill to cross one join
+
+/** the steps on one rounded track. The blue fill runs up to the current step and sweeps join by join
+ *  when the step changes (forward it grows to the right, back it drains to the left).
+ *  Only the current step shows its name; the others open to show theirs when pointed at. */
+function Steps({ step, progress }: { step: number; progress: number }) {
+  // remember where we came from, to time the sweep
+  const [trail, setTrail] = useState({ from: step, to: step })
+  if (trail.to !== step) setTrail({ from: trail.to, to: step })
+  const from = trail.from
+  const forward = step >= from
+  /** when the fill reaches join i (between step i-1 and i) */
+  const joinDelay = (i: number) => (forward ? (i > from && i <= step ? (i - from - 1) * SWEEP : 0) : i > step && i <= from ? (from - i) * SWEEP : 0)
+  /** when step i takes its new colour: as the fill arrives (forward) or leaves (back) */
+  const nodeDelay = (i: number) => (forward ? (i > from && i <= step ? (i - from) * SWEEP : 0) : i >= step && i <= from ? (from - i) * SWEEP : 0)
+
   return (
     <nav className="flex items-center rounded-full bg-panel p-1" aria-label={s.app.stepsLabel}>
       {s.app.steps.map((label, i) => {
         const current = i === step
         const open = i <= progress
-        const done = open && !current && i < progress
+        const before = i < step
+        const finished = i < progress
+        const delay = { transitionDelay: `${nodeDelay(i)}ms` }
+        const circle = (
+          <span
+            style={delay}
+            className={cx(
+              'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold tabular-nums transition-colors duration-300',
+              current ? 'bg-white text-accent' : before ? 'bg-accent text-white' : open ? 'bg-accent-soft text-accent' : 'bg-surface text-faint',
+            )}
+          >
+            {!open ? <Lock size={11} strokeWidth={2.5} /> : finished && !current ? <CheckIcon size={14} strokeWidth={3} /> : i + 1}
+          </span>
+        )
         return (
           <div key={label} className="flex items-center">
-            {i > 0 && <span className={cx('h-[3px] w-4 rounded-full transition-colors duration-500 xl:w-6', i <= progress ? 'bg-accent' : 'bg-line-strong')} />}
-            <Tip label={open ? s.app.stepHints[i] : s.app.locked} side="bottom">
+            {i > 0 && (
+              <span className="h-[3px] w-4 overflow-hidden rounded-full bg-line-strong xl:w-6">
+                <span
+                  className="block h-full origin-left bg-accent transition-transform ease-linear"
+                  style={{ transform: `scaleX(${i <= step ? 1 : 0})`, transitionDuration: `${SWEEP}ms`, transitionDelay: `${joinDelay(i)}ms` }}
+                />
+              </span>
+            )}
+            {open ? (
+              // names open inside the bar: the current one always, the others while pointed at.
+              // Sizes change together and without delay, so the bar glides instead of shrinking then growing.
               <button
                 type="button"
-                disabled={!open}
+                aria-label={label}
+                aria-current={current ? 'step' : undefined}
                 onClick={() => goStep(i as Step)}
                 className={cx(
-                  'flex h-8 items-center gap-2 rounded-full pl-1 whitespace-nowrap transition-colors',
-                  current ? 'bg-ink pr-3 text-surface' : open ? 'pr-1 text-ink hover:bg-panel-2 xl:pr-3' : 'cursor-not-allowed pr-1 text-muted xl:pr-3',
+                  'group flex h-8 items-center rounded-full p-1 whitespace-nowrap transition-all duration-[400ms] ease-[cubic-bezier(.4,0,.2,1)]',
+                  current ? 'bg-accent pr-3 text-white' : 'text-ink hover:bg-surface hover:pr-3 focus-visible:bg-surface focus-visible:pr-3',
                 )}
               >
+                {circle}
                 <span
                   className={cx(
-                    'flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-semibold tabular-nums transition-colors',
-                    current ? 'bg-surface text-ink' : done ? 'bg-accent text-white' : open ? 'bg-accent-soft text-accent' : 'bg-surface text-faint',
+                    'overflow-hidden text-[14px] font-medium transition-all duration-[400ms] ease-[cubic-bezier(.4,0,.2,1)]',
+                    current ? 'ml-2 w-auto opacity-100' : 'w-0 opacity-0 group-hover:ml-2 group-hover:w-auto group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:w-auto group-focus-visible:opacity-100',
                   )}
                 >
-                  {done ? <CheckIcon size={14} strokeWidth={3} /> : !open ? <Lock size={11} strokeWidth={2.5} /> : i + 1}
+                  {label}
                 </span>
-                <span className={cx('text-[14px] font-medium', !current && 'hidden xl:inline')}>{label}</span>
               </button>
-            </Tip>
+            ) : (
+              <Tip label={s.app.locked} side="bottom">
+                <span className="flex h-8 w-8 cursor-not-allowed items-center justify-center">{circle}</span>
+              </Tip>
+            )}
           </div>
         )
       })}
@@ -226,7 +337,7 @@ function SaveDialog({ onClose }: { onClose: () => void }) {
 }
 
 // < and > stay small round buttons beside the steps; hovering one opens it to show its word
-const reveal = 'max-w-0 overflow-hidden text-[14px] font-semibold whitespace-nowrap opacity-0 transition-all duration-300 group-hover:max-w-[7em] group-hover:opacity-100 group-focus-visible:max-w-[7em] group-focus-visible:opacity-100'
+const reveal = 'w-0 overflow-hidden text-[14px] font-semibold whitespace-nowrap opacity-0 transition-all duration-300 group-hover:w-auto group-hover:opacity-100 group-focus-visible:w-auto group-focus-visible:opacity-100'
 
 function BackButton() {
   const step = useStore((st) => st.ui.step)

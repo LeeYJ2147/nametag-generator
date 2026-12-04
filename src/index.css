@@ -128,3 +128,8 @@
 [lang="ar"] * {
   unicode-bidi: plaintext;
 }
+
+/* lets sizes animate to and from "auto" (step names in the header open and close smoothly) */
+:root {
+  interpolate-size: allow-keywords;
+}

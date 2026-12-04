@@ -13,6 +13,7 @@ export const ja: Strings = {
     save: '保存',
     undo: '取り消す',
     redo: 'やり直す',
+    more: 'その他',
     newConfirm: '作業中の内容を消して最初からやり直しますか？保存していない内容は失われます。',
     restored: '前回の続きから再開しました',
     openFailed: 'プロジェクトファイルを開けませんでした。',

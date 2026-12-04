@@ -13,6 +13,7 @@ export const zhHans: Strings = {
     save: '保存',
     undo: '撤销',
     redo: '重做',
+    more: '更多',
     newConfirm: '要清除当前内容并重新开始吗？未保存的内容将会丢失。',
     restored: '已恢复上次的进度',
     openFailed: '无法打开项目文件。',

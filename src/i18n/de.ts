@@ -13,6 +13,7 @@ export const de: Strings = {
     save: 'Sichern',
     undo: 'Rückgängig',
     redo: 'Wiederholen',
+    more: 'Mehr',
     newConfirm: 'Aktuelle Arbeit verwerfen und neu anfangen? Nicht Gesichertes geht verloren.',
     restored: 'Weiter, wo du aufgehört hast',
     openFailed: 'Die Projektdatei konnte nicht geöffnet werden.',

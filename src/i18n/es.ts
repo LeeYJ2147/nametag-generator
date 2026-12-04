@@ -13,6 +13,7 @@ export const es: Strings = {
     save: 'Guardar',
     undo: 'Deshacer',
     redo: 'Rehacer',
+    more: 'Más',
     newConfirm: '¿Borrar el trabajo actual y empezar de cero? Lo que no hayas guardado se perderá.',
     restored: 'Seguimos donde lo dejaste',
     openFailed: 'No se pudo abrir el archivo del proyecto.',
