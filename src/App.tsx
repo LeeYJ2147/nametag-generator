@@ -14,10 +14,12 @@ import { OutputStep } from './steps/OutputStep'
 import { pickFiles } from './components/ui'
 import { Home, Logo } from './steps/Home'
 import { Tutorial } from './components/Tutorial'
+import { ThemeToggle, useThemeClass } from './components/ThemeToggle'
 
 export default function App() {
   const step = useStore((st) => st.ui.step)
   const home = useStore((st) => st.ui.home)
+  useThemeClass()
   const notice = useStore((st) => st.ui.notice)
   const setUI = useStore((st) => st.setUI)
 
@@ -69,7 +71,7 @@ export default function App() {
       )}
       <Tutorial />
       {notice && (
-        <div className="rise fixed bottom-8 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-5 py-2.5 text-[14px] text-white shadow-lg">{notice}</div>
+        <div className="rise fixed bottom-8 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-5 py-2.5 text-[14px] text-surface shadow-lg">{notice}</div>
       )}
     </div>
   )
@@ -90,11 +92,11 @@ function TopBar() {
   const [saving, setSaving] = useState(false)
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-white px-4">
+    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface px-4">
       <div className="flex min-w-0 items-center gap-2.5">
         <Tip label={s.app.home} side="bottom">
-          <button type="button" aria-label={s.app.home} className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-panel" onClick={() => useStore.getState().setUI({ home: true, selected: [], preview: false })}>
-            <Logo />
+          <button type="button" aria-label={s.app.home} className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg hover:bg-panel" onClick={() => useStore.getState().setUI({ home: true, selected: [], preview: false })}>
+            <Logo size={32} />
           </button>
         </Tip>
         <Tip label={s.app.projectName} side="bottom">
@@ -111,9 +113,10 @@ function TopBar() {
         <Stepper />
       </div>
       <div className="flex items-center gap-1">
-        <IconButton label={s.app.help} onClick={() => useStore.getState().setUI({ tutorial: true })}>
+        <IconButton label={s.app.help} onClick={() => useStore.getState().setUI({ tutorial: 0 })}>
           <CircleHelp size={18} />
         </IconButton>
+        <ThemeToggle />
         <span className="mx-1.5 h-5 w-px bg-line" />
         <IconButton label={`${s.app.undo} (Ctrl+Z)`} disabled={!canUndo} onClick={undo}>
           <Undo2 size={18} />
@@ -173,13 +176,13 @@ function Stepper() {
                 onClick={() => goStep(i as Step)}
                 className={cx(
                   'flex h-9 items-center gap-2 rounded-full pr-3 pl-1.5 whitespace-nowrap transition-colors',
-                  current ? 'bg-ink text-white' : open ? 'text-ink hover:bg-panel' : 'cursor-not-allowed text-muted',
+                  current ? 'bg-ink text-surface' : open ? 'text-ink hover:bg-panel' : 'cursor-not-allowed text-muted',
                 )}
               >
                 <span
                   className={cx(
                     'flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-semibold tabular-nums',
-                    current ? 'bg-white text-ink' : done ? 'bg-accent text-white' : open ? 'bg-panel-2 text-sub' : 'bg-panel text-muted',
+                    current ? 'bg-surface text-ink' : done ? 'bg-accent text-white' : open ? 'bg-panel-2 text-sub' : 'bg-panel text-muted',
                   )}
                 >
                   {done ? <CheckIcon size={14} strokeWidth={3} /> : !open ? <Lock size={11} strokeWidth={2.5} /> : i + 1}

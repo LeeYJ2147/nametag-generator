@@ -8,18 +8,6 @@ import { guessHeaderRow, parsePasted, readSheetFile, toTable, type RawSheet } fr
 import { renameColumn, usedColumns } from '../lib/template'
 import type { Project } from '../model/types'
 
-const SAMPLE: string[][] = [
-  ['소속', '이름', '직함', '구분', '이메일'],
-  ['기획조정실', '김서연', '실장', '임원', 'seoyeon@example.com'],
-  ['기획조정실', '이도윤', '주무관', '직원', 'doyoon@example.com'],
-  ['디지털혁신과', '박지호', '과장', '직원', 'jiho@example.com'],
-  ['디지털혁신과', '최하은', '사무관', '직원', 'haeun@example.com'],
-  ['대외협력팀', '정민준', '팀장', '스태프', 'minjun@example.com'],
-  ['대외협력팀', '강수아', '연구원', '스태프', 'sua@example.com'],
-  ['한국정보화진흥원 미래전략연구소', '윤시우', '선임연구위원', '외부', 'siwoo@example.com'],
-  ['초청', '남궁하늘', '교수', '외부', 'haneul@example.com'],
-]
-
 const SHEET_ACCEPT = '.xlsx,.xls,.csv,.tsv,.txt,.ods'
 type Pending = { name: string; sheets: RawSheet[] }
 
@@ -33,7 +21,7 @@ export function DataStep() {
         {pending ? <Preview pending={pending} onDone={() => setPending(null)} /> : hasData ? <DataTable onRead={setPending} /> : <Importer onRead={setPending} />}
       </div>
       {hasData && !pending && (
-        <aside className="scroll-thin w-80 shrink-0 overflow-auto border-l border-line bg-white">
+        <aside className="scroll-thin w-80 shrink-0 overflow-auto border-l border-line bg-surface">
           <Links />
           <Group title={s.data.photos} info={s.data.photosAbout} open={!!data.photoColumn}>
             <PhotoSetup />
@@ -82,8 +70,8 @@ function Importer({ onRead }: { onRead: (p: Pending) => void }) {
       <button
         type="button"
         className={cx(
-          'mt-8 flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed bg-white px-6 py-12 transition-colors',
-          over ? 'border-accent bg-accent-soft' : 'border-[#d1d6db] hover:border-accent/60',
+          'mt-8 flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed bg-surface px-6 py-12 transition-colors',
+          over ? 'border-accent bg-accent-soft' : 'border-line-strong hover:border-accent/60',
         )}
         onClick={async () => {
           const [f] = await pickFiles(SHEET_ACCEPT)
@@ -115,12 +103,12 @@ function Importer({ onRead }: { onRead: (p: Pending) => void }) {
           icon={<Sparkles size={20} />}
           title={s.data.sample}
           sub={s.data.sampleSub}
-          onClick={() => applyTable(s.data.sampleName, toTable(SAMPLE, 0))}
+          onClick={() => applyTable(s.data.sampleName, toTable(s.data.sampleRows, 0))}
         />
       </div>
 
       {paste !== null && (
-        <div className="mt-4 space-y-3 rounded-2xl bg-white p-4">
+        <div className="mt-4 space-y-3 rounded-2xl bg-surface p-4">
           <p className="text-[13px] text-sub">{s.data.pasteHint}</p>
           <TextArea className="h-40 font-mono text-[12px]" placeholder={s.data.pastePlaceholder} value={paste} onChange={(e) => setPaste(e.target.value)} autoFocus />
           <div className="flex justify-end">
@@ -140,7 +128,7 @@ function Tile({ icon, title, sub, onClick, active }: { icon: React.ReactNode; ti
     <button
       type="button"
       onClick={onClick}
-      className={cx('flex items-center gap-3 rounded-2xl bg-white p-4 text-left transition-colors hover:bg-[#fafbfc]', active && 'ring-2 ring-accent')}
+      className={cx('flex items-center gap-3 rounded-2xl bg-surface p-4 text-left transition-colors hover:bg-panel/50', active && 'ring-2 ring-accent')}
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-panel text-sub">{icon}</span>
       <span className="min-w-0">
@@ -160,7 +148,7 @@ function Preview({ pending, onDone }: { pending: Pending; onDone: () => void }) 
   const width = Math.max(1, ...shown.map((r) => r.length))
   return (
     <div className="flex h-full flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-4 border-b border-line bg-white px-6 py-4">
+      <div className="flex shrink-0 flex-wrap items-center gap-4 border-b border-line bg-surface px-6 py-4">
         <div className="min-w-0">
           <h1 className="truncate text-[20px] font-bold">{s.data.checkTitle(table.rows.length)}</h1>
           <p className="mt-0.5 text-[13px] text-sub">{s.data.headerRowHint}</p>
@@ -191,14 +179,14 @@ function Preview({ pending, onDone }: { pending: Pending; onDone: () => void }) 
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-auto p-6">
-        <div className="overflow-hidden rounded-2xl bg-white">
+        <div className="overflow-hidden rounded-2xl bg-surface">
           <table className="w-full border-collapse text-[13px]">
             <tbody>
               {shown.map((r, i) => (
                 <tr
                   key={i}
                   onClick={() => setHeader(i)}
-                  className={cx('cursor-pointer', i === header ? 'bg-accent-soft font-semibold text-accent' : i < header ? 'text-[#b0b8c1]' : 'hover:bg-panel/60')}
+                  className={cx('cursor-pointer', i === header ? 'bg-accent-soft font-semibold text-accent' : i < header ? 'text-faint' : 'hover:bg-panel/60')}
                 >
                   <td className="w-12 border-b border-line px-3 py-2 text-right text-muted tabular-nums">{i === header ? s.data.headerTag : i + 1}</td>
                   {Array.from({ length: width }, (_, c) => (
@@ -223,7 +211,7 @@ function DataTable({ onRead }: { onRead: (p: Pending) => void }) {
   const [limit, setLimit] = useState(300)
   return (
     <div className="flex h-full flex-col">
-      <div className="flex shrink-0 items-center gap-3 border-b border-line bg-white px-6 py-4">
+      <div className="flex shrink-0 items-center gap-3 border-b border-line bg-surface px-6 py-4">
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
           <FileSpreadsheet size={20} />
         </span>
@@ -259,9 +247,9 @@ function DataTable({ onRead }: { onRead: (p: Pending) => void }) {
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-auto p-6">
-        <div className="overflow-hidden rounded-2xl bg-white">
+        <div className="overflow-hidden rounded-2xl bg-surface">
           <table className="w-full border-collapse text-[13px]">
-            <thead className="sticky top-0 bg-white">
+            <thead className="sticky top-0 bg-surface">
               <tr>
                 <th className="w-12 border-b border-line px-3 py-2.5" />
                 {data.columns.map((c) => (

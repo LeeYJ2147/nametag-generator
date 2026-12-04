@@ -60,7 +60,7 @@ export function Tip({ label, side = 'top', children, className }: { label: React
           <span
             ref={bubble}
             role="tooltip"
-            className="pointer-events-none fixed z-[100] max-w-64 rounded-lg bg-ink/95 px-2.5 py-1.5 text-[12px] leading-snug whitespace-pre-line text-white shadow-lg"
+            className="pointer-events-none fixed z-[100] max-w-64 rounded-lg bg-ink/95 px-2.5 py-1.5 text-[12px] leading-snug whitespace-pre-line text-surface shadow-lg"
             style={{ left: 0, top: 0, visibility: 'hidden', maxWidth: 'min(16rem, calc(100vw - 16px))' }}
           >
             {label}
@@ -101,10 +101,10 @@ export function Button({ variant = 'default', size = 'md', active, className, ..
         size === 'md' && 'h-9 rounded-[10px] px-3.5 text-[14px]',
         size === 'lg' && 'h-12 rounded-xl px-5 text-[15px] font-semibold',
         variant === 'primary' && 'bg-accent text-white hover:bg-accent-strong',
-        variant === 'soft' && 'bg-accent-soft text-accent hover:bg-[#d6e8ff]',
+        variant === 'soft' && 'bg-accent-soft text-accent hover:bg-accent-soft-2',
         variant === 'default' && (active ? 'bg-accent-soft text-accent' : 'bg-panel text-ink hover:bg-panel-2'),
         variant === 'ghost' && (active ? 'bg-accent-soft text-accent' : 'text-sub hover:bg-panel'),
-        variant === 'danger' && 'bg-danger-soft text-danger hover:bg-[#ffdede]',
+        variant === 'danger' && 'bg-danger-soft text-danger hover:bg-danger-soft-2',
         className,
       )}
     />
@@ -158,7 +158,7 @@ export function Row({ children, className }: { children: ReactNode; className?: 
 }
 
 const inputCls =
-  'h-9 w-full min-w-0 rounded-[10px] border border-transparent bg-panel px-2.5 text-[14px] outline-none transition-colors hover:bg-panel-2 focus:border-accent focus:bg-white disabled:opacity-50'
+  'h-9 w-full min-w-0 rounded-[10px] border border-transparent bg-panel px-2.5 text-[14px] outline-none transition-colors hover:bg-panel-2 focus:border-accent focus:bg-surface disabled:opacity-50'
 
 /** number input that commits on blur / Enter so typing "1" on the way to "12" does not jump around */
 export function NumInput({
@@ -330,8 +330,8 @@ export function Switch({ checked, onChange, label, info }: { checked: boolean; o
       </span>
       <span className="relative inline-flex shrink-0">
         <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-        <span className="h-6 w-10 rounded-full bg-[#d1d6db] transition-colors peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40" />
-        <span className="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-4" />
+        <span className="h-6 w-10 rounded-full bg-line-strong transition-colors peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40" />
+        <span className="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-paper shadow-sm transition-transform peer-checked:translate-x-4" />
       </span>
     </label>
   )
@@ -340,7 +340,7 @@ export function Switch({ checked, onChange, label, info }: { checked: boolean; o
 export function Check({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; hint?: ReactNode }) {
   return (
     <label className="flex cursor-pointer items-start gap-2 py-0.5 text-[13px]">
-      <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#3182f6]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" className="mt-0.5 h-4 w-4 accent-accent" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>
         {label}
         {hint && <span className="block text-[12px] leading-snug text-muted">{hint}</span>}
@@ -374,7 +374,7 @@ export function Segmented<T extends string | number>({
             className={cx(
               'inline-flex w-full flex-1 items-center justify-center gap-1 rounded-lg px-2.5 whitespace-nowrap transition-colors',
               size === 'sm' ? 'h-7 text-[12px]' : 'h-8 text-[13px]',
-              o.value === value ? 'bg-white font-semibold text-ink shadow-[0_1px_3px_rgba(0,0,0,0.12)]' : 'text-sub hover:text-ink',
+              o.value === value ? 'bg-surface font-semibold text-ink shadow-[0_1px_3px_rgba(0,0,0,0.12)]' : 'text-sub hover:text-ink',
             )}
           >
             {o.label}
@@ -440,7 +440,7 @@ export function ColorInput({
         />
       </div>
       {open && (
-        <div className="absolute z-30 mt-1.5 w-60 rounded-xl bg-white p-3 shadow-[0_8px_28px_rgba(0,0,0,0.16)]">
+        <div className="absolute z-30 mt-1.5 w-60 rounded-xl bg-surface p-3 shadow-[0_8px_28px_rgba(0,0,0,0.16)]">
           <div className="grid grid-cols-5 gap-2">
             {SWATCHES.map((c) => (
               <button
@@ -532,7 +532,7 @@ export function Modal({ title, children, onClose, footer, wide }: { title: React
   }, [onClose])
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-6" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={cx('flex max-h-full w-full flex-col rounded-2xl bg-white shadow-2xl', wide ? 'max-w-3xl' : 'max-w-md')}>
+      <div className={cx('flex max-h-full w-full flex-col rounded-2xl bg-surface shadow-2xl', wide ? 'max-w-3xl' : 'max-w-md')}>
         <div className="flex items-center justify-between px-6 pt-5 pb-2">
           <h2 className="text-[18px] font-bold">{title}</h2>
           <IconButton label={s.common.close} onClick={onClose}>

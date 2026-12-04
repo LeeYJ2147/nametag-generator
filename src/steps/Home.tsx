@@ -1,23 +1,14 @@
-// Intro page: what the tool does, how it goes, and where to start.
-import { ArrowRight, Mail, PlayCircle } from 'lucide-react'
-import { s } from '../i18n'
-import { useStore, type Step } from '../store/useStore'
-import { Button } from '../components/ui'
+// Intro page: one line about the tool, where to start, and the steps with pictures.
+import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, Check, ChevronDown, Globe, Mail, PlayCircle } from 'lucide-react'
+import { LANGS, lang, s, setLang } from '../i18n'
+import { saveNow, useStore, type Step } from '../store/useStore'
+import { Button, cx } from '../components/ui'
+import { ThemeToggle } from '../components/ThemeToggle'
+import { SceneThumb } from '../components/Tutorial'
 import { newProject } from '../model/defaults'
 import { CONTACT_EMAIL, contactHref } from '../config'
 import { goStep } from '../App'
-
-// sample people for the sheet drawing on the right
-const PEOPLE: [string, string, string][] = [
-  ['기획조정실', '김서연', '실장'],
-  ['기획조정실', '이도윤', '주무관'],
-  ['디지털혁신과', '박지호', '과장'],
-  ['디지털혁신과', '최하은', '사무관'],
-  ['대외협력팀', '정민준', '팀장'],
-  ['대외협력팀', '강수아', '연구원'],
-  ['초청', '윤시우', '위원'],
-  ['초청', '남궁하늘', '교수'],
-]
 
 export function Home() {
   const project = useStore((st) => st.project)
@@ -39,20 +30,34 @@ export function Home() {
   }
 
   return (
-    <div className="h-full overflow-auto bg-white">
+    <div className="h-full overflow-auto bg-surface">
       <div className="mx-auto flex min-h-full max-w-6xl flex-col px-8 lg:px-12">
-        <header className="flex h-16 shrink-0 items-center gap-2.5">
-          <Logo />
-          <span className="text-[16px] font-bold">{s.app.name}</span>
-          <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setUI({ tutorial: true })}>
-            {s.app.help}
-          </Button>
+        <header className="flex h-20 shrink-0 items-center gap-2.5">
+          <a
+            href="#top"
+            aria-label={s.app.name}
+            onClick={(e) => {
+              e.preventDefault()
+              e.currentTarget.closest('.overflow-auto')?.scrollTo({ top: 0, behavior: 'smooth' })
+            }}
+            className="-ml-2 flex cursor-pointer items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors select-none hover:bg-panel"
+          >
+            <Logo size={38} />
+            <Wordmark size={24} />
+          </a>
+          <span className="ml-auto flex items-center gap-1">
+            <ThemeToggle />
+            <LanguagePicker />
+          </span>
         </header>
 
-        <section className="grid flex-1 items-center gap-14 py-12 lg:grid-cols-[1fr_minmax(0,460px)]">
+        <section className="grid flex-1 items-center gap-14 py-14 lg:grid-cols-[1fr_minmax(0,460px)]">
           <div>
-            <h1 className="text-[40px] leading-[1.25] font-bold tracking-[-0.02em] whitespace-pre-line text-ink lg:text-[46px]">{s.home.title}</h1>
-            <p className="mt-5 max-w-xl text-[16px] leading-relaxed whitespace-pre-line text-sub">{s.home.lead}</p>
+            <h1 className="text-[38px] leading-[1.22] font-bold tracking-[-0.03em] whitespace-pre-line text-ink lg:text-[48px]">{s.home.title}</h1>
+            <p className="mt-5 text-[17px] leading-relaxed text-sub lg:text-[19px]">
+              {s.home.sub[0]}
+              <Wordmark size="1em" />
+            </p>
             <div className="mt-9 flex flex-wrap items-center gap-2">
               {hasWork ? (
                 <>
@@ -68,7 +73,7 @@ export function Home() {
                   {s.home.start} <ArrowRight size={18} />
                 </Button>
               )}
-              <Button size="lg" variant="ghost" onClick={() => setUI({ tutorial: true })}>
+              <Button size="lg" variant="ghost" onClick={() => setUI({ tutorial: 0 })}>
                 <PlayCircle size={18} /> {s.home.tutorial}
               </Button>
             </div>
@@ -76,17 +81,11 @@ export function Home() {
           <SheetDrawing />
         </section>
 
-        <section className="border-t border-line py-10">
-          <h2 className="mb-5 text-[14px] font-semibold text-muted">{s.home.stepsTitle}</h2>
-          <ol className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-5">
+        <section className="border-t border-line py-12">
+          <h2 className="mb-6 text-[20px] font-bold">{s.home.stepsTitle}</h2>
+          <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {s.app.steps.map((name, i) => (
-              <li key={name} className="flex gap-3">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-panel text-[12px] font-semibold text-sub">{i + 1}</span>
-                <span>
-                  <span className="block text-[15px] font-semibold">{name}</span>
-                  <span className="mt-0.5 block text-[13px] leading-snug text-sub">{s.app.stepHints[i]}</span>
-                </span>
-              </li>
+              <StepCard key={name} index={i} name={name} hint={s.app.stepHints[i]} onOpen={() => setUI({ tutorial: i })} />
             ))}
           </ol>
         </section>
@@ -103,26 +102,134 @@ export function Home() {
   )
 }
 
-export function Logo({ size = 26 }: { size?: number }) {
+/** a step with its picture; the picture plays while hovered, a click opens that step's how-to */
+function StepCard({ index, name, hint, onOpen }: { index: number; name: string; hint: string; onOpen: () => void }) {
+  const [hover, setHover] = useState(false)
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className="shrink-0">
-      <rect x="2" y="6" width="28" height="20" rx="5" fill="#3182f6" />
-      <rect x="7" y="12" width="12" height="3" rx="1.5" fill="#fff" />
-      <rect x="7" y="18" width="8" height="2.4" rx="1.2" fill="#cfe2ff" />
+    <li>
+      <button
+        type="button"
+        aria-label={`${name} · ${s.home.stepOpen}`}
+        onClick={onOpen}
+        onPointerEnter={() => setHover(true)}
+        onPointerLeave={() => setHover(false)}
+        onFocus={() => setHover(true)}
+        onBlur={() => setHover(false)}
+        className="group block w-full text-left"
+      >
+        <span className="block overflow-hidden rounded-2xl ring-1 ring-line transition-shadow group-hover:shadow-[0_6px_20px_rgba(0,0,0,0.08)]">
+          <SceneThumb index={index} play={hover} />
+        </span>
+        <span className="mt-3 flex items-center gap-2">
+          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-semibold text-surface">{index + 1}</span>
+          <span className="text-[15px] font-semibold">{name}</span>
+        </span>
+        <span className="mt-1 block text-[13px] leading-snug text-sub">{hint}</span>
+      </button>
+    </li>
+  )
+}
+
+/** language menu: a small button that opens a list, current language checked */
+function LanguagePicker() {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const current = LANGS.find((l) => l.id === lang)
+  useEffect(() => {
+    if (!open) return
+    const out = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false)
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('pointerdown', out, true)
+    window.addEventListener('keydown', key)
+    return () => {
+      window.removeEventListener('pointerdown', out, true)
+      window.removeEventListener('keydown', key)
+    }
+  }, [open])
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={s.home.language}
+        onClick={() => setOpen(!open)}
+        className={cx('flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[14px] font-medium text-ink transition-colors hover:bg-panel', open && 'bg-panel')}
+      >
+        <Globe size={16} className="text-sub" />
+        {current?.label}
+        <ChevronDown size={14} className={cx('text-muted transition-transform', open && 'rotate-180')} />
+      </button>
+      {open && (
+        <ul
+          role="listbox"
+          aria-label={s.home.language}
+          className="absolute top-full right-0 z-30 mt-1.5 max-h-[min(70vh,520px)] w-48 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-[0_8px_28px_rgba(0,0,0,0.14)]"
+        >
+          {LANGS.map((l) => {
+            const on = l.id === lang
+            return (
+              <li key={l.id}>
+                <button
+                  type="button"
+                  role="option"
+                  lang={l.id}
+                  aria-selected={on}
+                  onClick={() => (on ? setOpen(false) : setLang(l.id, saveNow))}
+                  className={cx('flex h-9 w-full items-center justify-between rounded-lg px-3 text-left text-[14px] hover:bg-panel', on ? 'font-semibold text-ink' : 'text-sub')}
+                >
+                  {l.label}
+                  {on && <Check size={15} className="text-accent" />}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+/** NameFill symbol: a badge on a lanyard clip with a folded-ribbon N (logo/namefill/symbol.svg) */
+export function Logo({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 512 512" fill="none" aria-hidden className="shrink-0">
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        fill="#3182F6"
+        d="M 124 88 H 388 A 56 56 0 0 1 444 144 V 400 A 56 56 0 0 1 388 456 H 124 A 56 56 0 0 1 68 400 V 144 A 56 56 0 0 1 124 88 Z M 212 122 H 300 A 11 11 0 0 1 311 133 A 11 11 0 0 1 300 144 H 212 A 11 11 0 0 1 201 133 A 11 11 0 0 1 212 122 Z"
+      />
+      <rect x="234" y="42" width="44" height="96" rx="22" fill="#1B64DA" />
+      <line x1="174" y1="210" x2="338" y2="352" stroke="#93C5FD" strokeWidth="52" strokeLinecap="round" />
+      <rect x="148" y="184" width="52" height="194" rx="26" fill="#FFFFFF" />
+      <rect x="312" y="184" width="52" height="194" rx="26" fill="#FFFFFF" />
     </svg>
   )
 }
 
-/** an A4 sheet of finished tags, drawn plainly */
+/** the name as in the wordmark: first part in ink, second in blue */
+export function Wordmark({ size = 18 }: { size?: number | string }) {
+  const [a, b] = s.app.brand
+  return (
+    <span className="font-extrabold tracking-[-0.02em] whitespace-nowrap" style={{ fontSize: size }}>
+      <span className="text-ink">{a}</span>
+      <span className="text-accent dark:text-[#60A5FA]">{b}</span>
+    </span>
+  )
+}
+
+/** an A4 sheet of finished tags, drawn plainly, with the practice list's placeholder names */
 function SheetDrawing() {
+  const people = s.data.sampleRows.slice(1, 9)
   return (
     <div className="hidden justify-center rounded-3xl bg-panel px-10 py-10 lg:flex" aria-hidden>
-      <div className="grid aspect-[210/297] w-[300px] grid-cols-2 content-center gap-2.5 bg-white p-4 shadow-[0_10px_30px_rgba(0,0,0,0.10)]">
-        {PEOPLE.map(([org, name, title]) => (
-          <div key={name} className="relative flex aspect-[90/60] flex-col items-center justify-center outline outline-1 outline-[#e3e6ea]">
-            <span className="text-[7px] text-muted">{org}</span>
-            <span className="mt-0.5 text-[15px] leading-tight font-bold text-ink">{name}</span>
-            <span className="mt-0.5 text-[7px] text-sub">{title}</span>
+      <div className="grid aspect-[210/297] w-[300px] grid-cols-2 content-center gap-2.5 bg-paper p-4 shadow-[0_10px_30px_rgba(0,0,0,0.10)]">
+        {people.map(([org, name, title]) => (
+          <div key={name} className="relative flex aspect-[90/60] flex-col items-center justify-center px-2 outline outline-1 outline-[#e3e6ea]">
+            <span className="max-w-full truncate text-[7px] text-paper-muted">{org}</span>
+            <span className="mt-0.5 max-w-full truncate text-[15px] leading-tight font-bold text-paper-ink">{name}</span>
+            <span className="mt-0.5 max-w-full truncate text-[7px] text-paper-sub">{title}</span>
             <span className="absolute inset-x-0 top-0 h-1 bg-accent" />
           </div>
         ))}

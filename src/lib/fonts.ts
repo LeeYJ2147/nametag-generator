@@ -3,7 +3,7 @@
 import { createFont, type Font } from './fontkitShim'
 import offlineFonts from '@offline-fonts'
 import type { CustomFont } from '../model/types'
-import { s } from '../i18n'
+import { lang, s } from '../i18n'
 
 export interface FamilyDef {
   family: string
@@ -22,6 +22,9 @@ export const BUILTIN_FAMILIES: FamilyDef[] = [
   { family: 'DoHyeon', label: s.fonts.DoHyeon, weights: [400] },
   { family: 'NanumPenScript', label: s.fonts.NanumPenScript, weights: [400] },
 ]
+
+/** the built-in font that draws this language best: Japanese and Chinese need Noto Sans KR (it has kana and Han characters) */
+export const DEFAULT_FAMILY = !__OFFLINE__ && /^(ja|zh)/.test(lang) ? 'NotoSansKR' : 'Pretendard'
 
 export const WEIGHT_LABELS: Record<number, string> = s.weights
 

@@ -4,7 +4,10 @@
 
 export const ko = {
   app: {
-    name: '명찰 생성기',
+    name: '네임필',
+    // the name split for the two-tone wordmark (second part in blue)
+    brand: ['네임', '필'] as [string, string],
+    docTitle: '네임필 · 명단으로 만드는 명찰',
     untitled: '새 명찰',
     projectName: '프로젝트 이름 (눌러서 바꾸기)',
     new: '새로 만들기',
@@ -32,17 +35,21 @@ export const ko = {
     prevTo: (step: string) => `이전: ${step}`,
     home: '처음 화면',
     help: '사용법',
+    toDark: '어두운 화면으로',
+    toLight: '밝은 화면으로',
   },
   home: {
-    title: '명단만 있으면\n명찰 인쇄까지 한 번에',
-    lead: '엑셀 명단을 불러와 명찰을 꾸미고, 종이에 맞게 배치해 PDF로 저장해요.\n명단과 사진은 이 컴퓨터의 브라우저 안에서만 쓰이고 어디에도 올라가지 않아요.',
+    title: '엑셀 한 장이면,\n명찰 백 장.',
+    sub: ['명단만 올리면 인쇄까지 끝나는 명찰 제작 서비스, ', '네임필'] as [string, string],
     start: '시작하기',
     resume: '이어서 하기',
     startOver: '새로 시작',
     tutorial: '사용법 보기',
     stepsTitle: '이렇게 진행돼요',
+    stepOpen: '이 단계 사용법 보기',
     contact: '오류를 발견했거나 바라는 기능이 있으면 알려 주세요',
-    contactSubject: '[명찰 생성기] 문의',
+    contactSubject: '[네임필] 문의',
+    language: '언어',
   },
   tutorial: {
     title: '사용법',
@@ -50,28 +57,19 @@ export const ko = {
     next: '다음',
     goTo: (n: number) => `${n}번째 설명`,
     done: '시작하기',
-    contact: '막히는 곳이 있으면 알려 주세요',
+    replay: '다시 보기',
+    fileList: '명단.xlsx',
+    filePdf: '명찰.pdf',
+    downloaded: '다운로드 완료',
+    scaleLabel: '배율',
+    scaleValue: '실제 크기 (100%)',
+    // each line lights up while the animation shows it
     slides: [
-      {
-        title: '명단 불러오기',
-        body: '엑셀이나 CSV 명단 파일을 끌어다 놓거나 눌러서 고르세요. 소속, 이름, 직함 같은 제목 줄을 알아서 찾아 줘요.',
-      },
-      {
-        title: '명찰 규격 정하기',
-        body: '명찰 크기와 앞뒷면 방식을 고르세요. 반으로 접는 방식을 고르면 앞뒷면이 이어서 인쇄되고, 오른쪽에서 접은 모양을 바로 볼 수 있어요.',
-      },
-      {
-        title: '명찰 꾸미기',
-        body: '"기본 배치 만들기"를 누르면 소속·이름·직함이 한 번에 놓여요. 위쪽 화살표로 넘기면 사람마다 이름이 바뀌어 들어간 모습을 볼 수 있어요.',
-      },
-      {
-        title: '종이에 배치하기',
-        body: '한 장에 몇 개를 넣을지 고르면 크기와 간격을 맞춰 줘요. 자를 위치 표시도 함께 인쇄돼요.',
-      },
-      {
-        title: 'PDF로 저장하기',
-        body: 'PDF로 저장해서 인쇄하세요. 인쇄 창에서 배율을 "실제 크기(100%)"로 두어야 명찰 크기가 정확해요.',
-      },
+      { title: '명단 불러오기', lines: ['엑셀이나 CSV 명단 파일을 끌어다 놓으면', '제목 줄을 알아서 찾아 표로 정리해 줘요.', '잘못 적힌 칸은 표에서 바로 고칠 수 있어요.'] },
+      { title: '명찰 규격 정하기', lines: ['먼저 명찰 크기를 고르고', '앞뒷면을 어떻게 인쇄할지 정하면', '종이에 인쇄된 모양과 접은 모양을 바로 보여 줘요.'] },
+      { title: '명찰 꾸미기', lines: ['"기본 배치 만들기"로 소속·이름·직함을 한 번에 놓고', '끌어서 원하는 위치로 옮겨요.', '화살표로 넘기면 사람마다 이름이 바뀌어 들어가요.'] },
+      { title: '종이에 배치하기', lines: ['한 장에 넣을 개수를 고르면', '명찰 크기와 간격을 알아서 맞춰 줘요.', '자를 위치 표시도 함께 인쇄돼요.'] },
+      { title: 'PDF로 저장하기', lines: ['준비가 끝나면 "PDF 저장"을 눌러요.', '인쇄할 PDF 파일이 바로 만들어져요.', '인쇄할 때는 배율을 "실제 크기(100%)"로 두세요.'] },
     ],
   },
   common: {
@@ -101,6 +99,18 @@ export const ko = {
     sample: '예시 명단으로 해보기',
     sampleSub: '8명짜리 연습용 명단',
     sampleName: '예시 명단',
+    // practice list; names are the usual Korean placeholders so nobody looks like a real person
+    sampleRows: [
+      ['소속', '이름', '직함', '구분', '이메일'],
+      ['기획팀', '홍길동', '팀장', '임원', 'hong@example.com'],
+      ['기획팀', '김철수', '주무관', '직원', 'chulsoo@example.com'],
+      ['홍보팀', '이영희', '과장', '직원', 'younghee@example.com'],
+      ['홍보팀', '박민수', '사무관', '직원', 'minsoo@example.com'],
+      ['대외협력팀', '최영수', '팀장', '스태프', 'youngsoo@example.com'],
+      ['대외협력팀', '김갑돌', '연구원', '스태프', 'gapdol@example.com'],
+      ['가나다연구원 미래전략연구소', '이갑순', '선임연구위원', '외부', 'gapsoon@example.com'],
+      ['초청', '정순이', '교수', '외부', 'soonie@example.com'],
+    ] as string[][],
     pastedName: '붙여넣은 표',
     emptyCell: '(빈칸)',
     sheet: '시트',
@@ -495,7 +505,7 @@ export const ko = {
   },
   // text that ends up inside the PDF
   pdf: {
-    creator: '명찰 생성기',
+    creator: '네임필 (NameFill)',
     guideTitle: '인쇄 안내',
     guideSummary: (name: string, n: number, w: number, h: number) => `${name}  ·  ${n}명  ·  명찰 ${w}×${h}mm`,
     ruler: '이 선이 정확히 100mm(10cm)면 크기가 맞게 인쇄된 것입니다.',

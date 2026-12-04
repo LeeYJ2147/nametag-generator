@@ -11,13 +11,13 @@ import { usePreload } from '../lib/hooks'
 export function OutputStep() {
   return (
     <div className="flex h-full">
-      <aside className="flex w-80 shrink-0 flex-col border-r border-line bg-white">
+      <aside className="flex w-80 shrink-0 flex-col border-r border-line bg-surface">
         <Who />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col bg-panel">
         <Pages />
       </div>
-      <aside className="scroll-thin w-80 shrink-0 overflow-auto border-l border-line bg-white">
+      <aside className="scroll-thin w-80 shrink-0 overflow-auto border-l border-line bg-surface">
         <Actions />
         <Checks />
       </aside>
@@ -65,7 +65,7 @@ function Who() {
             {order.map((i) => (
               <tr
                 key={i}
-                className={cx('cursor-pointer border-b border-line hover:bg-panel', excluded.has(i) && 'text-[#b0b8c1]')}
+                className={cx('cursor-pointer border-b border-line hover:bg-panel', excluded.has(i) && 'text-faint')}
                 onClick={() =>
                   mutate((p) => {
                     const set = new Set(p.output.excluded)
@@ -76,7 +76,7 @@ function Who() {
                 }
               >
                 <td className="w-9 py-2 pl-5">
-                  <input type="checkbox" readOnly checked={!excluded.has(i)} className="pointer-events-none h-4 w-4 accent-[#3182f6]" />
+                  <input type="checkbox" readOnly checked={!excluded.has(i)} className="pointer-events-none h-4 w-4 accent-accent" />
                 </td>
                 <td className="w-8 text-muted tabular-nums">{i + 1}</td>
                 {cols.map((c) => (
@@ -111,7 +111,7 @@ function Pages() {
   const width = plan.back ? 340 : 460
   return (
     <>
-      <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-white px-5">
+      <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface px-5">
         <span className="text-[16px] font-bold">{s.output.total(entries.length, sheets, pages)}</span>
         {sheets > 1 && (
           <div className="ml-auto flex items-center gap-1">

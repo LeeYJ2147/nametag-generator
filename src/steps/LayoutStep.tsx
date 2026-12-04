@@ -53,7 +53,7 @@ export function LayoutStep() {
 
   return (
     <div className="flex h-full">
-      <aside className="scroll-thin w-[380px] shrink-0 overflow-auto border-r border-line bg-white">
+      <aside className="scroll-thin w-[380px] shrink-0 overflow-auto border-r border-line bg-surface">
         <Section title={s.layout.paper}>
           <div className="grid grid-cols-[1fr_auto] gap-2">
             <Select
@@ -200,7 +200,7 @@ export function LayoutStep() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col bg-panel">
-        <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-white px-5">
+        <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface px-5">
           <span className="text-[16px] font-bold">{s.layout.perPage(perPage)}</span>
           {rows.length > 0 && <span className="text-[14px] text-sub">{s.layout.summary(rows.length, sheets, !!plan.back)}</span>}
         </div>
@@ -256,7 +256,7 @@ function GridThumb({ cols, rows, cellW, cellH, on }: { cols: number; rows: numbe
             height={cellH * k - 1.5}
             rx={1}
             fill="#fff"
-            stroke={on ? '#3182f6' : '#8b95a1'}
+            style={{ stroke: on ? 'var(--color-accent)' : 'var(--color-muted)' }}
             strokeWidth={0.9}
           />
         )),
@@ -477,7 +477,7 @@ function SheetCanvas({ rows, plan }: { rows: ReturnType<typeof rowsForOutput>; p
                       setGuide({ x: null, y: null })
                     }}
                   >
-                    <span className="absolute top-1 left-1 rounded bg-white/90 px-1 text-[10px] font-semibold text-sub tabular-nums">{i + 1}</span>
+                    <span className="absolute top-1 left-1 rounded bg-surface/90 px-1 text-[10px] font-semibold text-sub tabular-nums">{i + 1}</span>
                   </div>
                 ))}
               {guide.x !== null && <div className="pointer-events-none absolute top-0 bottom-0 w-px bg-[#f04452]" style={{ left: guide.x * scale }} />}
@@ -498,7 +498,7 @@ function SheetCanvas({ rows, plan }: { rows: ReturnType<typeof rowsForOutput>; p
         {warn.overlap && <Toast tone="error" text={s.layout.warnOverlap} />}
         {!warn.offPage && warn.tight && <Toast tone="warn" text={s.layout.warnTight} />}
         {manual && sel !== null && sel < project.sheet.cells.length && (
-          <div className="pointer-events-auto flex items-center gap-2 rounded-xl bg-white p-2 shadow-[0_4px_16px_rgba(0,0,0,0.12)]">
+          <div className="pointer-events-auto flex items-center gap-2 rounded-xl bg-surface p-2 shadow-[0_4px_16px_rgba(0,0,0,0.12)]">
             <span className="px-1 text-[13px] font-semibold text-sub">#{sel + 1}</span>
             <NumInput className="w-28" prefix="X" value={project.sheet.cells[sel].x} unit="mm" step={0.5} onChange={(v) => mutate((p) => void (p.sheet.cells[sel].x = v))} />
             <NumInput className="w-28" prefix="Y" value={project.sheet.cells[sel].y} unit="mm" step={0.5} onChange={(v) => mutate((p) => void (p.sheet.cells[sel].y = v))} />
@@ -524,7 +524,7 @@ function Toast({ tone, text }: { tone: 'error' | 'warn'; text: string }) {
     <div
       className={cx(
         'flex items-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium whitespace-nowrap shadow-[0_4px_16px_rgba(0,0,0,0.12)]',
-        tone === 'error' ? 'bg-danger text-white' : 'bg-white text-warn',
+        tone === 'error' ? 'bg-danger text-white' : 'bg-surface text-warn',
       )}
     >
       {tone === 'error' ? <CircleAlert size={16} /> : <TriangleAlert size={16} />}

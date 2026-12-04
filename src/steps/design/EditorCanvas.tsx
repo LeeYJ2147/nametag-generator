@@ -5,6 +5,7 @@ import type { El, Face } from '../../model/types'
 import { drawFace, imageRect, isVisible } from '../../lib/render'
 import { useLoadTick } from '../../lib/hooks'
 import { faceCount } from '../../lib/imposition'
+import { themeColor, useDarkApplied } from '../../lib/theme'
 import { copySelected, deleteSelected, duplicateSelected, hasClipboard, pasteClipboard, reorderSelected } from './DesignStep'
 
 type Handle = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw' | 'rot'
@@ -43,6 +44,7 @@ function toWorld(el: { x: number; y: number; w: number; h: number; rotation: num
 export function EditorCanvas() {
   const project = useStore((st) => st.project)
   const ui = useStore((st) => st.ui)
+  const dark = useDarkApplied()
   const face = useStore(currentFace)
   const { width: W, height: H, bleed } = project.spec
   const row = project.data.rows[ui.previewRow] ?? null
@@ -123,18 +125,22 @@ export function EditorCanvas() {
     ctx.restore()
     // dim the bleed strip that gets cut away
     if (b > 0) {
-      ctx.fillStyle = 'rgba(233,236,239,0.7)'
+      // light screen: fade toward the gray backdrop; dark screen: just shade the paper a little,
+      // so the strip reads as "slightly dimmed paper" on both instead of a heavy gray frame
+      ctx.fillStyle = dark ? '#000000' : themeColor('--color-work')
+      ctx.globalAlpha = dark ? 0.16 : 0.7
       ctx.beginPath()
       ctx.rect(-b, -b, W + 2 * b, H + 2 * b)
       ctx.rect(W, 0, -W, H)
       ctx.fill('evenodd')
+      ctx.globalAlpha = 1
     }
     ctx.strokeStyle = 'rgba(25,31,40,0.5)'
     ctx.lineWidth = 1 / scale
     ctx.setLineDash([4 / scale, 3 / scale])
     ctx.strokeRect(0, 0, W, H)
     ctx.setLineDash([])
-  }, [project, face, row, W, H, bleed, cw, ch, scale, tick, ui.panImage, ui.selected])
+  }, [project, face, row, W, H, bleed, cw, ch, scale, tick, ui.panImage, ui.selected, dark])
 
   // ---- interaction ------------------------------------------------------------
   const toMm = (e: { clientX: number; clientY: number }) => {
@@ -349,11 +355,11 @@ export function EditorCanvas() {
         </div>
       </div>
       {ui.panImage && (
-        <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-[13px] text-white shadow-lg">{s.design.panHint}</div>
+        <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-[13px] text-surface shadow-lg">{s.design.panHint}</div>
       )}
       {menu && <ContextMenu x={menu.x} y={menu.y} onClose={() => setMenu(null)} />}
       {!face.elements.length && (
-        <div className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-white px-4 py-2 text-[13px] text-sub shadow-md">{s.design.emptyCanvas}</div>
+        <div className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-surface px-4 py-2 text-[13px] text-sub shadow-md">{s.design.emptyCanvas}</div>
       )}
     </div>
   )
@@ -410,7 +416,7 @@ function ContextMenu({ x, y, onClose }: { x: number; y: number; onClose: () => v
     })
 
   return (
-    <div ref={ref} role="menu" className="fixed z-[90] min-w-52 rounded-xl border border-line bg-white p-1 shadow-[0_8px_28px_rgba(0,0,0,0.14)]" style={{ left: pos.x, top: pos.y }}>
+    <div ref={ref} role="menu" className="fixed z-[90] min-w-52 rounded-xl border border-line bg-surface p-1 shadow-[0_8px_28px_rgba(0,0,0,0.14)]" style={{ left: pos.x, top: pos.y }}>
       {sel.length > 0 && [
         item(s.design.copy, 'Ctrl+C', () => copySelected()),
         item(s.design.cut, 'Ctrl+X', () => copySelected(true)),
@@ -458,13 +464,13 @@ function SelBox({ el, scale, handles, pan }: { el: El; scale: number; handles: b
             <div
               key={h}
               data-handle={h}
-              className={`pointer-events-auto absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-accent bg-white shadow-sm ${cls}`}
+              className={`pointer-events-auto absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-accent bg-surface shadow-sm ${cls}`}
             />
           ))}
           <div className="absolute top-0 left-1/2 h-5 w-px -translate-y-full bg-accent" />
           <div
             data-handle="rot"
-            className="pointer-events-auto absolute top-0 left-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-[27px] cursor-grab rounded-full border-2 border-accent bg-white shadow-sm"
+            className="pointer-events-auto absolute top-0 left-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-[27px] cursor-grab rounded-full border-2 border-accent bg-surface shadow-sm"
           />
         </>
       )}

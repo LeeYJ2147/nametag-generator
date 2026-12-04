@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark: follows the app's own light/dark switch (class on <html>), not only the computer setting */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
   --color-ink: #191f28;
@@ -17,6 +20,44 @@
   --color-warn: #8a5a00;
   --color-warn-soft: #fff6e0;
   --color-ok: #0a8a4a;
+  /* panels, bars, dialogs (dark in dark mode) */
+  --color-surface: #ffffff;
+  /* text that is not reached yet, dashed lines */
+  --color-faint: #c5cad0;
+  --color-line-strong: #d1d6db;
+  /* hover shades of the soft fills */
+  --color-accent-soft-2: #d6e8ff;
+  --color-danger-soft-2: #ffdede;
+  /* name tags and sheets: always white, like real paper */
+  --color-paper: #ffffff;
+  --color-paper-ink: #191f28;
+  --color-paper-sub: #4e5968;
+  --color-paper-muted: #8b95a1;
+}
+
+/* dark mode: same names, darker values. Paper stays white so designs look as printed. */
+:root.dark {
+  color-scheme: dark;
+  --color-ink: #eceef1;
+  --color-sub: #b0b8c1;
+  --color-muted: #7e8794;
+  --color-line: #2e3038;
+  --color-panel: #24262d;
+  --color-panel-2: #31343c;
+  --color-work: #0e0f12;
+  --color-accent: #3d8bf7;
+  --color-accent-strong: #64a2fa;
+  --color-accent-soft: #1b2a42;
+  --color-danger: #f0525e;
+  --color-danger-soft: #3a1e23;
+  --color-warn: #e6b450;
+  --color-warn-soft: #362d1b;
+  --color-ok: #3cc47c;
+  --color-surface: #18191d;
+  --color-faint: #4a4f58;
+  --color-line-strong: #3d4049;
+  --color-accent-soft-2: #23385a;
+  --color-danger-soft-2: #4a242a;
 }
 
 @layer base {
@@ -24,13 +65,13 @@
   body {
     margin: 0;
     color: var(--color-ink);
-    background: #fff;
+    background: var(--color-surface);
     font-size: 14px;
     letter-spacing: -0.01em;
     -webkit-font-smoothing: antialiased;
   }
   input, select, textarea, button { font: inherit; color: inherit; letter-spacing: inherit; }
-  ::selection { background: #cfe2ff; }
+  ::selection { background: color-mix(in srgb, var(--color-accent) 30%, transparent); }
   input[type="range"] { accent-color: var(--color-accent); }
 }
 
@@ -46,7 +87,44 @@
 }
 
 /* thin scrollbars in panels */
-.scroll-thin { scrollbar-width: thin; scrollbar-color: #d1d6db transparent; }
+.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
 
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .rise { animation: rise 0.18s ease-out; }
+
+/* how-to popup: the next button pops once the step's animation has finished */
+@keyframes tut-pop { 0% { transform: scale(1); } 35% { transform: scale(1.18); } 65% { transform: scale(0.96); } 100% { transform: scale(1); } }
+@keyframes tut-ring { 0% { box-shadow: 0 0 0 0 rgba(49, 130, 246, 0.45); } 100% { box-shadow: 0 0 0 12px rgba(49, 130, 246, 0); } }
+.tut-pop { animation: tut-pop 0.5s cubic-bezier(.3,.7,.4,1.4), tut-ring 1.6s ease-out 0.3s infinite; }
+
+/* while light/dark switches, nothing fades (see lib/theme.ts) */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
+/* Chinese and Japanese text: use the computer's own font for that language before the Korean fallback */
+[lang="ja"] {
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+}
+[lang="zh-Hans"] {
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+}
+[lang="zh-Hant"] {
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei UI", "Microsoft JhengHei", sans-serif;
+}
+[lang="ar"] {
+  font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", "Geeza Pro", "Tahoma", sans-serif;
+}
+
+/* light/dark switch: a slow, soft cross-fade of the whole screen (see lib/theme.ts) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* Arabic: the layout stays left-to-right, but each sentence reads right-to-left so periods and numbers sit where they belong */
+[lang="ar"] * {
+  unicode-bidi: plaintext;
+}

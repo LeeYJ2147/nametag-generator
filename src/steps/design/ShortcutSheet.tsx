@@ -6,7 +6,7 @@ import { useStore } from '../../store/useStore'
 
 function Key({ k }: { k: string }) {
   return (
-    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-line bg-white px-1.5 font-sans text-[12px] font-medium text-sub shadow-[0_1px_0_rgba(0,0,0,0.06)]">
+    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-line bg-surface px-1.5 font-sans text-[12px] font-medium text-sub shadow-[0_1px_0_rgba(0,0,0,0.06)]">
       {k}
     </kbd>
   )
@@ -33,7 +33,7 @@ export function ShortcutSheet() {
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/15 p-6" onPointerDown={(e) => e.target === e.currentTarget && setUI({ shortcuts: false })}>
-      <div role="dialog" aria-label={s.design.shortcuts} className="max-h-full w-full max-w-2xl overflow-auto rounded-3xl bg-white/90 px-8 pt-6 pb-7 shadow-2xl ring-1 ring-black/5 backdrop-blur-xl">
+      <div role="dialog" aria-label={s.design.shortcuts} className="max-h-full w-full max-w-2xl overflow-auto rounded-3xl bg-surface/90 px-8 pt-6 pb-7 shadow-2xl ring-1 ring-black/5 backdrop-blur-xl">
         <h2 className="mb-4 text-[15px] font-bold">{s.design.shortcuts}</h2>
         <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
           {s.design.shortcutGroups.map((g) => (

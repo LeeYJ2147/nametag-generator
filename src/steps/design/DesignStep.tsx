@@ -60,7 +60,7 @@ export function DesignStep() {
     <div className="flex h-full">
       <ToolRail />
       {ui.panelOpen && (
-        <aside className="scroll-thin w-64 shrink-0 overflow-auto border-r border-line bg-white">
+        <aside className="scroll-thin w-64 shrink-0 overflow-auto border-r border-line bg-surface">
           <ToolPanel />
         </aside>
       )}
@@ -69,7 +69,7 @@ export function DesignStep() {
         <div className="min-h-0 flex-1">{ui.preview ? <DesignPreview /> : <EditorCanvas />}</div>
       </div>
       {ui.inspectorOpen && (
-        <aside className="scroll-thin w-[300px] shrink-0 overflow-auto border-l border-line bg-white">
+        <aside className="scroll-thin w-[300px] shrink-0 overflow-auto border-l border-line bg-surface">
           <Props />
         </aside>
       )}
@@ -227,7 +227,7 @@ function ToolRail() {
   const open = useStore((st) => st.ui.panelOpen)
   const setUI = useStore((st) => st.setUI)
   return (
-    <nav className="flex w-[72px] shrink-0 flex-col items-center gap-1 border-r border-line bg-white py-3">
+    <nav className="flex w-[72px] shrink-0 flex-col items-center gap-1 border-r border-line bg-surface py-3">
       {TOOLS.map((t) => (
         <button
           key={t.id}
@@ -280,7 +280,7 @@ function PanelLabel({ children }: { children: ReactNode }) {
 function BigTile({ icon, title, sub, onClick }: { icon: ReactNode; title: string; sub?: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="flex w-full items-center gap-3 rounded-xl bg-panel p-3 text-left transition-colors hover:bg-panel-2">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-sub">{icon}</span>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface text-sub">{icon}</span>
       <span className="min-w-0">
         <span className="block text-[14px] font-semibold">{title}</span>
         {sub && <span className="block truncate text-[12px] text-muted">{sub}</span>}
@@ -530,14 +530,14 @@ function Layers_() {
                 dragging && 'opacity-40',
               )}
             >
-              <GripVertical size={14} className="shrink-0 text-[#c4cad1]" />
+              <GripVertical size={14} className="shrink-0 text-faint" />
               <span className="text-muted">{TYPE_ICON[el.type]}</span>
               {renaming === el.id ? (
                 <input
                   autoFocus
                   defaultValue={el.name}
                   aria-label={s.design.name}
-                  className="h-7 min-w-0 flex-1 rounded-md bg-white px-1.5 text-[13px] text-ink outline-2 outline-accent"
+                  className="h-7 min-w-0 flex-1 rounded-md bg-surface px-1.5 text-[13px] text-ink outline-2 outline-accent"
                   onBlur={(e) => {
                     rename(el.id, e.target.value)
                     setRenaming(null)
@@ -596,7 +596,7 @@ function CanvasBar() {
   }
   // the bar sizes itself to its own width, so folding panels or a small window never squeezes it
   return (
-    <div className="@container shrink-0 border-b border-line bg-white">
+    <div className="@container shrink-0 border-b border-line bg-surface">
       <div className="flex h-14 items-center gap-2 px-3 @3xl:gap-3 @3xl:px-4">
         {faces.length > 1 ? (
           <Segmented
@@ -785,7 +785,7 @@ function DesignPreview() {
         )}
         {two && (
           // a small floating bar, like the page controls in a slide editor
-          <div className="mt-7 flex items-center gap-1 rounded-xl bg-white p-1 shadow-[0_2px_10px_rgba(0,0,0,0.08)]">
+          <div className="mt-7 flex items-center gap-1 rounded-xl bg-surface p-1 shadow-[0_2px_10px_rgba(0,0,0,0.08)]">
             <Segmented
               size="sm"
               value={ui.previewLayout}

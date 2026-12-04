@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="920" height="400" fill="none">
+  <!-- Symbol Mark -->
+  <g transform="translate(24, 14) scale(0.72)">
+    <path fill-rule="evenodd" clip-rule="evenodd" fill="#3182F6" d="
+      M 124 88 H 388 A 56 56 0 0 1 444 144 V 400 A 56 56 0 0 1 388 456
+      H 124 A 56 56 0 0 1 68 400 V 144 A 56 56 0 0 1 124 88 Z
+      M 212 122 H 300 A 11 11 0 0 1 311 133 A 11 11 0 0 1 300 144
+      H 212 A 11 11 0 0 1 201 133 A 11 11 0 0 1 212 122 Z
+    "/>
+    <rect x="234" y="42" width="44" height="96" rx="22" fill="#1B64DA"/>
+    <line x1="174" y1="210" x2="338" y2="352" stroke="#93C5FD" stroke-width="52" stroke-linecap="round"/>
+    <rect x="148" y="184" width="52" height="194" rx="26" fill="#FFFFFF"/>
+    <rect x="312" y="184" width="52" height="194" rx="26" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Wordmark (Korean, Dark Background) -->
+  <text x="396" y="262" font-family="Pretendard, 'Pretendard Variable', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif" font-size="160" font-weight="800" letter-spacing="-4">
+    <tspan fill="#FFFFFF">네임</tspan><tspan fill="#60A5FA">필</tspan>
+  </text>
+</svg>

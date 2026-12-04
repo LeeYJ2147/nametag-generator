@@ -79,7 +79,7 @@ export function SpecStep() {
 
   return (
     <div className="flex h-full">
-      <aside className="scroll-thin w-[400px] shrink-0 overflow-auto border-r border-line bg-white">
+      <aside className="scroll-thin w-[400px] shrink-0 overflow-auto border-r border-line bg-surface">
         <Section title={s.spec.size} info={s.spec.sizeHint}>
           <div className="grid grid-cols-3 gap-2">
             {[...TAG_PRESETS, ...mine].map((pr) => {
@@ -96,7 +96,7 @@ export function SpecStep() {
                     )}
                   >
                     <span className="flex h-8 items-center">
-                      <span className={cx('block rounded-[3px] border-[1.5px]', on ? 'border-accent bg-white' : 'border-[#8b95a1] bg-white')} style={{ width: pr.width * k, height: pr.height * k }} />
+                      <span className={cx('block rounded-[3px] border-[1.5px]', on ? 'border-accent bg-surface' : 'border-muted bg-surface')} style={{ width: pr.width * k, height: pr.height * k }} />
                     </span>
                     <span className="text-[13px] font-semibold tabular-nums">
                       {pr.width}×{pr.height}
@@ -105,7 +105,7 @@ export function SpecStep() {
                   </button>
                   {mine.includes(pr) && (
                     <span className="absolute -top-1.5 -right-1.5 hidden group-hover:block">
-                      <IconButton size={22} label={s.common.delete} className="bg-ink text-white hover:bg-ink hover:text-white" onClick={() => saveMine(mine.filter((m) => m.id !== pr.id))}>
+                      <IconButton size={22} label={s.common.delete} className="bg-ink text-surface hover:bg-ink hover:text-surface" onClick={() => saveMine(mine.filter((m) => m.id !== pr.id))}>
                         <X size={12} />
                       </IconButton>
                     </span>
@@ -158,7 +158,7 @@ export function SpecStep() {
                   spec.connection === c ? 'bg-accent-soft ring-2 ring-accent' : 'bg-panel hover:bg-panel-2',
                 )}
               >
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-white">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-surface">
                   <ConnDiagram spec={{ ...spec, connection: c }} />
                 </span>
                 <span className="min-w-0">
@@ -287,7 +287,7 @@ function SpecPreview() {
               </div>
             </figure>
             <div className="flex w-24 shrink-0 flex-col items-center gap-2 text-center">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-accent shadow-sm">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-accent shadow-sm">
                 <ArrowRight size={20} />
               </span>
               <span className="text-[12px] leading-snug font-medium text-sub">{fold ? s.spec.actFold : s.spec.actDuplex}</span>
@@ -311,7 +311,7 @@ function SpecPreview() {
               </div>
               <button
                 type="button"
-                className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-[13px] font-medium text-ink shadow-sm transition-colors hover:bg-panel"
+                className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-lg bg-surface px-3 text-[13px] font-medium text-ink shadow-sm transition-colors hover:bg-panel"
                 onClick={() => setTurned(!turned)}
               >
                 <Repeat size={15} /> {turned ? s.spec.seeFront : s.spec.seeBack}
@@ -334,7 +334,7 @@ function SpecPreview() {
 function StepCaption({ n, text }: { n?: number; text: string }) {
   return (
     <figcaption className="mb-4 flex items-center gap-2 text-[14px] font-semibold">
-      {n && <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ink text-[12px] text-white">{n}</span>}
+      {n && <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ink text-[12px] text-surface">{n}</span>}
       {text}
     </figcaption>
   )

@@ -128,7 +128,7 @@ function FaceProps({ face }: { face: Face }) {
 
 function Header({ icon, title, actions }: { icon: ReactNode; title: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-line bg-white px-4">
+    <div className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-line bg-surface px-4">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-panel text-sub">{icon}</span>
       <div className="min-w-0 flex-1 text-[15px] font-semibold">{title}</div>
       {actions && <div className="flex shrink-0">{actions}</div>}
@@ -190,7 +190,7 @@ function AlignButtons({ onAlign }: { onAlign: (m: AlignMode) => void }) {
   return (
     <div className="flex justify-between rounded-[10px] bg-panel p-0.5">
       {b.map(([m, label, icon]) => (
-        <IconButton key={m} label={label} size={34} onClick={() => onAlign(m)} className="hover:bg-white">
+        <IconButton key={m} label={label} size={34} onClick={() => onAlign(m)} className="hover:bg-surface">
           {icon}
         </IconButton>
       ))}

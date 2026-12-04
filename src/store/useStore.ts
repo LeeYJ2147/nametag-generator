@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { initialTheme, type Theme } from '../lib/theme'
 import { produce } from 'immer'
 import { get as idbGet, set as idbSet } from 'idb-keyval'
 import { newProject } from '../model/defaults'
@@ -29,8 +30,10 @@ export interface UIState {
   previewLayout: 'flip' | 'side'
   /** intro page shown instead of the steps */
   home: boolean
-  /** how-to popup shown */
-  tutorial: boolean
+  /** light or dark screen */
+  theme: Theme
+  /** how-to popup: closed, or open at this slide */
+  tutorial: false | number
 }
 
 export type Tool = 'text' | 'shape' | 'image' | 'photo' | 'qr' | 'layers'
@@ -75,7 +78,7 @@ let lastCoalesce: { key: string; at: number } | null = null
 
 export const useStore = create<Store>((set, get) => ({
   project: newProject(),
-  ui: { step: 0, faceIndex: 0, selected: [], previewRow: 0, panImage: false, zoom: 'fit', notice: null, preview: false, tool: 'text', shortcuts: false, previewLayout: 'flip', home: true, tutorial: false, ...initialPanels() },
+  ui: { step: 0, faceIndex: 0, selected: [], previewRow: 0, panImage: false, zoom: 'fit', notice: null, preview: false, tool: 'text', shortcuts: false, previewLayout: 'flip', home: true, tutorial: false, theme: initialTheme(), ...initialPanels() },
   past: [],
   future: [],
 
@@ -152,6 +155,12 @@ export async function restoreAutosave(): Promise<boolean> {
   } catch {
     return false
   }
+}
+
+/** write the project to the browser right away (e.g. before a reload) */
+export function saveNow() {
+  window.clearTimeout(saveTimer)
+  return idbSet(AUTOSAVE_KEY, useStore.getState().project).catch(() => {})
 }
 
 export function startAutosave() {
