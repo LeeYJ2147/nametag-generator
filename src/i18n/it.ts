@@ -429,6 +429,7 @@ export const it: Strings = {
     countUnit: '',
     countOption: (w: number, h: number) => `Badge ${w}×${h} mm`,
     countApplied: (w: number, h: number) => `Badge impostati a ${w}×${h} mm`,
+    sizeRestored: (w: number, h: number) => `Badge riportati a ${w}×${h} mm`,
     colsShort: 'col.',
     rowsShort: 'righe',
     rotate: 'Ruota i badge di lato',

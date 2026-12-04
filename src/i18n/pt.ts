@@ -431,6 +431,7 @@ export const pt: Strings = {
     countUnit: '',
     countOption: (w: number, h: number) => `Crachá ${w}×${h} mm`,
     countApplied: (w: number, h: number) => `Crachás de ${w}×${h} mm`,
+    sizeRestored: (w: number, h: number) => `Crachás de volta a ${w}×${h} mm`,
     colsShort: 'col.',
     rowsShort: 'lin.',
     rotate: 'Girar crachás de lado',

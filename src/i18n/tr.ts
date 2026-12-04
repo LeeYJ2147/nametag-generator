@@ -429,6 +429,7 @@ export const tr: Strings = {
     countUnit: '',
     countOption: (w: number, h: number) => `Kart ${w}×${h} mm`,
     countApplied: (w: number, h: number) => `Kartlar ${w}×${h} mm yapıldı`,
+    sizeRestored: (w: number, h: number) => `Kartlar yeniden ${w}×${h} mm yapıldı`,
     colsShort: 'sütun',
     rowsShort: 'satır',
     rotate: 'Kartları yana çevir',

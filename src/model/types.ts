@@ -159,6 +159,9 @@ export interface SheetSpec {
   backOffsetY: number
   dpi: number
   guidePage: boolean
+  /** "count" mode changed the tag size: the size it had before, and the size count mode set.
+   *  Going back to automatic puts the tag back to its own size (unless it was changed again since). */
+  countResize?: { fromW: number; fromH: number; toW: number; toH: number }
 }
 
 export interface OutputSpec {

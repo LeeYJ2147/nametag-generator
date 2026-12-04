@@ -40,8 +40,19 @@ export function LayoutStep() {
   const perPage = plan.front.length
   const sheets = perPage ? Math.ceil(rows.length / perPage) : 0
 
-  const setMode = (mode: LayoutMode) =>
-    set((sh) => {
+  const setMode = (mode: LayoutMode) => {
+    let restored: { w: number; h: number } | null = null
+    mutate((p) => {
+      const sh = p.sheet
+      // automatic works from the tag's own size: undo the size "count" mode picked
+      if (mode === 'size' && sh.countResize) {
+        const r = sh.countResize
+        if (near(p.spec.width, r.toW) && near(p.spec.height, r.toH)) {
+          resizeTag(p, r.fromW, r.fromH, true)
+          restored = { w: r.fromW, h: r.fromH }
+        }
+        delete sh.countResize
+      }
       if (mode === 'manual' && !sh.cells.length) sh.cells = gridCells(effectiveSheet(spec, sh), unit).map((c) => ({ x: round(c.x), y: round(c.y) }))
       if (mode === 'count' && sh.mode === 'size') {
         const e = effectiveSheet(spec, sh)
@@ -50,6 +61,9 @@ export function LayoutStep() {
       }
       sh.mode = mode
     })
+    const r = restored as { w: number; h: number } | null
+    if (r) useStore.getState().setUI({ notice: s.layout.sizeRestored(r.w, r.h) })
+  }
 
   return (
     <div className="flex h-full">
@@ -265,6 +279,8 @@ function GridThumb({ cols, rows, cellW, cellH, on }: { cols: number; rows: numbe
   )
 }
 
+const near = (a: number, b: number) => Math.abs(a - b) < 0.05
+
 function CountMode() {
   const project = useStore((st) => st.project)
   const { sheet, spec } = project
@@ -288,6 +304,12 @@ function CountMode() {
                 if (current) return
                 const resized = Math.abs(spec.width - o.tagW) >= 0.05 || Math.abs(spec.height - o.tagH) >= 0.05
                 mutate((p) => {
+                  if (resized) {
+                    // remember the tag's own size once, so automatic can put it back
+                    const prev = p.sheet.countResize
+                    const keep = prev && near(p.spec.width, prev.toW) && near(p.spec.height, prev.toH)
+                    p.sheet.countResize = { fromW: keep ? prev.fromW : p.spec.width, fromH: keep ? prev.fromH : p.spec.height, toW: o.tagW, toH: o.tagH }
+                  }
                   resizeTag(p, o.tagW, o.tagH, true)
                   p.sheet.cols = o.cols
                   p.sheet.rows = o.rows
@@ -342,6 +364,7 @@ function Presets() {
             onClick={() =>
               mutate((pr) => {
                 pr.sheet = structuredClone(p.sheet)
+                delete pr.sheet.countResize // belongs to the project it was saved from
                 if (pr.spec.width !== p.tagW || pr.spec.height !== p.tagH) resizeTag(pr, p.tagW, p.tagH, true)
               })
             }

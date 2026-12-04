@@ -429,6 +429,7 @@ export const zhHant: Strings = {
     countUnit: '個',
     countOption: (w: number, h: number) => `名牌 ${w}×${h}mm`,
     countApplied: (w: number, h: number) => `名牌已調整為 ${w}×${h}mm`,
+    sizeRestored: (w: number, h: number) => `名牌已恢復為原尺寸 ${w}×${h}mm`,
     colsShort: '欄',
     rowsShort: '列',
     rotate: '名牌橫著放',

@@ -431,6 +431,7 @@ export const es: Strings = {
     countUnit: '',
     countOption: (w: number, h: number) => `Credencial ${w}×${h} mm`,
     countApplied: (w: number, h: number) => `Credenciales de ${w}×${h} mm`,
+    sizeRestored: (w: number, h: number) => `Credenciales de nuevo a ${w}×${h} mm`,
     colsShort: 'col.',
     rowsShort: 'filas',
     rotate: 'Girar credenciales de lado',

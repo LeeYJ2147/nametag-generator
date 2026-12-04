@@ -429,6 +429,7 @@ export const en: Strings = {
     countUnit: '',
     countOption: (w: number, h: number) => `Tag ${w}×${h}mm`,
     countApplied: (w: number, h: number) => `Tags set to ${w}×${h}mm`,
+    sizeRestored: (w: number, h: number) => `Tags back to their own size, ${w}×${h}mm`,
     colsShort: 'cols',
     rowsShort: 'rows',
     rotate: 'Turn tags sideways',

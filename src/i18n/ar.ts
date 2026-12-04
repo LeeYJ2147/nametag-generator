@@ -437,6 +437,7 @@ export const ar: Strings = {
     countUnit: '',
     countOption: (w: number, h: number) => `بطاقة ${w}×${h} مم`,
     countApplied: (w: number, h: number) => `ضُبطت البطاقات على ${w}×${h} مم`,
+    sizeRestored: (w: number, h: number) => `أُعيدت البطاقات إلى ${w}×${h} مم`,
     colsShort: 'أعمدة',
     rowsShort: 'صفوف',
     rotate: 'تدوير البطاقات جانبيًا',

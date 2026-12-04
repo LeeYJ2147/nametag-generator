@@ -429,6 +429,7 @@ export const zhHans: Strings = {
     countUnit: '个',
     countOption: (w: number, h: number) => `胸牌 ${w}×${h}mm`,
     countApplied: (w: number, h: number) => `胸牌已调整为 ${w}×${h}mm`,
+    sizeRestored: (w: number, h: number) => `胸牌已恢复为原尺寸 ${w}×${h}mm`,
     colsShort: '列',
     rowsShort: '行',
     rotate: '胸牌横着放',

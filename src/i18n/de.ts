@@ -429,6 +429,7 @@ export const de: Strings = {
     countUnit: '',
     countOption: (w: number, h: number) => `Schild ${w}×${h} mm`,
     countApplied: (w: number, h: number) => `Schilder auf ${w}×${h} mm gesetzt`,
+    sizeRestored: (w: number, h: number) => `Schilder wieder auf ${w}×${h} mm`,
     colsShort: 'Sp.',
     rowsShort: 'Z.',
     rotate: 'Schilder seitlich drehen',

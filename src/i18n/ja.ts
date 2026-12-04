@@ -429,6 +429,7 @@ export const ja: Strings = {
     countUnit: '',
     countOption: (w: number, h: number) => `名札 ${w}×${h}mm`,
     countApplied: (w: number, h: number) => `名札を${w}×${h}mmにしました`,
+    sizeRestored: (w: number, h: number) => `名札を元の${w}×${h}mmに戻しました`,
     colsShort: '列',
     rowsShort: '行',
     rotate: '名札を横向きにする',

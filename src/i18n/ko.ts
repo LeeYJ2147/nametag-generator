@@ -435,6 +435,7 @@ export const ko = {
     countUnit: '개',
     countOption: (w: number, h: number) => `명찰 ${w}×${h}mm`,
     countApplied: (w: number, h: number) => `명찰을 ${w}×${h}mm로 맞췄어요`,
+    sizeRestored: (w: number, h: number) => `명찰을 원래 크기 ${w}×${h}mm로 되돌렸어요`,
     colsShort: '열',
     rowsShort: '행',
     rotate: '명찰을 눕혀서 넣기',

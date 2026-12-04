@@ -429,6 +429,7 @@ export const fr: Strings = {
     countUnit: '',
     countOption: (w: number, h: number) => `Badge ${w}×${h} mm`,
     countApplied: (w: number, h: number) => `Badges réglés sur ${w}×${h} mm`,
+    sizeRestored: (w: number, h: number) => `Badges remis à ${w}×${h} mm`,
     colsShort: 'col.',
     rowsShort: 'lignes',
     rotate: 'Tourner les badges',

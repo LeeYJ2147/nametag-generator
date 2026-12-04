@@ -442,6 +442,7 @@ export const ru: Strings = {
     countUnit: '',
     countOption: (w: number, h: number) => `Бейдж ${w}×${h} мм`,
     countApplied: (w: number, h: number) => `Размер бейджа: ${w}×${h} мм`,
+    sizeRestored: (w: number, h: number) => `Размер бейджа снова ${w}×${h} мм`,
     colsShort: 'стлб.',
     rowsShort: 'стр.',
     rotate: 'Повернуть бейджи набок',
