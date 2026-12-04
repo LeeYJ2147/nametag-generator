@@ -37,7 +37,7 @@ export interface UIState {
   tutorial: false | number
 }
 
-export type Tool = 'text' | 'shape' | 'image' | 'photo' | 'qr' | 'layers'
+export type Tool = 'template' | 'text' | 'shape' | 'image' | 'photo' | 'qr' | 'layers'
 
 interface Store {
   project: Project

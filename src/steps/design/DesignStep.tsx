@@ -31,6 +31,7 @@ import {
   SquareUser,
   Type,
   WandSparkles,
+  LayoutTemplate,
 } from 'lucide-react'
 import { s } from '../../i18n'
 import { currentFace, savePanels, useStore, type Tool } from '../../store/useStore'
@@ -46,6 +47,7 @@ import { goStep } from '../../App'
 import { EditorCanvas, PAD } from './EditorCanvas'
 import { Props } from './Props'
 import { ShortcutSheet } from './ShortcutSheet'
+import { TemplateTool } from './TemplateTool'
 
 export function DesignStep() {
   const project = useStore((st) => st.project)
@@ -61,7 +63,7 @@ export function DesignStep() {
     <div className="flex h-full">
       <ToolRail />
       {ui.panelOpen && (
-        <aside className="scroll-thin w-64 shrink-0 overflow-auto border-r border-line bg-surface">
+        <aside className={cx('scroll-thin shrink-0 overflow-auto border-r border-line bg-surface', ui.tool === 'template' ? 'w-[300px]' : 'w-64')}>
           <ToolPanel />
         </aside>
       )}
@@ -215,6 +217,7 @@ function addQr(text: string) {
 // ---- left: tool rail + panel -------------------------------------------------------
 
 const TOOLS: { id: Tool; icon: ReactNode }[] = [
+  { id: 'template', icon: <LayoutTemplate size={20} /> },
   { id: 'text', icon: <Type size={20} /> },
   { id: 'shape', icon: <Shapes size={20} /> },
   { id: 'image', icon: <ImageIcon size={20} /> },
@@ -264,6 +267,7 @@ function ToolPanel() {
         </IconButton>
       </div>
       <p className="mb-4 text-[13px] leading-snug text-muted">{s.design.toolHints[tool]}</p>
+      {tool === 'template' && <TemplateTool />}
       {tool === 'text' && <TextTool />}
       {tool === 'shape' && <ShapeTool />}
       {tool === 'image' && <ImageTool />}

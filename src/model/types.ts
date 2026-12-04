@@ -125,6 +125,8 @@ export interface Face {
   name: string
   background: string
   elements: El[]
+  /** id of the ready-made design last put on this face (src/model/designTemplates.ts), if any */
+  template?: string
 }
 
 export interface Margins {
