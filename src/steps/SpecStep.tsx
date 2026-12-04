@@ -245,14 +245,31 @@ function SpecPreview() {
   const GAP = 10 // mm between the two printed sides in duplex mode
   const printedW = duplex ? W * 2 + GAP : unit.w
   const printedH = duplex ? H : unit.h
-  // px per mm, shared by both pictures
-  const k = two ? Math.min(560 / (printedW + W), 300 / Math.max(printedH, H), 5) : Math.min(440 / W, 320 / H, 5)
+  // the card fills the space it has; px per mm is shared by both pictures
+  const box = useRef<HTMLDivElement>(null)
+  const [room, setRoom] = useState({ w: 900, h: 700 })
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setRoom({ w: e.contentRect.width, h: e.contentRect.height }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  // room left for the drawings after card padding, captions, arrow and buttons
+  const k = Math.max(
+    1,
+    Math.min(
+      8,
+      two ? (room.w - 64 - 168) / (printedW + W) : (room.w - 64) / W,
+      two ? (room.h - 56 - 120) / Math.max(printedH, H) : (room.h - 56 - 48) / H,
+    ),
+  )
   const flipAxis = spec.flipStyle === 'side' ? 'rotateY' : 'rotateX'
   const empty = (i: number) => project.faces[i]?.name ?? ''
 
   return (
-    <div className="flex min-h-full flex-col items-center justify-center p-8">
-      <div className="rounded-3xl bg-white px-10 py-9 shadow-[0_2px_12px_rgba(0,0,0,0.05)]">
+    <div ref={box} className="flex h-full min-h-0 flex-col items-center justify-center p-6">
+      <div className="rounded-3xl bg-white px-8 py-7 shadow-[0_2px_12px_rgba(0,0,0,0.05)]">
         {two ? (
           <div className="flex items-center gap-8">
             <figure className="flex flex-col items-center">
