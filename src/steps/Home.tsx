@@ -1,6 +1,6 @@
 // Intro page: one line about the tool, where to start, and the steps with pictures.
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ArrowRight, Check, ChevronDown, FileSpreadsheet, Globe, Mail, PlayCircle } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, FileSpreadsheet, Globe, Heart, Mail, PlayCircle } from 'lucide-react'
 import { LANGS, lang, offerLabel, s, setLang, suggestedLang } from '../i18n'
 import { smoothly } from '../lib/transition'
 import { handOff } from '../lib/handoff'
@@ -9,7 +9,7 @@ import { Button, cx } from '../components/ui'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { SceneThumb } from '../components/Tutorial'
 import { newProject } from '../model/defaults'
-import { CONTACT_EMAIL, contactHref } from '../config'
+import { CONTACT_EMAIL, SPONSOR_URL, contactHref } from '../config'
 import { goStep } from '../App'
 
 /** delay for the soft entrance of a part of the page */
@@ -141,13 +141,24 @@ export function Home() {
           </ol>
         </section>
 
-        <p style={d(820)} className="enter flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line py-6 text-[13px] text-muted">
-          <Mail size={14} />
-          {s.home.contact}
-          <a href={contactHref(s.home.contactSubject)} className="font-medium text-sub underline-offset-2 hover:text-accent hover:underline">
-            {CONTACT_EMAIL}
+        <div style={d(820)} className="enter flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line py-6 text-[13px] text-muted">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <Mail size={14} />
+            {s.home.contact}
+            <a href={contactHref(s.home.contactSubject)} className="font-medium text-sub underline-offset-2 hover:text-accent hover:underline">
+              {CONTACT_EMAIL}
+            </a>
+          </p>
+          <a
+            href={SPONSOR_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group/sp ml-auto flex items-center gap-1.5 font-medium text-sub underline-offset-2 hover:text-accent hover:underline"
+          >
+            <Heart size={14} className="text-muted transition-colors group-hover/sp:fill-[#f04452] group-hover/sp:text-[#f04452]" />
+            {s.sponsor.home}
           </a>
-        </p>
+        </div>
       </div>
       <div
         aria-hidden={!dragging}

@@ -197,7 +197,7 @@ export const ko = {
   design: {
     tools: { template: '템플릿', text: '텍스트', shape: '도형', image: '이미지', photo: '사진', qr: 'QR', layers: '레이어' } as Record<string, string>,
     toolHints: {
-      template: '브랜드 색을 고르고, 마음에 드는 디자인을 눌러요.',
+      template: '',
       text: '명단 항목을 누르면 사람마다 바뀌는 글자가 들어가요.',
       shape: '띠, 박스, 선으로 명찰을 꾸며요.',
       image: '배경이나 로고를 넣어요.',
@@ -577,23 +577,18 @@ export const ko = {
     brand: '브랜드 색',
     main: '주 색',
     accent: '보조 색',
-    applyColors: '지금 명찰에 이 색 입히기',
-    colorsApplied: '명찰 색을 바꿨어요.',
-    noColorsFound: '바꿀 색을 찾지 못했어요.',
-    columns: '명단 칸 연결',
-    columnsHint: '명단의 어느 칸이 어디에 들어갈지 골라요. 자동으로 찾아 두었어요.',
+    applyColors: '명찰에 적용',
+    colorsApplied: '색을 바꿨어요',
+    noColorsFound: '바꿀 색이 없어요',
+    columns: '명단 칸',
     noColumn: '넣지 않음',
     role: { name: '이름', org: '소속', title: '직함' },
     pick: '디자인',
-    modeBoth: '앞뒤 함께',
-    modeOne: (f: string) => `${f}만`,
-    noteBoth: '누르면 앞면과 뒷면이 짝을 맞춰 한꺼번에 바뀌어요.',
-    noteOne: (f: string) => `누르면 ${f}만 바뀌어요.`,
-    search: '검색 (예: 학교, 음악, 산)',
+    modeBoth: '양면',
+    search: '검색',
     allCats: '전체',
-    noMatch: '맞는 디자인이 없어요. 다른 말로 찾아보세요.',
-    applied: (n: string, f: string) => `${f}에 '${n}' 디자인을 넣었어요. Ctrl+Z로 되돌릴 수 있어요.`,
-    appliedBoth: (n: string) => `앞뒤에 '${n}' 디자인을 넣었어요. Ctrl+Z로 되돌릴 수 있어요.`,
+    noMatch: '맞는 디자인이 없어요',
+    applied: (n: string) => `'${n}' 디자인을 넣었어요 · Ctrl+Z로 되돌리기`,
     use: (n: string) => `${n} 디자인 쓰기`,
     event: '행사 이름',
     eventSub: '날짜 · 장소',
@@ -658,6 +653,12 @@ export const ko = {
     imageAlt: '접는 명찰 네 개가 재단 표시와 함께 인쇄된 A4 용지',
     /** on the Korean main page, offered to visitors whose browser is set to this language */
     offer: '한국어로 보기',
+  },
+  // a quiet thank-you link to the maintainer's GitHub Sponsors page (src/config.ts SPONSOR_URL)
+  sponsor: {
+    home: '도움이 되셨다면 조금만 보태 주세요',
+    after: '작업에 도움이 되셨다면, 유지비를 조금만 보태 주세요. 큰 힘이 돼요.',
+    cta: '후원하기',
   },
 }
 

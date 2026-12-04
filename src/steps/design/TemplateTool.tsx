@@ -135,7 +135,7 @@ export function TemplateTool() {
       }
     })
     const name = s.tpl.names[t.id]
-    st.setUI({ selected: [], preview: false, panImage: false, notice: pairs ? s.tpl.appliedBoth(name) : s.tpl.applied(name, design[two ? faceIndex : 0].name) })
+    st.setUI({ selected: [], preview: false, panImage: false, notice: s.tpl.applied(name) })
   }
 
   const recolor = () => {
@@ -172,8 +172,7 @@ export function TemplateTool() {
 
       {columns.length > 0 && (
         <>
-          <div className="mt-5 mb-1 text-[12px] font-semibold text-sub">{s.tpl.columns}</div>
-          <p className="mb-2 text-[12px] leading-snug text-muted">{s.tpl.columnsHint}</p>
+          <div className="mt-5 mb-2 text-[12px] font-semibold text-sub">{s.tpl.columns}</div>
           <div className="space-y-1.5">
             {ROLES.map((role) => (
               <div key={role} className="flex items-center gap-2">
@@ -185,7 +184,7 @@ export function TemplateTool() {
         </>
       )}
 
-      <div className="mt-5 mb-1 text-[12px] font-semibold text-sub">{s.tpl.pick}</div>
+      <div className="mt-5 mb-2 text-[12px] font-semibold text-sub">{s.tpl.pick}</div>
       {two && (
         <Segmented<Mode>
           size="sm"
@@ -194,13 +193,10 @@ export function TemplateTool() {
           onChange={setMode}
           options={[
             { value: 'both', label: s.tpl.modeBoth },
-            { value: 'one', label: s.tpl.modeOne(design[faceIndex]?.name ?? '') },
+            { value: 'one', label: design[faceIndex]?.name ?? '' },
           ]}
         />
       )}
-      <p className="mb-2.5 text-[12px] leading-snug text-muted">
-        {pairs ? s.tpl.noteBoth : s.tpl.noteOne(design[two ? faceIndex : 0]?.name ?? '')}
-      </p>
       <div className="mb-2 flex h-9 items-center gap-2 rounded-[10px] bg-panel px-2.5 focus-within:ring-2 focus-within:ring-accent/40">
         <Search size={15} className="shrink-0 text-muted" />
         <input

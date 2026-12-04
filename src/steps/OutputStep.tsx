@@ -7,6 +7,8 @@ import { buildPlan } from '../lib/imposition'
 import { checkRows, guideSteps, outputEntries, printOrder, type Warning } from '../lib/output'
 import { downloadBlob } from '../lib/projectFile'
 import { usePreload } from '../lib/hooks'
+import { SPONSOR_URL } from '../config'
+import { Heart } from 'lucide-react'
 
 export function OutputStep() {
   return (
@@ -155,6 +157,8 @@ function Actions() {
   const { entries } = usePlanInfo()
   const [busy, setBusy] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ tone: 'info' | 'error'; text: string } | null>(null)
+  // after the real PDF (not the test page) is made: a quiet thank-you line
+  const [made, setMade] = useState(false)
 
   const run = async (kind: 'pdf' | 'print' | 'test') => {
     setMsg(null)
@@ -170,6 +174,7 @@ function Actions() {
       if (kind === 'print') printBlob(blob)
       else downloadBlob(blob, kind === 'test' ? s.output.testFile(safe) : `${safe}.pdf`)
       setMsg({ tone: 'info', text: s.output.done(res.pages) })
+      if (kind !== 'test') setMade(true)
     } catch (e) {
       console.error(e)
       setMsg({ tone: 'error', text: `${s.output.failed} ${e instanceof Error ? e.message : ''}` })
@@ -190,6 +195,17 @@ function Actions() {
         <Note tone="warn">{s.output.printNote}</Note>
         <Check checked={project.sheet.guidePage} onChange={(v) => mutate((p) => void (p.sheet.guidePage = v))} label={s.output.guidePage} />
         {busy ? <Note>{busy}</Note> : msg && <Note tone={msg.tone === 'error' ? 'error' : 'info'}>{msg.text}</Note>}
+        {made && !busy && (
+          <p className="enter flex items-start gap-2 rounded-xl bg-panel px-3.5 py-3 text-[13px] leading-relaxed text-sub">
+            <Heart size={14} className="mt-[3px] shrink-0 fill-[#f04452] text-[#f04452]" />
+            <span>
+              {s.sponsor.after}{' '}
+              <a href={SPONSOR_URL} target="_blank" rel="noopener noreferrer" className="font-semibold whitespace-nowrap text-accent hover:underline">
+                {s.sponsor.cta}
+              </a>
+            </span>
+          </p>
+        )}
       </Section>
       <Section title={s.output.test} info={s.output.testHint}>
         <Button className="w-full" disabled={!!busy} onClick={() => run('test')}>

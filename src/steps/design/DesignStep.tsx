@@ -266,7 +266,7 @@ function ToolPanel() {
           <PanelLeftClose size={16} />
         </IconButton>
       </div>
-      <p className="mb-4 text-[13px] leading-snug text-muted">{s.design.toolHints[tool]}</p>
+      {s.design.toolHints[tool] && <p className="mb-4 text-[13px] leading-snug text-muted">{s.design.toolHints[tool]}</p>}
       {tool === 'template' && <TemplateTool />}
       {tool === 'text' && <TextTool />}
       {tool === 'shape' && <ShapeTool />}
