@@ -206,7 +206,7 @@ function StepCard({ index, name, hint, onOpen, delay }: { index: number; name: s
           <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-semibold text-surface">{index + 1}</span>
           <span className="text-[15px] font-semibold">{name}</span>
         </span>
-        <span className="mt-1 block text-[13px] leading-snug text-sub">{hint}</span>
+        <span className="mt-1 block text-[13px] leading-snug text-sub max-md:hidden">{hint}</span>
       </button>
     </li>
   )

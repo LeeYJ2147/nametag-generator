@@ -274,7 +274,7 @@ function ToolPanel() {
   const tool = useStore((st) => st.ui.tool)
   return (
     <div className="p-4">
-      <div className="mb-1 flex items-center justify-between">
+      <div className="mb-3 flex items-center justify-between">
         <h2 className="text-[17px] font-bold">{s.design.tools[tool]}</h2>
         <IconButton size={28} label={s.design.panelClose} onClick={() => useStore.getState().setUI({ panelOpen: false })}>
           {/* on a phone the panel sits under the canvas, so it folds downward */}
@@ -282,7 +282,6 @@ function ToolPanel() {
           <ChevronDown size={18} className="md:hidden" />
         </IconButton>
       </div>
-      {s.design.toolHints[tool] && <p className="mb-4 text-[13px] leading-snug text-muted">{s.design.toolHints[tool]}</p>}
       {tool === 'template' && <TemplateTool />}
       {tool === 'text' && <TextTool />}
       {tool === 'shape' && <ShapeTool />}
@@ -304,7 +303,7 @@ function BigTile({ icon, title, sub, onClick }: { icon: ReactNode; title: string
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface text-sub">{icon}</span>
       <span className="min-w-0">
         <span className="block text-[14px] font-semibold">{title}</span>
-        {sub && <span className="block truncate text-[12px] text-muted">{sub}</span>}
+        {sub && <span className="block truncate text-[12px] text-muted max-md:hidden">{sub}</span>}
       </span>
     </button>
   )
@@ -392,7 +391,7 @@ function ImageTool() {
     <>
       <div className="space-y-2">
         <BigTile icon={<Scan size={18} />} title={s.design.asBackground} sub={s.design.asBackgroundSub} onClick={() => pick(true)} />
-        <BigTile icon={<ImagePlus size={18} />} title={s.design.asImage} sub={s.design.asImageSub} onClick={() => pick(false)} />
+        <BigTile icon={<ImagePlus size={18} />} title={s.design.asImage} onClick={() => pick(false)} />
       </div>
       {mine.length > 0 && (
         <>
@@ -416,7 +415,7 @@ function PhotoTool() {
   const { width: W, height: H } = useStore((st) => st.project.spec)
   return (
     <>
-      <BigTile icon={<SquareUser size={18} />} title={s.design.addPhotoSlot} sub={s.design.addPhotoSlotSub} onClick={() => addElement(newElement('photo', W, H))} />
+      <BigTile icon={<SquareUser size={18} />} title={s.design.addPhotoSlot} onClick={() => addElement(newElement('photo', W, H))} />
       <PanelLabel>{s.design.photoFiles}</PanelLabel>
       <PhotoSetup />
     </>

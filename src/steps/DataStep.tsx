@@ -102,17 +102,16 @@ function Importer({ onRead }: { onRead: (p: Pending) => void }) {
         <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
           <FileSpreadsheet size={28} />
         </span>
-        <span className="text-[17px] font-semibold">{s.data.drop}</span>
+        <span className="text-[17px] font-semibold max-md:hidden">{s.data.drop}</span>
         <span className="text-[13px] text-muted">{s.data.formats}</span>
         <span className="mt-2 inline-flex h-10 items-center rounded-xl bg-accent px-5 text-[15px] font-semibold text-white">{s.data.pickFile}</span>
       </button>
 
       <div className="mt-4 grid grid-cols-2 gap-3">
-        <Tile icon={<ClipboardPaste size={20} />} title={s.data.paste} sub={s.data.pasteSub} active={paste !== null} onClick={() => setPaste(paste === null ? '' : null)} />
+        <Tile icon={<ClipboardPaste size={20} />} title={s.data.paste} active={paste !== null} onClick={() => setPaste(paste === null ? '' : null)} />
         <Tile
           icon={<Sparkles size={20} />}
           title={s.data.sample}
-          sub={s.data.sampleSub}
           onClick={() => applyTable(s.data.sampleName, toTable(s.data.sampleRows, 0))}
         />
       </div>
@@ -133,7 +132,7 @@ function Importer({ onRead }: { onRead: (p: Pending) => void }) {
   )
 }
 
-function Tile({ icon, title, sub, onClick, active }: { icon: React.ReactNode; title: string; sub: string; onClick: () => void; active?: boolean }) {
+function Tile({ icon, title, sub, onClick, active }: { icon: React.ReactNode; title: string; sub?: string; onClick: () => void; active?: boolean }) {
   return (
     <button
       type="button"
@@ -143,7 +142,7 @@ function Tile({ icon, title, sub, onClick, active }: { icon: React.ReactNode; ti
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-panel text-sub">{icon}</span>
       <span className="min-w-0">
         <span className="block text-[15px] font-semibold">{title}</span>
-        <span className="block truncate text-[13px] text-muted">{sub}</span>
+        {sub && <span className="block truncate text-[13px] text-muted">{sub}</span>}
       </span>
     </button>
   )

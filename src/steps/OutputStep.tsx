@@ -214,7 +214,7 @@ function Actions() {
           {s.output.test}
         </Button>
       </Section>
-      <Section title={s.output.guide}>
+      <Section title={s.output.guide} className="max-md:hidden">
         <ol className="list-decimal space-y-1.5 pl-4 text-[13px] leading-relaxed text-sub">
           {/* the scale step is already the warning note above */}
           {guideSteps(project).slice(1).map((t) => (

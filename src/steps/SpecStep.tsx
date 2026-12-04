@@ -153,6 +153,7 @@ export function SpecStep() {
                 type="button"
                 key={c}
                 onClick={() => setConn(c)}
+                title={s.spec.connHint[c]}
                 className={cx(
                   'flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors',
                   spec.connection === c ? 'bg-accent-soft ring-2 ring-accent' : 'bg-panel hover:bg-panel-2',
@@ -163,7 +164,7 @@ export function SpecStep() {
                 </span>
                 <span className="min-w-0">
                   <span className={cx('block text-[14px] font-semibold', spec.connection === c && 'text-accent')}>{s.spec.conn[c]}</span>
-                  <span className="block text-[12px] leading-snug text-sub">{s.spec.connHint[c]}</span>
+                  <span className="block text-[12px] leading-snug text-sub max-md:hidden">{s.spec.connHint[c]}</span>
                 </span>
               </button>
             ))}
