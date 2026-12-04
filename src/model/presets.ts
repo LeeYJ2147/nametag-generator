@@ -9,15 +9,15 @@ export interface TagPreset {
 
 /** Common sizes. Cases differ by maker, so every value stays editable. */
 export const TAG_PRESETS: TagPreset[] = [
-  { id: 'land-90x60', label: s.presets['land-90x60'], width: 90, height: 60 },
-  { id: 'land-100x70', label: s.presets['land-100x70'], width: 100, height: 70 },
-  { id: 'land-90x55', label: s.presets['land-90x55'], width: 90, height: 55 },
-  { id: 'card-90x50', label: s.presets['card-90x50'], width: 90, height: 50 },
-  { id: 'card-86x54', label: s.presets['card-86x54'], width: 86, height: 54 },
-  { id: 'port-60x90', label: s.presets['port-60x90'], width: 60, height: 90 },
-  { id: 'port-70x100', label: s.presets['port-70x100'], width: 70, height: 100 },
-  { id: 'a7', label: s.presets['a7'], width: 74, height: 105 },
-  { id: 'a6', label: s.presets['a6'], width: 105, height: 148 },
+  { id: 'land-90x60', get label() { return s.presets['land-90x60'] }, width: 90, height: 60 },
+  { id: 'land-100x70', get label() { return s.presets['land-100x70'] }, width: 100, height: 70 },
+  { id: 'land-90x55', get label() { return s.presets['land-90x55'] }, width: 90, height: 55 },
+  { id: 'card-90x50', get label() { return s.presets['card-90x50'] }, width: 90, height: 50 },
+  { id: 'card-86x54', get label() { return s.presets['card-86x54'] }, width: 86, height: 54 },
+  { id: 'port-60x90', get label() { return s.presets['port-60x90'] }, width: 60, height: 90 },
+  { id: 'port-70x100', get label() { return s.presets['port-70x100'] }, width: 70, height: 100 },
+  { id: 'a7', get label() { return s.presets['a7'] }, width: 74, height: 105 },
+  { id: 'a6', get label() { return s.presets['a6'] }, width: 105, height: 148 },
 ]
 
 export interface PaperPreset {
@@ -34,7 +34,7 @@ export const PAPER_PRESETS: PaperPreset[] = [
   { id: 'b5', label: 'B5 (182×257)', width: 182, height: 257 },
   { id: 'b4', label: 'B4 (257×364)', width: 257, height: 364 },
   { id: 'letter', label: 'Letter (216×279)', width: 215.9, height: 279.4 },
-  { id: 'custom', label: s.presets.custom, width: 210, height: 297 },
+  { id: 'custom', get label() { return s.presets.custom }, width: 210, height: 297 },
 ]
 
 export const SWATCHES = [

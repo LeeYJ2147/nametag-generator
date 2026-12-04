@@ -1,8 +1,10 @@
 // Intro page: one line about the tool, where to start, and the steps with pictures.
-import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, Check, ChevronDown, Globe, Mail, PlayCircle } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { ArrowRight, Check, ChevronDown, FileSpreadsheet, Globe, Mail, PlayCircle } from 'lucide-react'
 import { LANGS, lang, s, setLang } from '../i18n'
-import { saveNow, useStore, type Step } from '../store/useStore'
+import { smoothly } from '../lib/transition'
+import { handOff } from '../lib/handoff'
+import { useStore, type Step } from '../store/useStore'
 import { Button, cx } from '../components/ui'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { SceneThumb } from '../components/Tutorial'
@@ -10,19 +12,66 @@ import { newProject } from '../model/defaults'
 import { CONTACT_EMAIL, contactHref } from '../config'
 import { goStep } from '../App'
 
+/** delay for the soft entrance of a part of the page */
+const d = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
+
 export function Home() {
   const project = useStore((st) => st.project)
   const { setUI, load } = useStore.getState()
   const hasWork = project.data.rows.length + project.faces[0].elements.length > 0
 
-  const start = () => {
-    setUI({ home: false })
-    goStep(0)
-  }
-  const resume = () => {
-    setUI({ home: false })
-    goStep(Math.min(project.progress, 4) as Step)
-  }
+  // into the work screens with a soft fade
+  const start = () =>
+    smoothly(() => {
+      setUI({ home: false })
+      goStep(0)
+    })
+  const resume = () =>
+    smoothly(() => {
+      setUI({ home: false })
+      goStep(Math.min(project.progress, 4) as Step)
+    })
+  // a list file dragged anywhere over the page: show where to drop it, then open it in the list step
+  const [dragging, setDragging] = useState(false)
+  useEffect(() => {
+    let depth = 0
+    const files = (e: DragEvent) => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files')
+    const enter = (e: DragEvent) => {
+      if (!files(e)) return
+      depth++
+      setDragging(true)
+    }
+    const leave = (e: DragEvent) => {
+      if (!files(e)) return
+      depth = Math.max(0, depth - 1)
+      if (!depth) setDragging(false)
+    }
+    const over = (e: DragEvent) => files(e) && e.preventDefault()
+    const drop = (e: DragEvent) => {
+      if (!files(e)) return
+      e.preventDefault()
+      depth = 0
+      setDragging(false)
+      const f = e.dataTransfer?.files[0]
+      if (!f) return
+      handOff(f)
+      smoothly(() => {
+        setUI({ home: false })
+        goStep(0)
+      })
+    }
+    window.addEventListener('dragenter', enter)
+    window.addEventListener('dragleave', leave)
+    window.addEventListener('dragover', over)
+    window.addEventListener('drop', drop)
+    return () => {
+      window.removeEventListener('dragenter', enter)
+      window.removeEventListener('dragleave', leave)
+      window.removeEventListener('dragover', over)
+      window.removeEventListener('drop', drop)
+    }
+  }, [setUI])
+
   const startOver = () => {
     if (!confirm(s.app.newConfirm)) return
     load(newProject())
@@ -32,7 +81,8 @@ export function Home() {
   return (
     <div className="h-full overflow-auto bg-surface">
       <div className="mx-auto flex min-h-full max-w-6xl flex-col px-8 lg:px-12">
-        <header className="flex h-20 shrink-0 items-center gap-2.5">
+        {/* raised: the entrance animation makes each part its own layer, and the language menu must stay above the parts below */}
+        <header className="enter relative z-20 flex h-20 shrink-0 items-center gap-2.5" style={d(0)}>
           <a
             href="#top"
             aria-label={s.app.name}
@@ -53,12 +103,12 @@ export function Home() {
 
         <section className="grid flex-1 items-center gap-14 py-14 lg:grid-cols-[1fr_minmax(0,460px)]">
           <div>
-            <h1 className="text-[38px] leading-[1.22] font-bold tracking-[-0.03em] whitespace-pre-line text-ink lg:text-[48px]">{s.home.title}</h1>
-            <p className="mt-5 text-[17px] leading-relaxed text-sub lg:text-[19px]">
+            <h1 style={d(90)} className="enter text-[38px] leading-[1.22] font-bold tracking-[-0.03em] whitespace-pre-line text-ink lg:text-[48px]">{s.home.title}</h1>
+            <p style={d(180)} className="enter mt-5 text-[17px] leading-relaxed text-sub lg:text-[19px]">
               {s.home.sub[0]}
               <Wordmark size="1em" />
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-2">
+            <div style={d(270)} className="enter mt-9 flex flex-wrap items-center gap-2">
               {hasWork ? (
                 <>
                   <Button size="lg" variant="primary" onClick={resume}>
@@ -82,15 +132,15 @@ export function Home() {
         </section>
 
         <section className="border-t border-line py-12">
-          <h2 className="mb-6 text-[20px] font-bold">{s.home.stepsTitle}</h2>
+          <h2 style={d(420)} className="enter mb-6 text-[20px] font-bold">{s.home.stepsTitle}</h2>
           <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {s.app.steps.map((name, i) => (
-              <StepCard key={name} index={i} name={name} hint={s.app.stepHints[i]} onOpen={() => setUI({ tutorial: i })} />
+              <StepCard key={name} delay={480 + i * 70} index={i} name={name} hint={s.app.stepHints[i]} onOpen={() => setUI({ tutorial: i })} />
             ))}
           </ol>
         </section>
 
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line py-6 text-[13px] text-muted">
+        <p style={d(820)} className="enter flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line py-6 text-[13px] text-muted">
           <Mail size={14} />
           {s.home.contact}
           <a href={contactHref(s.home.contactSubject)} className="font-medium text-sub underline-offset-2 hover:text-accent hover:underline">
@@ -98,15 +148,35 @@ export function Home() {
           </a>
         </p>
       </div>
+      <div
+        aria-hidden={!dragging}
+        className={cx(
+          'pointer-events-none fixed inset-0 z-40 flex items-center justify-center bg-surface/70 p-8 backdrop-blur-sm transition-opacity duration-300',
+          dragging ? 'opacity-100' : 'opacity-0',
+        )}
+      >
+        <div
+          className={cx(
+            'flex h-full w-full max-w-5xl flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed border-accent bg-accent-soft/60 transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)]',
+            dragging ? 'scale-100' : 'scale-95',
+          )}
+        >
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-accent text-white">
+            <FileSpreadsheet size={32} />
+          </span>
+          <span className="mt-1 text-[22px] font-bold text-ink">{s.data.drop}</span>
+          <span className="text-[14px] text-sub">{s.data.formats}</span>
+        </div>
+      </div>
     </div>
   )
 }
 
 /** a step with its picture; the picture plays while hovered, a click opens that step's how-to */
-function StepCard({ index, name, hint, onOpen }: { index: number; name: string; hint: string; onOpen: () => void }) {
+function StepCard({ index, name, hint, onOpen, delay }: { index: number; name: string; hint: string; onOpen: () => void; delay: number }) {
   const [hover, setHover] = useState(false)
   return (
-    <li>
+    <li className="enter" style={d(delay)}>
       <button
         type="button"
         aria-label={`${name} · ${s.home.stepOpen}`}
@@ -175,7 +245,10 @@ function LanguagePicker() {
                   role="option"
                   lang={l.id}
                   aria-selected={on}
-                  onClick={() => (on ? setOpen(false) : setLang(l.id, saveNow))}
+                  onClick={() => {
+                    setOpen(false)
+                    if (!on) smoothly(() => setLang(l.id))
+                  }}
                   className={cx('flex h-9 w-full items-center justify-between rounded-lg px-3 text-left text-[14px] hover:bg-panel', on ? 'font-semibold text-ink' : 'text-sub')}
                 >
                   {l.label}
@@ -223,7 +296,7 @@ export function Wordmark({ size = 18 }: { size?: number | string }) {
 function SheetDrawing() {
   const people = s.data.sampleRows.slice(1, 9)
   return (
-    <div className="hidden justify-center rounded-3xl bg-panel px-10 py-10 lg:flex" aria-hidden>
+    <div style={d(240)} className="enter hidden justify-center rounded-3xl bg-panel px-10 py-10 lg:flex" aria-hidden>
       <div className="grid aspect-[210/297] w-[300px] grid-cols-2 content-center gap-2.5 bg-paper p-4 shadow-[0_10px_30px_rgba(0,0,0,0.10)]">
         {people.map(([org, name, title]) => (
           <div key={name} className="relative flex aspect-[90/60] flex-col items-center justify-center px-2 outline outline-1 outline-[#e3e6ea]">

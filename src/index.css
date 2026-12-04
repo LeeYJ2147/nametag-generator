@@ -133,3 +133,10 @@
 :root {
   interpolate-size: allow-keywords;
 }
+
+/* first appearance: parts of the intro page rise in softly, one after another (delay in --d) */
+@keyframes enter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.enter { animation: enter 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0ms); }

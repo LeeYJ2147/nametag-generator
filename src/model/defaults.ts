@@ -1,5 +1,5 @@
 import { s } from '../i18n'
-import { DEFAULT_FAMILY } from '../lib/fonts'
+import { defaultFamily } from '../lib/fonts'
 import type { Adjust, El, ElType, Face, Project, SheetSpec, TagSpec, TextEl } from './types'
 
 export const uid = () => Math.random().toString(36).slice(2, 10)
@@ -77,7 +77,7 @@ export function newText(tagW: number, tagH: number, text = s.defaults.text, y?: 
     ...base('text', s.defaults.text, (tagW - w) / 2, y ?? (tagH - h) / 2, w, h),
     type: 'text',
     text,
-    fontFamily: DEFAULT_FAMILY,
+    fontFamily: defaultFamily(),
     fontWeight: 700,
     fontSize: 20,
     color: '#111111',

@@ -60,6 +60,8 @@ export function EditorCanvas() {
   useLayoutEffect(() => {
     const el = wrapRef.current
     if (!el) return
+    // real size before the first paint (no jump from a guessed size when the editor appears or moves)
+    setBox({ w: el.offsetWidth, h: el.offsetHeight }) // outer size: a scrollbar left from the guess does not count
     const ro = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height }))
     ro.observe(el)
     return () => ro.disconnect()
@@ -98,8 +100,8 @@ export function EditorCanvas() {
   const cw = (W + PAD * 2) * scale
   const ch = (H + PAD * 2) * scale
 
-  // ---- draw ----------------------------------------------------------------
-  useEffect(() => {
+  // ---- draw (before paint, so a light/dark switch captures the canvas already repainted) --------
+  useLayoutEffect(() => {
     const c = canvasRef.current
     if (!c) return
     const dpr = window.devicePixelRatio || 1

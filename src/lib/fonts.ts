@@ -13,18 +13,18 @@ export interface FamilyDef {
 }
 
 export const BUILTIN_FAMILIES: FamilyDef[] = [
-  { family: 'Pretendard', label: s.fonts.Pretendard, weights: [300, 400, 500, 600, 700, 800, 900] },
-  { family: 'NotoSansKR', label: s.fonts.NotoSansKR, weights: [400, 700, 900] },
-  { family: 'NanumGothic', label: s.fonts.NanumGothic, weights: [400, 700, 800] },
-  { family: 'NanumMyeongjo', label: s.fonts.NanumMyeongjo, weights: [400, 700, 800] },
-  { family: 'GowunDodum', label: s.fonts.GowunDodum, weights: [400] },
-  { family: 'BlackHanSans', label: s.fonts.BlackHanSans, weights: [400] },
-  { family: 'DoHyeon', label: s.fonts.DoHyeon, weights: [400] },
-  { family: 'NanumPenScript', label: s.fonts.NanumPenScript, weights: [400] },
+  { family: 'Pretendard', get label() { return s.fonts.Pretendard }, weights: [300, 400, 500, 600, 700, 800, 900] },
+  { family: 'NotoSansKR', get label() { return s.fonts.NotoSansKR }, weights: [400, 700, 900] },
+  { family: 'NanumGothic', get label() { return s.fonts.NanumGothic }, weights: [400, 700, 800] },
+  { family: 'NanumMyeongjo', get label() { return s.fonts.NanumMyeongjo }, weights: [400, 700, 800] },
+  { family: 'GowunDodum', get label() { return s.fonts.GowunDodum }, weights: [400] },
+  { family: 'BlackHanSans', get label() { return s.fonts.BlackHanSans }, weights: [400] },
+  { family: 'DoHyeon', get label() { return s.fonts.DoHyeon }, weights: [400] },
+  { family: 'NanumPenScript', get label() { return s.fonts.NanumPenScript }, weights: [400] },
 ]
 
 /** the built-in font that draws this language best: Japanese and Chinese need Noto Sans KR (it has kana and Han characters) */
-export const DEFAULT_FAMILY = !__OFFLINE__ && /^(ja|zh)/.test(lang) ? 'NotoSansKR' : 'Pretendard'
+export const defaultFamily = () => (!__OFFLINE__ && /^(ja|zh)/.test(lang) ? 'NotoSansKR' : 'Pretendard')
 
 export const WEIGHT_LABELS: Record<number, string> = s.weights
 

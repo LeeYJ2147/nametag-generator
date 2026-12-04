@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import { ko, type Strings } from './ko'
 import { en } from './en'
 import { zhHans } from './zhHans'
@@ -42,20 +43,54 @@ function pick(): string {
   return 'ko'
 }
 
-export const lang = pick()
-export const s: Strings = languages[lang].strings
+type Bag = Record<string, unknown>
+const isBag = (v: unknown): v is Bag => typeof v === 'object' && v !== null && !Array.isArray(v)
+const copy = (v: unknown): unknown => (Array.isArray(v) ? v.map(copy) : isBag(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)])) : v)
+/** make `into` hold `from`, keeping every object and list in place (code that kept a part of `s` sees the change too) */
+function fillIn(into: Bag, from: Bag) {
+  for (const k of Object.keys(into)) if (!(k in from)) delete into[k]
+  for (const [k, v] of Object.entries(from)) {
+    const cur = into[k]
+    if (isBag(v) && isBag(cur)) fillIn(cur, v)
+    else if (Array.isArray(v) && Array.isArray(cur)) cur.splice(0, cur.length, ...v.map(copy))
+    else into[k] = copy(v)
+  }
+}
 
-if (typeof document !== 'undefined') {
+export let lang = pick()
+/** the interface text in the chosen language. Always read it while drawing (s.app.save …), not once at load. */
+export const s: Strings = copy(languages[lang].strings) as Strings
+
+function applyDocument() {
+  if (typeof document === 'undefined') return
   document.documentElement.lang = lang
   document.title = s.app.docTitle
 }
+applyDocument()
 
-/** switch language: remembered in this browser, applied by reloading (work is autosaved first) */
-export function setLang(id: string, beforeReload?: () => Promise<unknown>) {
+const listeners = new Set<() => void>()
+
+/** switch language on the spot (remembered in this browser) */
+export function setLang(id: string) {
+  if (!(id in languages) || id === lang) return
   try {
     localStorage.setItem(KEY, id)
   } catch {
-    return
+    // storage blocked: still switches for this visit
   }
-  Promise.resolve(beforeReload?.()).finally(() => location.reload())
+  lang = id
+  fillIn(s as unknown as Bag, languages[id].strings as unknown as Bag)
+  applyDocument()
+  listeners.forEach((f) => f())
+}
+
+/** the current language; components that call this redraw when it changes */
+export function useLang() {
+  return useSyncExternalStore(
+    (f) => {
+      listeners.add(f)
+      return () => listeners.delete(f)
+    },
+    () => lang,
+  )
 }

@@ -637,6 +637,7 @@ function OtherFace({ index }: { index: number }) {
   useLayoutEffect(() => {
     const el = box.current
     if (!el) return
+    setRoom({ w: el.clientWidth, h: el.clientHeight }) // real size before the first paint
     const ro = new ResizeObserver(([e]) => setRoom({ w: e.contentRect.width, h: e.contentRect.height }))
     ro.observe(el)
     return () => ro.disconnect()
@@ -826,9 +827,10 @@ function DesignPreview() {
   const [turned, setTurned] = useState(ui.faceIndex === 1)
   const box = useRef<HTMLDivElement>(null)
   const [room, setRoom] = useState({ w: 800, h: 600 })
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = box.current
     if (!el) return
+    setRoom({ w: el.clientWidth, h: el.clientHeight }) // real size before the first paint
     const ro = new ResizeObserver(([e]) => setRoom({ w: e.contentRect.width, h: e.contentRect.height }))
     ro.observe(el)
     return () => ro.disconnect()
@@ -846,10 +848,27 @@ function DesignPreview() {
   const axis = flipStyle === 'side' ? 'rotateY' : 'rotateX'
   const card = 'absolute inset-0 shadow-[0_8px_28px_rgba(0,0,0,0.16)]'
   const shownFace = turned ? 1 : 0
+  // switching one / side by side: the faces settle into their new places with a short fade
+  const facesRef = useRef<HTMLDivElement>(null)
+  const firstLayout = useRef(true)
+  useLayoutEffect(() => {
+    if (firstLayout.current) {
+      firstLayout.current = false
+      return
+    }
+    facesRef.current?.animate(
+      [
+        { opacity: 0, transform: 'scale(0.97)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' },
+    )
+  }, [side])
   return (
-    <div className="h-full overflow-auto bg-work p-8">
-      <div ref={box} className="flex h-full min-h-0 flex-col items-center justify-center">
-        {side ? (
+    <div className="relative h-full overflow-auto bg-work p-8">
+      <div ref={box} className="flex h-full min-h-0 flex-col items-center justify-center" style={{ paddingBottom: BAR }}>
+        <div ref={facesRef} className="flex items-center justify-center">
+          {side ? (
           <div className={cx('flex items-center', stacked ? 'flex-col' : 'flex-row')} style={{ gap: stacked ? GAP - LABEL : GAP }}>
             {faces.map((f, i) => (
               <Tip key={f.id} label={s.design.editThisFace(f.name)} side="bottom">
@@ -887,9 +906,12 @@ function DesignPreview() {
             <FaceCanvas face={faces[0]} project={project} row={row} width={width} />
           </button>
         )}
-        {two && (
-          // a small floating bar, like the page controls in a slide editor
-          <div className="mt-7 flex items-center gap-1 rounded-xl bg-surface p-1 shadow-[0_2px_10px_rgba(0,0,0,0.08)]">
+        </div>
+      </div>
+      {two && (
+        // a small floating bar, like the page controls in a slide editor. It stays put at the bottom;
+        // the buttons that only make sense for one face fold away smoothly in side-by-side view.
+        <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center rounded-xl bg-surface p-1 shadow-[0_2px_10px_rgba(0,0,0,0.08)]">
             <Segmented
               size="sm"
               value={ui.previewLayout}
@@ -899,20 +921,26 @@ function DesignPreview() {
                 { value: 'side', label: s.design.viewBoth },
               ]}
             />
-            {!side && (
-              <>
-                <span className="mx-1 h-5 w-px bg-line" />
-                <Button size="sm" variant="ghost" onClick={() => setTurned(!turned)}>
-                  <Repeat size={15} /> {turned ? s.spec.seeFront : s.spec.seeBack}
-                </Button>
-                <Button size="sm" variant="ghost" onClick={() => setUI({ preview: false, faceIndex: shownFace })}>
-                  <Pencil size={14} /> {s.design.editThisFace(faces[shownFace].name)}
-                </Button>
-              </>
-            )}
+            {/* a grid column sliding between 0 and its full width folds the buttons smoothly */}
+            <span
+              inert={side}
+              className={cx(
+                'grid transition-[grid-template-columns,opacity] duration-[400ms] ease-[cubic-bezier(.4,0,.2,1)]',
+                side ? 'grid-cols-[0fr] opacity-0' : 'grid-cols-[1fr] opacity-100',
+              )}
+            >
+              <span className="flex min-w-0 items-center gap-1 overflow-hidden whitespace-nowrap">
+              <span className="mx-1 h-5 w-px shrink-0 bg-line" />
+              <Button size="sm" variant="ghost" onClick={() => setTurned(!turned)}>
+                <Repeat size={15} /> {turned ? s.spec.seeFront : s.spec.seeBack}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setUI({ preview: false, faceIndex: shownFace })}>
+                <Pencil size={14} /> {s.design.editThisFace(faces[shownFace].name)}
+              </Button>
+              </span>
+            </span>
           </div>
-        )}
-      </div>
+      )}
     </div>
   )
 }

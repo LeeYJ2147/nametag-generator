@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ClipboardPaste, FileSpreadsheet, Plus, RefreshCw, Sparkles, Trash2, X } from 'lucide-react'
 import { s } from '../i18n'
 import { useStore } from '../store/useStore'
@@ -6,6 +6,7 @@ import { Button, Group, IconButton, Note, Section, Select, TextArea, cx, pickFil
 import { PhotoSetup } from '../components/PhotoSetup'
 import { guessHeaderRow, parsePasted, readSheetFile, toTable, type RawSheet } from '../lib/sheetImport'
 import { renameColumn, usedColumns } from '../lib/template'
+import { takeHandoff } from '../lib/handoff'
 import type { Project } from '../model/types'
 
 const SHEET_ACCEPT = '.xlsx,.xls,.csv,.tsv,.txt,.ods'
@@ -15,6 +16,12 @@ export function DataStep() {
   const data = useStore((st) => st.project.data)
   const [pending, setPending] = useState<Pending | null>(null)
   const hasData = data.columns.length > 0
+  // a file dropped on the intro page opens here, in the usual preview
+  const read = useReader(setPending)
+  useEffect(() => {
+    const f = takeHandoff()
+    if (f) void read(f)
+  }, [read])
   return (
     <div className="flex h-full bg-panel">
       <div className="min-w-0 flex-1 overflow-auto">
@@ -49,14 +56,17 @@ function applyTable(name: string, table: { columns: string[]; rows: Record<strin
 }
 
 function useReader(onRead: (p: Pending) => void) {
-  return async (f: File) => {
-    try {
-      onRead({ name: f.name, sheets: await readSheetFile(f) })
-    } catch (e) {
-      console.error(e)
-      alert(s.data.readFailed)
-    }
-  }
+  return useMemo(
+    () => async (f: File) => {
+      try {
+        onRead({ name: f.name, sheets: await readSheetFile(f) })
+      } catch (e) {
+        console.error(e)
+        alert(s.data.readFailed)
+      }
+    },
+    [onRead],
+  )
 }
 
 function Importer({ onRead }: { onRead: (p: Pending) => void }) {

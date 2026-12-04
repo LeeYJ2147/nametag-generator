@@ -1,6 +1,7 @@
 // Light / dark screen. The choice is remembered in this browser; with no choice yet it follows the computer.
 // index.html sets the class before the page paints, so there is no white flash.
 import { useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
 
 export type Theme = 'light' | 'dark'
 const EVENT = 'nametag-theme-applied'
@@ -21,16 +22,22 @@ export function applyTheme(t: Theme) {
   const root = document.documentElement
   if (root.classList.contains('dark') !== (t === 'dark')) {
     // every color changes together (hover fades on buttons are held off so nothing lags behind)
-    const flip = () => {
+    const flip = (now: boolean) => {
       root.classList.add('theme-switching')
       root.classList.toggle('dark', t === 'dark')
-      window.dispatchEvent(new Event(EVENT)) // canvases repaint with the new colors…
-      return new Promise<void>((r) => requestAnimationFrame(() => r())) // …before the new screen is captured
+      // canvases repaint with the new colors right now (no waiting for a frame: the browser holds frames
+      // while it prepares the fade, so waiting here would freeze the screen)
+      const tell = () => window.dispatchEvent(new Event(EVENT))
+      if (now) flushSync(tell)
+      else tell()
     }
     const done = () => requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')))
     // the whole screen fades softly from old to new (index.css sets the length); older browsers just switch
-    if (document.startViewTransition) document.startViewTransition(flip).finished.finally(done)
-    else void flip().then(done)
+    if (document.startViewTransition) document.startViewTransition(() => flip(true)).finished.finally(done)
+    else {
+      flip(false)
+      done()
+    }
   }
   try {
     localStorage.setItem(KEY, t)

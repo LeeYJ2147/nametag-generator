@@ -24,7 +24,7 @@ import {
 } from 'pdf-lib'
 import type { El, Face, Project, Row, TextEl } from '../model/types'
 import { decodeAll, getImage } from './assets'
-import { DEFAULT_FAMILY, loadFont, type LoadedFont } from './fonts'
+import { defaultFamily, loadFont, type LoadedFont } from './fonts'
 import { type Mat, type Rect } from './geom'
 import { buildPlan, faceCount, type Placement, type Plan, type Slot } from './imposition'
 import { qrMatrix, qrRuns } from './qr'
@@ -262,7 +262,7 @@ function drawMarks(page: PDFPage, slots: Slot[], sheet: Project['sheet'], plan: 
 // ---- guide & test pages -----------------------------------------------------
 
 async function uiFonts(pdf: PDFDocument) {
-  const [r, b] = await Promise.all([loadFont(DEFAULT_FAMILY, 400, []), loadFont(DEFAULT_FAMILY, 700, [])])
+  const [r, b] = await Promise.all([loadFont(defaultFamily(), 400, []), loadFont(defaultFamily(), 700, [])])
   if (!r || !b) return { regular: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold) }
   return { regular: await pdf.embedFont(r.bytes, { subset: false }), bold: await pdf.embedFont(b.bytes, { subset: false }) }
 }

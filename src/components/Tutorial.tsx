@@ -6,6 +6,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import { createPortal } from 'react-dom'
 import { Check, ChevronLeft, ChevronRight, Download, FileSpreadsheet, FileText, Printer, RotateCcw, Wand2, X } from 'lucide-react'
 import { s } from '../i18n'
+import { smoothly } from '../lib/transition'
 import { useStore } from '../store/useStore'
 import { Button, IconButton, cx } from './ui'
 import { goStep } from '../App'
@@ -573,10 +574,11 @@ function TutorialDialog({ start }: { start: number }) {
     return () => a.cancel()
   }, [i, run])
 
-  const startWork = () => {
-    setUI({ tutorial: false, home: false })
-    goStep(0)
-  }
+  const startWork = () =>
+    smoothly(() => {
+      setUI({ tutorial: false, home: false })
+      goStep(0)
+    })
 
   // dragging past either end only gives a little
   const edge = drag && ((i === 0 && drag.dx > 0) || (last && drag.dx < 0))

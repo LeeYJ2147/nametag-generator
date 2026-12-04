@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Check as CheckIcon, ChevronLeft, ChevronRight, CircleHelp, FilePlus2, FolderOpen, Lock, Moon, MoreHorizontal, Redo2, Sun, Undo2 } from 'lucide-react'
-import { s } from './i18n'
+import { s, useLang } from './i18n'
+import { smoothly } from './lib/transition'
 import { useStore, restoreAutosave, startAutosave, type Step } from './store/useStore'
 import { Button, IconButton, Modal, Switch, Tip, cx } from './components/ui'
 import { newProject } from './model/defaults'
@@ -56,9 +57,11 @@ export default function App() {
   )
 
   const Body = [DataStep, SpecStep, DesignStep, LayoutStep, OutputStep][step]
+  // a language change redraws everything with the new words (the store, and so the work, stays as it is)
+  const lang = useLang()
 
   return (
-    <div className="flex h-full flex-col">
+    <div key={lang} className="flex h-full flex-col">
       {home ? (
         <Home />
       ) : (
@@ -96,7 +99,7 @@ function TopBar() {
     <header className="grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-line bg-surface px-3 lg:px-4">
       <div className="flex min-w-0 items-center gap-1.5">
         <Tip label={s.app.home} side="bottom">
-          <button type="button" aria-label={s.app.home} className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-panel" onClick={() => useStore.getState().setUI({ home: true, selected: [], preview: false })}>
+          <button type="button" aria-label={s.app.home} className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-panel" onClick={() => smoothly(() => useStore.getState().setUI({ home: true, selected: [], preview: false }))}>
             <Logo size={32} />
           </button>
         </Tip>
@@ -274,34 +277,36 @@ function Steps({ step, progress }: { step: number; progress: number }) {
                 />
               </span>
             )}
-            {open ? (
-              // names open inside the bar: the current one always, the others while pointed at.
-              // Sizes change together and without delay, so the bar glides instead of shrinking then growing.
+            {/* one element whether locked or open, so a step that just unlocked changes smoothly instead of appearing */}
+            <Tip steady label={open ? '' : s.app.locked} side="bottom">
               <button
                 type="button"
                 aria-label={label}
+                aria-disabled={!open}
                 aria-current={current ? 'step' : undefined}
-                onClick={() => goStep(i as Step)}
+                onClick={() => open && goStep(i as Step)}
                 className={cx(
                   'group flex h-8 items-center rounded-full p-1 whitespace-nowrap transition-all duration-[400ms] ease-[cubic-bezier(.4,0,.2,1)]',
-                  current ? 'bg-accent pr-3 text-white' : 'text-ink hover:bg-surface hover:pr-3 focus-visible:bg-surface focus-visible:pr-3',
+                  current ? 'bg-accent pr-3 text-white' : open ? 'text-ink hover:bg-surface hover:pr-3 focus-visible:bg-surface focus-visible:pr-3' : 'cursor-not-allowed',
                 )}
               >
                 {circle}
+                {/* names open inside the bar: the current one always, the others while pointed at.
+                    Sizes change together and without delay, so the bar glides instead of shrinking then growing. */}
                 <span
                   className={cx(
                     'overflow-hidden text-[14px] font-medium transition-all duration-[400ms] ease-[cubic-bezier(.4,0,.2,1)]',
-                    current ? 'ml-2 w-auto opacity-100' : 'w-0 opacity-0 group-hover:ml-2 group-hover:w-auto group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:w-auto group-focus-visible:opacity-100',
+                    current
+                      ? 'ml-2 w-auto opacity-100'
+                      : open
+                        ? 'w-0 opacity-0 group-hover:ml-2 group-hover:w-auto group-hover:opacity-100 group-focus-visible:ml-2 group-focus-visible:w-auto group-focus-visible:opacity-100'
+                        : 'w-0 opacity-0',
                   )}
                 >
                   {label}
                 </span>
               </button>
-            ) : (
-              <Tip label={s.app.locked} side="bottom">
-                <span className="flex h-8 w-8 cursor-not-allowed items-center justify-center">{circle}</span>
-              </Tip>
-            )}
+            </Tip>
           </div>
         )
       })}

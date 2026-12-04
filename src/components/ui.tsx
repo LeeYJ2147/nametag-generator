@@ -13,13 +13,14 @@ type Side = 'top' | 'bottom' | 'left' | 'right'
 /** hover bubble rendered in a portal so scrolling panels never clip it.
  *  It is measured once shown, flipped to the other side if there is no room,
  *  then nudged so it always stays inside the window. */
-export function Tip({ label, side = 'top', children, className }: { label: ReactNode; side?: Side; children: ReactNode; className?: string }) {
+export function Tip({ label, side = 'top', children, className, steady }: { label: ReactNode; side?: Side; children: ReactNode; className?: string; steady?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null)
   const bubble = useRef<HTMLSpanElement>(null)
   const [anchor, setAnchor] = useState<DOMRect | null>(null)
   const timer = useRef<number | undefined>(undefined)
   const show = () => {
     window.clearTimeout(timer.current)
+    if (!label) return
     timer.current = window.setTimeout(() => {
       const r = ref.current?.getBoundingClientRect()
       if (r) setAnchor(r)
@@ -51,7 +52,8 @@ export function Tip({ label, side = 'top', children, className }: { label: React
     b.style.top = `${y}px`
     b.style.visibility = 'visible'
   }, [anchor, side, label])
-  if (!label) return <>{children}</>
+  // steady: keep the wrapper even with no tip, so what it holds is not rebuilt when the tip comes or goes
+  if (!label && !steady) return <>{children}</>
   return (
     <span ref={ref} className={cx('inline-flex', className)} onPointerEnter={show} onPointerLeave={hide} onPointerDown={hide}>
       {children}
