@@ -573,9 +573,23 @@ export const ja: Strings = {
     use: (n: string) => `${n}デザインを使う`,
     event: 'イベント名',
     eventSub: '日付・会場',
-    part: { band: '帯', line: '線', card: 'カード', dot: '飾り', frame: '枠', photoBg: '写真の背景', event: 'イベント名', eventSub: '日付・会場' },
+    // clean designs (src/model/cleanTemplates.ts): greeting band, staff word, and the schedule on the back
+    hello: 'HELLO',
+    myNameIs: 'はじめまして',
+    welcome: 'WELCOME',
+    crew: 'スタッフ',
+    programTitle: 'スケジュール',
+    programRows: [['09:30', '受付'], ['10:00', '開会'], ['10:20', '基調講演'], ['12:00', '昼食'], ['13:30', 'セッション'], ['16:30', '閉会']] as [string, string][],
+    part: { band: '帯', line: '線', card: 'カード', dot: '飾り', frame: '枠', photoBg: '写真の背景', event: 'イベント名', eventSub: '日付・会場', greet: 'あいさつ', program: 'スケジュール', time: '時刻' },
     cats: { basic: 'ベーシック', business: 'ビジネス', conference: 'セミナー・学会', school: '学校', kids: '幼稚園・子ども', sports: '運動会', outdoor: 'アウトドア・登山', music: '音楽会・公演', party: 'パーティー', formal: 'フォーマル・表彰', club: 'サークル・ボランティア', season: '季節' } as Record<string, string>,
     names: {
+      hello: 'ハロー',
+      summit: 'サミット',
+      crew: 'スタッフ',
+      grace: 'エレガント',
+      hairline: '細線',
+      company: '企業',
+      tent: '卓上名札',
       band: '上帯',
       stripe: 'サイドライン',
       solid: 'ベタ塗り',
@@ -625,6 +639,18 @@ export const ja: Strings = {
   detect: {
     photoColumn: /사진|photo|image|파일|file|写真|画像|ファイル/i,
     nameColumn: /이름|성명|name|氏名|名前/i,
+  },
+  // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
+  uses: {
+    title: 'こんな場面で',
+    items: [
+      { id: 'meeting', title: '会議・懇談会の卓上名札', body: '出席者リストを読み込めば、席ごとの卓上名札が一度にできます。半分に折って立てれば、前後どちらからも名前が見えます。' },
+      { id: 'conference', title: 'セミナー・学会の名札', body: '登録リストのまま、所属・氏名・役職入りの名札を何百枚も作れます。イベント名と日付はデザインに一度入れるだけ。裏面には当日のスケジュールを入れられます。' },
+      { id: 'onboarding', title: '新人研修・ワークショップ', body: '受講者リスト一つで名札の準備が終わります。会社の色でそろえた名札が初日の雰囲気を整えます。' },
+      { id: 'kids', title: '幼稚園・学校行事', body: 'クラス名と子どもの名前を大きく入れた名札を、遠足の前日でもすぐ作れます。遠くからでも名前がよく見えます。' },
+      { id: 'sports', title: '運動会・サークル', body: '紅組・白組のようなチーム分けもリストの1列で済みます。チームごとに違う色の帯を入れられます。' },
+      { id: 'wedding', title: '結婚式・パーティーの席札', body: 'ゲストリストにテーブル番号を書いておけば、席札が順番どおりに出てきます。花飾りのデザインも選べます。' },
+    ] as { id: string; title: string; body: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

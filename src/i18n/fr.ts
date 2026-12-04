@@ -573,9 +573,23 @@ export const fr: Strings = {
     use: (n: string) => `Utiliser le design ${n}`,
     event: 'Nom de l’événement',
     eventSub: 'Date · Lieu',
-    part: { band: 'Bandeau', line: 'Trait', card: 'Carte', dot: 'Décor', frame: 'Cadre', photoBg: 'Fond de photo', event: 'Nom de l’événement', eventSub: 'Date · Lieu' },
+    // clean designs (src/model/cleanTemplates.ts): greeting band, staff word, and the schedule on the back
+    hello: 'BONJOUR',
+    myNameIs: 'je m’appelle',
+    welcome: 'BIENVENUE',
+    crew: 'STAFF',
+    programTitle: 'PROGRAMME',
+    programRows: [['09:30', 'Accueil'], ['10:00', 'Ouverture'], ['10:20', 'Conférence'], ['12:00', 'Déjeuner'], ['13:30', 'Ateliers'], ['16:30', 'Clôture']] as [string, string][],
+    part: { band: 'Bandeau', line: 'Trait', card: 'Carte', dot: 'Décor', frame: 'Cadre', photoBg: 'Fond de photo', event: 'Nom de l’événement', eventSub: 'Date · Lieu', greet: 'Salutation', program: 'Programme', time: 'Heure' },
     cats: { basic: 'Basique', business: 'Entreprise', conference: 'Conférence', school: 'École', kids: 'Enfants', sports: 'Sport', outdoor: 'Plein air', music: 'Musique', party: 'Fête', formal: 'Officiel', club: 'Associations', season: 'Saisons' } as Record<string, string>,
     names: {
+      hello: 'Bonjour',
+      summit: 'Sommet',
+      crew: 'Équipe',
+      grace: 'Élégant',
+      hairline: 'Filet',
+      company: 'Entreprise',
+      tent: 'Chevalet',
       band: 'Bandeau',
       stripe: 'Bande latérale',
       solid: 'Aplat',
@@ -625,6 +639,18 @@ export const fr: Strings = {
   detect: {
     photoColumn: /사진|photo|image|파일|file|fichier/i,
     nameColumn: /이름|성명|name|nom/i,
+  },
+  // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
+  uses: {
+    title: 'Pour ces occasions',
+    items: [
+      { id: 'meeting', title: 'Chevalets pour réunions', body: 'Importez la liste des participants et obtenez un chevalet pour chaque place. Plié en deux, le nom se lit des deux côtés.' },
+      { id: 'conference', title: 'Badges de conférence', body: 'La liste des inscrits devient des centaines de badges avec l’organisme, le nom et la fonction de chacun. Le nom et la date de l’événement se mettent une seule fois dans le design. Le verso peut porter le programme de la journée.' },
+      { id: 'onboarding', title: 'Intégration et ateliers', body: 'Une liste de participants suffit pour préparer les badges. Aux couleurs de l’entreprise, le premier jour a tout de suite l’air organisé.' },
+      { id: 'kids', title: 'Événements scolaires et de crèche', body: 'Des badges en gros caractères avec la classe et le prénom, même la veille d’une sortie. Lisibles de loin.' },
+      { id: 'sports', title: 'Journées sportives et clubs', body: 'Les équipes, comme Bleu et Blanc, ne sont qu’une colonne de la liste. Chaque équipe peut avoir sa propre bande de couleur.' },
+      { id: 'wedding', title: 'Marque-places pour mariages et fêtes', body: 'Ajoutez le numéro de table à la liste des invités et les marque-places sortent dans l’ordre. Un design fleuri est aussi disponible.' },
+    ] as { id: string; title: string; body: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

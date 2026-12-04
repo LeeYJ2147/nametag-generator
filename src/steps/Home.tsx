@@ -1,5 +1,5 @@
 // Intro page: one line about the tool, where to start, and the steps with pictures.
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { ArrowRight, Check, ChevronDown, FileSpreadsheet, Globe, Heart, Mail, PlayCircle } from 'lucide-react'
 import { LANGS, lang, offerLabel, s, setLang, suggestedLang } from '../i18n'
 import { smoothly } from '../lib/transition'
@@ -78,11 +78,19 @@ export function Home() {
     start()
   }
 
+  const page = useRef<HTMLDivElement>(null)
+  useReveal(page)
+  // the top bar turns to frosted glass once the page scrolls under it
+  const [scrolled, setScrolled] = useState(false)
+
   return (
-    <div className="h-full overflow-auto bg-surface">
-      <div className="mx-auto flex min-h-full max-w-6xl flex-col px-8 lg:px-12">
-        {/* raised: the entrance animation makes each part its own layer, and the language menu must stay above the parts below */}
-        <header className="enter relative z-20 flex h-20 shrink-0 items-center gap-2.5" style={d(0)}>
+    <div ref={page} className="h-full overflow-auto bg-surface" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 8)}>
+      <div className="mx-auto flex min-h-full max-w-6xl flex-col px-8 max-sm:px-5 lg:px-12">
+        {/* raised: the entrance animation makes each part its own layer, and the language menu must stay above the parts below.
+            The bar itself has no entrance animation: an animated ancestor would keep the glass from blurring what is behind */}
+        <div className="sticky top-0 z-30 -mx-4 pt-3 pb-1">
+        <header className="relative flex h-14 shrink-0 items-center gap-2.5 rounded-2xl px-4">
+          <span aria-hidden className={cx('glass pointer-events-none absolute inset-0 rounded-2xl transition-opacity duration-300', scrolled ? 'opacity-100' : 'opacity-0')} />
           <a
             href="#top"
             aria-label={s.app.name}
@@ -90,19 +98,21 @@ export function Home() {
               e.preventDefault()
               e.currentTarget.closest('.overflow-auto')?.scrollTo({ top: 0, behavior: 'smooth' })
             }}
-            className="-ml-2 flex cursor-pointer items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors select-none hover:bg-panel"
+            style={d(0)}
+            className="enter relative -ml-2 flex cursor-pointer items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors select-none hover:bg-panel"
           >
             <Logo size={38} />
             <Wordmark size={24} />
           </a>
-          <span className="ml-auto flex items-center gap-1">
+          <span className="enter relative ml-auto flex items-center gap-1" style={d(0)}>
             <LanguageOffer />
             <ThemeToggle />
             <LanguagePicker />
           </span>
         </header>
+        </div>
 
-        <section className="grid flex-1 items-center gap-14 py-14 lg:grid-cols-[1fr_minmax(0,460px)]">
+        <section className="grid flex-1 items-center gap-14 py-12 lg:grid-cols-[1fr_minmax(0,460px)]">
           <div>
             <h1 style={d(90)} className="enter text-[38px] leading-[1.22] font-bold tracking-[-0.03em] whitespace-pre-line text-ink lg:text-[48px]">{s.home.title}</h1>
             <p style={d(180)} className="enter mt-5 text-[17px] leading-relaxed text-sub lg:text-[19px]">
@@ -141,7 +151,9 @@ export function Home() {
           </ol>
         </section>
 
-        <div style={d(820)} className="enter flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line py-6 text-[13px] text-muted">
+        <UseCases />
+
+        <div className="reveal flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line py-6 text-[13px] text-muted">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Mail size={14} />
             {s.home.contact}
@@ -185,6 +197,76 @@ export function Home() {
 }
 
 /** a step with its picture; the picture plays while hovered, a click opens that step's how-to */
+/** parts marked .reveal fade up once they scroll into view */
+function useReveal(root: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    const io = new IntersectionObserver(
+      (seen) =>
+        seen.forEach((e) => {
+          if (!e.isIntersecting) return
+          e.target.classList.add('shown')
+          io.unobserve(e.target)
+        }),
+      { root: el, rootMargin: '0px 0px -8% 0px', threshold: 0.1 },
+    )
+    el.querySelectorAll('.reveal').forEach((n) => io.observe(n))
+    return () => io.disconnect()
+  }, [root])
+}
+
+/** situations it is made for: a picture and two sentences each, sides taking turns */
+function UseCases() {
+  return (
+    <section className="border-t border-line py-14">
+      <h2 className="reveal mb-10 text-[20px] font-bold">{s.uses.title}</h2>
+      <div className="space-y-14 md:space-y-20">
+        {s.uses.items.map((u, i) => (
+          <article key={u.id} className="reveal grid items-center gap-6 md:grid-cols-2 md:gap-14">
+            <UsePicture id={u.id} alt={u.title} className={cx(i % 2 === 1 && 'md:order-2')} />
+            <div className="md:px-2">
+              <h3 className="text-[22px] leading-snug font-bold tracking-[-0.02em] text-ink">{u.title}</h3>
+              <p className="mt-3 text-[16px] leading-relaxed text-sub">{u.body}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/** the photo for a situation (public/usecases/<id>.jpg); until there is one, the tag design itself on a soft backdrop */
+function UsePicture({ id, alt, className }: { id: string; alt: string; className?: string }) {
+  const [photo, setPhoto] = useState(true)
+  const [loaded, setLoaded] = useState(false)
+  return (
+    <div className={cx('relative aspect-[4/3] overflow-hidden rounded-3xl bg-panel', className)}>
+      {photo ? (
+        <img
+          src={`usecases/${id}.jpg`}
+          alt={alt}
+          loading="lazy"
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          onError={() => setPhoto(false)}
+          className={cx('h-full w-full object-cover transition-[opacity,scale] duration-1000 ease-out', loaded ? 'scale-100 opacity-100' : 'scale-[1.03] opacity-0')}
+        />
+      ) : (
+        <div className="flex h-full items-center justify-center bg-[radial-gradient(120%_90%_at_30%_15%,var(--color-surface)_0%,var(--color-panel)_70%)] p-[12%]">
+          <img
+            src={`usecases/tags/${id}.png`}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            className="max-h-full max-w-full -rotate-2 rounded-[3px] shadow-[0_1px_2px_rgba(0,0,0,0.08),0_22px_48px_rgba(0,0,0,0.16)]"
+          />
+        </div>
+      )}
+    </div>
+  )
+}
+
 function StepCard({ index, name, hint, onOpen, delay }: { index: number; name: string; hint: string; onOpen: () => void; delay: number }) {
   const [hover, setHover] = useState(false)
   return (
@@ -355,7 +437,11 @@ const at = (x: number, y: number, w: number, h: number): CSSProperties => ({
 function SheetDrawing() {
   const people = s.data.sampleRows.slice(1, 9)
   return (
-    <div style={d(240)} className="enter group/sheet hidden flex-col items-center rounded-3xl bg-panel px-10 pt-10 pb-7 lg:flex" aria-hidden>
+    <div
+      style={d(240)}
+      className="enter group/sheet hidden flex-col items-center rounded-3xl bg-[linear-gradient(165deg,var(--color-panel)_0%,color-mix(in_srgb,var(--color-panel)_45%,var(--color-surface))_100%)] px-10 pt-10 pb-7 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] lg:flex dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
+      aria-hidden
+    >
       <div className="relative w-[320px]">
         {/* page 2 peeking out from behind */}
         <div className="absolute inset-0 origin-bottom-left translate-x-3 rotate-[4deg] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/sheet:translate-x-6 group-hover/sheet:rotate-[7deg]">

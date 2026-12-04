@@ -32,7 +32,7 @@ export function ShortcutSheet() {
 
   if (!open) return null
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/15 p-6" onPointerDown={(e) => e.target === e.currentTarget && setUI({ shortcuts: false })}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/10 p-6 backdrop-blur-sm" onPointerDown={(e) => e.target === e.currentTarget && setUI({ shortcuts: false })}>
       <div role="dialog" aria-label={s.design.shortcuts} className="max-h-full w-full max-w-2xl overflow-auto rounded-3xl bg-surface/90 px-8 pt-6 pb-7 shadow-2xl ring-1 ring-black/5 backdrop-blur-xl">
         <h2 className="mb-4 text-[15px] font-bold">{s.design.shortcuts}</h2>
         <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">

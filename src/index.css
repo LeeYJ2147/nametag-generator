@@ -151,3 +151,27 @@
   to { opacity: 1; transform: none; }
 }
 .enter { animation: enter 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+
+/* glass for what floats while the page moves under it (intro page bar, the floating preview bar):
+   what passes behind is blurred away; no rim line, no shadow */
+.glass {
+  background: color-mix(in srgb, var(--color-surface) 62%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+}
+
+/* parts of the intro page further down fade up as they scroll into view (src/steps/Home.tsx useReveal) */
+.reveal {
+  opacity: 0;
+  translate: 0 28px;
+  transition: opacity 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+.reveal.shown { opacity: 1; translate: 0 0; }
+
+/* a row that scrolls sideways fades out at both ends instead of being cut off */
+.fade-x { mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; translate: none; transition: none; }
+}

@@ -14,7 +14,7 @@ export interface Brand {
   accent: string
 }
 
-export const DEFAULT_BRAND: Brand = { main: '#3182f6', accent: '#f5a524' }
+export const DEFAULT_BRAND: Brand = { main: '#15803d', accent: '#7f1d1d' }
 
 export const INK = '#191f28'
 export const SUB = '#4e5968'

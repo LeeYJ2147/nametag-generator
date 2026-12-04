@@ -534,7 +534,7 @@ export function Modal({ title, children, onClose, footer, wide }: { title: React
     return () => window.removeEventListener('keydown', k)
   }, [onClose])
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-6" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-6 backdrop-blur-md" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={cx('flex max-h-full w-full flex-col rounded-2xl bg-surface shadow-2xl', wide ? 'max-w-3xl' : 'max-w-md')}>
         <div className="flex items-center justify-between px-6 pt-5 pb-2">
           <h2 className="text-[18px] font-bold">{title}</h2>

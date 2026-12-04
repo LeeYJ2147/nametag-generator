@@ -227,7 +227,7 @@ export function TemplateTool() {
         )}
       </div>
       {/* one row that scrolls sideways, so the designs start near the top */}
-      <div className="scroll-thin -mx-4 mb-3 flex gap-1 overflow-x-auto px-4 pb-1">
+      <div className="scroll-thin fade-x -mx-4 mb-3 flex gap-1 overflow-x-auto px-4 pb-1">
         {['', ...CATEGORIES].map((c) => (
           <button
             key={c || 'all'}

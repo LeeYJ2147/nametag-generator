@@ -587,7 +587,7 @@ function TutorialDialog({ start }: { start: number }) {
 
   return createPortal(
     // anchored from the top so a taller last slide only grows downward
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-auto bg-black/40 px-6 pt-[max(1.5rem,calc(50vh-300px))] pb-6" onPointerDown={(e) => e.target === e.currentTarget && close()}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-auto bg-black/25 px-6 pt-[max(1.5rem,calc(50vh-300px))] pb-6 backdrop-blur-md" onPointerDown={(e) => e.target === e.currentTarget && close()}>
       <div role="dialog" aria-modal aria-label={s.tutorial.title} className="w-full max-w-[600px] overflow-hidden rounded-3xl bg-surface shadow-2xl">
         <div className="flex items-center justify-between px-6 pt-5 pb-2">
           <h2 className="text-[15px] font-bold">{s.tutorial.title}</h2>

@@ -573,9 +573,23 @@ export const it: Strings = {
     use: (n: string) => `Usa il design ${n}`,
     event: 'Nome dell’evento',
     eventSub: 'Data · Luogo',
-    part: { band: 'Fascia', line: 'Linea', card: 'Scheda', dot: 'Decoro', frame: 'Cornice', photoBg: 'Sfondo foto', event: 'Nome dell’evento', eventSub: 'Data · Luogo' },
+    // clean designs (src/model/cleanTemplates.ts): greeting band, staff word, and the schedule on the back
+    hello: 'CIAO',
+    myNameIs: 'mi chiamo',
+    welcome: 'BENVENUTI',
+    crew: 'STAFF',
+    programTitle: 'PROGRAMMA',
+    programRows: [['09:30', 'Registrazione'], ['10:00', 'Apertura'], ['10:20', 'Keynote'], ['12:00', 'Pranzo'], ['13:30', 'Sessioni'], ['16:30', 'Chiusura']] as [string, string][],
+    part: { band: 'Fascia', line: 'Linea', card: 'Scheda', dot: 'Decoro', frame: 'Cornice', photoBg: 'Sfondo foto', event: 'Nome dell’evento', eventSub: 'Data · Luogo', greet: 'Saluto', program: 'Programma', time: 'Ora' },
     cats: { basic: 'Base', business: 'Aziende', conference: 'Convegni', school: 'Scuola', kids: 'Bambini', sports: 'Sport', outdoor: 'All’aperto', music: 'Musica', party: 'Festa', formal: 'Formale', club: 'Associazioni', season: 'Stagioni' } as Record<string, string>,
     names: {
+      hello: 'Ciao',
+      summit: 'Summit',
+      crew: 'Staff',
+      grace: 'Elegante',
+      hairline: 'Linea sottile',
+      company: 'Azienda',
+      tent: 'Segnaposto da tavolo',
       band: 'Fascia in alto',
       stripe: 'Fascia laterale',
       solid: 'Tinta piena',
@@ -625,6 +639,18 @@ export const it: Strings = {
   detect: {
     photoColumn: /사진|photo|image|파일|file|foto|immagine/i,
     nameColumn: /이름|성명|name|nome/i,
+  },
+  // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
+  uses: {
+    title: 'Per queste occasioni',
+    items: [
+      { id: 'meeting', title: 'Segnaposto da tavolo per riunioni', body: 'Carica l’elenco dei partecipanti e ottieni un segnaposto per ogni posto. Piegato a metà, il nome si legge da entrambi i lati.' },
+      { id: 'conference', title: 'Badge per convegni', body: 'L’elenco degli iscritti diventa centinaia di badge con ente, nome e ruolo di ciascuno. Nome e data dell’evento si inseriscono una sola volta nel design. Sul retro può andare il programma della giornata.' },
+      { id: 'onboarding', title: 'Inserimento nuovi assunti e workshop', body: 'Basta un elenco dei partecipanti e i badge sono pronti. Con i colori aziendali il primo giorno sembra subito ordinato.' },
+      { id: 'kids', title: 'Eventi a scuola e all’asilo', body: 'Badge grandi con il nome della classe e del bambino, anche la sera prima di una gita. Si leggono bene da lontano.' },
+      { id: 'sports', title: 'Giornate sportive e club', body: 'Le squadre, come Blu e Bianchi, sono solo una colonna dell’elenco. Ogni squadra può avere la sua fascia colorata.' },
+      { id: 'wedding', title: 'Segnaposto per matrimoni e feste', body: 'Aggiungi il numero del tavolo all’elenco degli ospiti e i segnaposto escono in ordine. Puoi scegliere anche un design floreale.' },
+    ] as { id: string; title: string; body: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

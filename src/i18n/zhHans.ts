@@ -573,9 +573,23 @@ export const zhHans: Strings = {
     use: (n: string) => `使用${n}设计`,
     event: '活动名称',
     eventSub: '日期 · 地点',
-    part: { band: '色带', line: '线条', card: '卡片', dot: '装饰', frame: '边框', photoBg: '照片底色', event: '活动名称', eventSub: '日期 · 地点' },
+    // clean designs (src/model/cleanTemplates.ts): greeting band, staff word, and the schedule on the back
+    hello: 'HELLO',
+    myNameIs: '你好，我是',
+    welcome: '欢迎光临',
+    crew: '工作人员',
+    programTitle: '日程',
+    programRows: [['09:30', '签到'], ['10:00', '开幕'], ['10:20', '主题演讲'], ['12:00', '午餐'], ['13:30', '分会场'], ['16:30', '闭幕']] as [string, string][],
+    part: { band: '色带', line: '线条', card: '卡片', dot: '装饰', frame: '边框', photoBg: '照片底色', event: '活动名称', eventSub: '日期 · 地点', greet: '问候语', program: '日程', time: '时间' },
     cats: { basic: '基础', business: '商务', conference: '研讨会·学会', school: '学校', kids: '幼儿园·儿童', sports: '运动会', outdoor: '户外·登山', music: '音乐会·演出', party: '派对·庆祝', formal: '正式·颁奖', club: '社团·志愿', season: '季节' } as Record<string, string>,
     names: {
+      hello: '你好',
+      summit: '峰会',
+      crew: '工作人员',
+      grace: '雅致',
+      hairline: '细线',
+      company: '公司',
+      tent: '桌牌',
       band: '顶部色带',
       stripe: '侧边条',
       solid: '满色',
@@ -625,6 +639,18 @@ export const zhHans: Strings = {
   detect: {
     photoColumn: /사진|photo|image|파일|file|照片|相片|头像|图片|文件/i,
     nameColumn: /이름|성명|name|姓名|名字|名称/i,
+  },
+  // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
+  uses: {
+    title: '适用场景',
+    items: [
+      { id: 'meeting', title: '会议桌牌', body: '上传参会名单，每个座位的桌牌一次做好。对折立起来，前后都能看到名字。' },
+      { id: 'conference', title: '研讨会·学术会议胸牌', body: '直接用报名名单，批量做出带单位、姓名、职务的胸牌。活动名称和日期只需在设计里写一次。背面可以印上当天的日程。' },
+      { id: 'onboarding', title: '新员工培训·工作坊', body: '一份学员名单就能备好名牌。用公司颜色统一的名牌，让第一天显得井井有条。' },
+      { id: 'kids', title: '幼儿园·学校活动', body: '把班级和孩子名字印得大大的，春游前一天也能马上做好。远远就能看清名字。' },
+      { id: 'sports', title: '运动会·社团', body: '红队、蓝队这样的分组，只要名单里的一列。每个队可以配不同颜色的色带。' },
+      { id: 'wedding', title: '婚礼·宴会座位卡', body: '在宾客名单里写上桌号，座位卡就按顺序做好。也可以选用花朵装饰的设计。' },
+    ] as { id: string; title: string; body: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

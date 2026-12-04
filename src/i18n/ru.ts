@@ -586,9 +586,23 @@ export const ru: Strings = {
     use: (n: string) => `Использовать дизайн «${n}»`,
     event: 'Название события',
     eventSub: 'Дата · Место',
-    part: { band: 'Полоса', line: 'Линия', card: 'Карточка', dot: 'Декор', frame: 'Рамка', photoBg: 'Фон фото', event: 'Название события', eventSub: 'Дата · Место' },
+    // clean designs (src/model/cleanTemplates.ts): greeting band, staff word, and the schedule on the back
+    hello: 'ПРИВЕТ',
+    myNameIs: 'меня зовут',
+    welcome: 'ДОБРО ПОЖАЛОВАТЬ',
+    crew: 'КОМАНДА',
+    programTitle: 'ПРОГРАММА',
+    programRows: [['09:30', 'Регистрация'], ['10:00', 'Открытие'], ['10:20', 'Пленарный доклад'], ['12:00', 'Обед'], ['13:30', 'Секции'], ['16:30', 'Закрытие']] as [string, string][],
+    part: { band: 'Полоса', line: 'Линия', card: 'Карточка', dot: 'Декор', frame: 'Рамка', photoBg: 'Фон фото', event: 'Название события', eventSub: 'Дата · Место', greet: 'Приветствие', program: 'Программа', time: 'Время' },
     cats: { basic: 'Базовые', business: 'Бизнес', conference: 'Конференции', school: 'Школа', kids: 'Дети', sports: 'Спорт', outdoor: 'На природе', music: 'Музыка', party: 'Праздник', formal: 'Торжество', club: 'Клубы', season: 'Сезоны' } as Record<string, string>,
     names: {
+      hello: 'Привет',
+      summit: 'Саммит',
+      crew: 'Команда',
+      grace: 'Изящный',
+      hairline: 'Тонкая линия',
+      company: 'Компания',
+      tent: 'Настольная табличка',
       band: 'Полоса сверху',
       stripe: 'Боковая полоса',
       solid: 'Заливка',
@@ -638,6 +652,18 @@ export const ru: Strings = {
   detect: {
     photoColumn: /사진|photo|image|파일|file|фото|изображ|файл/i,
     nameColumn: /이름|성명|name|имя|фио|фамилия/i,
+  },
+  // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
+  uses: {
+    title: 'Когда пригодится',
+    items: [
+      { id: 'meeting', title: 'Таблички на стол для совещаний', body: 'Загрузите список участников, и для каждого места получится настольная табличка. Сложите пополам — имя видно с обеих сторон.' },
+      { id: 'conference', title: 'Бейджи для конференций', body: 'Из списка регистрации — сотни бейджей с организацией, именем и должностью каждого. Название и дату мероприятия достаточно указать в дизайне один раз. На обороте можно напечатать программу дня.' },
+      { id: 'onboarding', title: 'Адаптация новичков и тренинги', body: 'Один список участников — и бейджи готовы. В фирменных цветах первый день выглядит собранно.' },
+      { id: 'kids', title: 'Детский сад и школьные мероприятия', body: 'Крупные бейджи с названием группы и именем ребёнка — даже накануне экскурсии. Хорошо читаются издалека.' },
+      { id: 'sports', title: 'Спортивные праздники и клубы', body: 'Команды вроде «Синих» и «Белых» — это просто один столбец списка. У каждой команды может быть своя цветная полоса.' },
+      { id: 'wedding', title: 'Карточки рассадки для свадеб и праздников', body: 'Впишите номер стола в список гостей, и карточки выйдут по порядку. Можно выбрать и дизайн с цветами.' },
+    ] as { id: string; title: string; body: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

@@ -581,9 +581,23 @@ export const ar: Strings = {
     use: (n: string) => `استخدم تصميم ${n}`,
     event: 'اسم الفعالية',
     eventSub: 'التاريخ · المكان',
-    part: { band: 'شريط', line: 'خط', card: 'بطاقة', dot: 'زخرفة', frame: 'إطار', photoBg: 'خلفية الصورة', event: 'اسم الفعالية', eventSub: 'التاريخ · المكان' },
+    // clean designs (src/model/cleanTemplates.ts): greeting band, staff word, and the schedule on the back
+    hello: 'مرحبًا',
+    myNameIs: 'اسمي',
+    welcome: 'أهلًا وسهلًا',
+    crew: 'فريق العمل',
+    programTitle: 'البرنامج',
+    programRows: [['09:30', 'التسجيل'], ['10:00', 'الافتتاح'], ['10:20', 'الكلمة الرئيسية'], ['12:00', 'الغداء'], ['13:30', 'الجلسات'], ['16:30', 'الختام']] as [string, string][],
+    part: { band: 'شريط', line: 'خط', card: 'بطاقة', dot: 'زخرفة', frame: 'إطار', photoBg: 'خلفية الصورة', event: 'اسم الفعالية', eventSub: 'التاريخ · المكان', greet: 'تحية', program: 'البرنامج', time: 'الوقت' },
     cats: { basic: 'أساسي', business: 'أعمال', conference: 'مؤتمرات', school: 'مدرسة', kids: 'أطفال', sports: 'رياضة', outdoor: 'في الهواء الطلق', music: 'موسيقى', party: 'حفلات', formal: 'رسمي', club: 'أندية وتطوع', season: 'فصول السنة' } as Record<string, string>,
     names: {
+      hello: 'مرحبًا',
+      summit: 'قمة',
+      crew: 'فريق العمل',
+      grace: 'أنيق',
+      hairline: 'خط رفيع',
+      company: 'شركة',
+      tent: 'لوحة مكتب',
       band: 'شريط علوي',
       stripe: 'شريط جانبي',
       solid: 'لون كامل',
@@ -633,6 +647,18 @@ export const ar: Strings = {
   detect: {
     photoColumn: /사진|photo|image|파일|file|صورة|ملف/i,
     nameColumn: /이름|성명|name|الاسم|اسم/i,
+  },
+  // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
+  uses: {
+    title: 'متى تحتاجه',
+    items: [
+      { id: 'meeting', title: 'بطاقات الطاولة للاجتماعات', body: 'ارفع قائمة الحضور لتحصل على بطاقة طاولة لكل مقعد. اطوِها من المنتصف ليظهر الاسم من الجهتين.' },
+      { id: 'conference', title: 'بطاقات المؤتمرات', body: 'حوّل قائمة التسجيل إلى مئات البطاقات تحمل جهة كل شخص واسمه ومسماه. اسم الفعالية وتاريخها يُكتبان في التصميم مرة واحدة. ويمكن أن يحمل الوجه الخلفي برنامج اليوم.' },
+      { id: 'onboarding', title: 'تهيئة الموظفين الجدد وورش العمل', body: 'قائمة واحدة بالمتدربين وتصبح البطاقات جاهزة. بألوان شركتك يبدو اليوم الأول منظّمًا.' },
+      { id: 'kids', title: 'فعاليات الروضة والمدرسة', body: 'بطاقات كبيرة باسم الفصل واسم الطفل، حتى في الليلة السابقة للرحلة. تُقرأ بسهولة من بعيد.' },
+      { id: 'sports', title: 'الأيام الرياضية والأندية', body: 'الفرق مثل الأزرق والأبيض مجرد عمود واحد في القائمة. ويمكن أن يكون لكل فريق شريط بلون مختلف.' },
+      { id: 'wedding', title: 'بطاقات المقاعد للأعراس والحفلات', body: 'أضف رقم الطاولة إلى قائمة الضيوف لتخرج البطاقات بالترتيب. ويمكنك اختيار تصميم بزخارف الزهور.' },
+    ] as { id: string; title: string; body: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

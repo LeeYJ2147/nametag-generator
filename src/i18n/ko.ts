@@ -581,9 +581,23 @@ export const ko = {
     use: (n: string) => `${n} 디자인 쓰기`,
     event: '행사 이름',
     eventSub: '날짜 · 장소',
-    part: { band: '띠', line: '선', card: '카드', dot: '장식', frame: '테두리', photoBg: '사진 배경', event: '행사 이름', eventSub: '날짜 · 장소' },
+    // clean designs (src/model/cleanTemplates.ts): greeting band, staff word, and the schedule on the back
+    hello: 'HELLO',
+    myNameIs: '반갑습니다',
+    welcome: '환영합니다',
+    crew: '스태프',
+    programTitle: '일정',
+    programRows: [['09:30', '등록'], ['10:00', '개회'], ['10:20', '기조 강연'], ['12:00', '점심'], ['13:30', '세션'], ['16:30', '폐회']] as [string, string][],
+    part: { band: '띠', line: '선', card: '카드', dot: '장식', frame: '테두리', photoBg: '사진 배경', event: '행사 이름', eventSub: '날짜 · 장소', greet: '인사말', program: '일정', time: '시간' },
     cats: { basic: '기본', business: '비즈니스', conference: '세미나·학회', school: '학교', kids: '유치원·어린이', sports: '체육대회', outdoor: '야외·산악회', music: '음악회·공연', party: '파티·축하', formal: '격식·시상', club: '동호회·봉사', season: '계절' } as Record<string, string>,
     names: {
+      hello: '헬로',
+      summit: '컨퍼런스',
+      crew: '스태프',
+      grace: '우아한',
+      hairline: '가는 선',
+      company: '회사',
+      tent: '탁상 명패',
       band: '윗띠',
       stripe: '옆선',
       solid: '꽉 찬 색',
@@ -634,6 +648,18 @@ export const ko = {
   detect: {
     photoColumn: /사진|photo|image|파일/i,
     nameColumn: /이름|성명|name/i,
+  },
+  // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
+  uses: {
+    title: '이럴 때 써요',
+    items: [
+      { id: 'meeting', title: '회의·간담회 명패', body: '참석자 명단만 올리면 자리마다 놓을 탁상 명패가 한 번에 나와요. 반으로 접어 세우면 앞뒤 어디서나 이름이 보여요.' },
+      { id: 'conference', title: '세미나·학회 명찰', body: '등록 명단 그대로 소속, 이름, 직함이 들어간 명찰을 수백 장 뽑아요. 행사 이름과 날짜는 디자인에 한 번만 넣으면 돼요. 뒷면에는 그날 일정표를 넣을 수 있어요.' },
+      { id: 'onboarding', title: '신입 연수·워크숍', body: '교육생 명단 하나로 이름표 준비가 끝나요. 회사 색으로 맞춘 명찰이 첫날 분위기를 정돈해 줘요.' },
+      { id: 'kids', title: '유치원·학교 행사', body: '반 이름과 아이 이름을 큼직하게 넣은 이름표를 소풍 전날에도 바로 만들어요. 멀리서도 이름이 잘 보여요.' },
+      { id: 'sports', title: '체육대회·동호회', body: '청팀, 백팀 같은 편 구분도 명단의 한 칸이면 돼요. 팀마다 다른 색 띠가 들어가게 할 수 있어요.' },
+      { id: 'wedding', title: '결혼식·돌잔치 좌석 명패', body: '하객 명단에 테이블 번호를 적어 두면 좌석 명패가 순서대로 나와요. 꽃 장식 같은 디자인도 골라 쓸 수 있어요.' },
+    ] as { id: string; title: string; body: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

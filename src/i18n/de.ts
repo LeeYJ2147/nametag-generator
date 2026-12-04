@@ -573,9 +573,23 @@ export const de: Strings = {
     use: (n: string) => `Design ${n} verwenden`,
     event: 'Veranstaltung',
     eventSub: 'Datum · Ort',
-    part: { band: 'Band', line: 'Linie', card: 'Karte', dot: 'Deko', frame: 'Rahmen', photoBg: 'Fotohintergrund', event: 'Veranstaltung', eventSub: 'Datum · Ort' },
+    // clean designs (src/model/cleanTemplates.ts): greeting band, staff word, and the schedule on the back
+    hello: 'HALLO',
+    myNameIs: 'ich heiße',
+    welcome: 'WILLKOMMEN',
+    crew: 'TEAM',
+    programTitle: 'PROGRAMM',
+    programRows: [['09:30', 'Anmeldung'], ['10:00', 'Eröffnung'], ['10:20', 'Keynote'], ['12:00', 'Mittagessen'], ['13:30', 'Sessions'], ['16:30', 'Abschluss']] as [string, string][],
+    part: { band: 'Band', line: 'Linie', card: 'Karte', dot: 'Deko', frame: 'Rahmen', photoBg: 'Fotohintergrund', event: 'Veranstaltung', eventSub: 'Datum · Ort', greet: 'Gruß', program: 'Programm', time: 'Uhrzeit' },
     cats: { basic: 'Basis', business: 'Business', conference: 'Konferenz', school: 'Schule', kids: 'Kinder', sports: 'Sport', outdoor: 'Draußen', music: 'Musik', party: 'Party', formal: 'Feierlich', club: 'Vereine', season: 'Jahreszeiten' } as Record<string, string>,
     names: {
+      hello: 'Hallo',
+      summit: 'Gipfel',
+      crew: 'Team',
+      grace: 'Elegant',
+      hairline: 'Haarlinie',
+      company: 'Firma',
+      tent: 'Tischschild',
       band: 'Band oben',
       stripe: 'Seitenstreifen',
       solid: 'Vollfarbe',
@@ -625,6 +639,18 @@ export const de: Strings = {
   detect: {
     photoColumn: /사진|photo|foto|image|bild|파일|file|datei/i,
     nameColumn: /이름|성명|name/i,
+  },
+  // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
+  uses: {
+    title: 'Wofür es passt',
+    items: [
+      { id: 'meeting', title: 'Tischaufsteller für Sitzungen', body: 'Teilnehmerliste hochladen, und für jeden Platz entsteht ein Tischaufsteller. In der Mitte gefaltet, ist der Name von beiden Seiten lesbar.' },
+      { id: 'conference', title: 'Namensschilder für Konferenzen', body: 'Aus der Anmeldeliste werden Hunderte Schilder mit Organisation, Name und Funktion. Veranstaltungsname und Datum kommen nur einmal ins Design. Auf die Rückseite passt das Tagesprogramm.' },
+      { id: 'onboarding', title: 'Einarbeitung und Workshops', body: 'Eine Teilnehmerliste genügt, und die Namensschilder sind fertig. In den Firmenfarben wirkt der erste Tag gleich aufgeräumt.' },
+      { id: 'kids', title: 'Kita- und Schulveranstaltungen', body: 'Große, gut lesbare Schilder mit Gruppen- und Kindernamen, auch noch am Abend vor dem Ausflug. Von Weitem gut zu erkennen.' },
+      { id: 'sports', title: 'Sportfeste und Vereine', body: 'Teams wie Blau und Weiß sind nur eine Spalte in der Liste. Jedes Team kann ein eigenes Farbband bekommen.' },
+      { id: 'wedding', title: 'Platzkarten für Hochzeiten und Feiern', body: 'Tischnummern in die Gästeliste schreiben, und die Platzkarten kommen der Reihe nach. Auf Wunsch mit floralem Design.' },
+    ] as { id: string; title: string; body: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

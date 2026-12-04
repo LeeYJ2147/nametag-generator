@@ -575,9 +575,23 @@ export const es: Strings = {
     use: (n: string) => `Usar el diseño ${n}`,
     event: 'Nombre del evento',
     eventSub: 'Fecha · Lugar',
-    part: { band: 'Franja', line: 'Línea', card: 'Tarjeta', dot: 'Adorno', frame: 'Marco', photoBg: 'Fondo de foto', event: 'Nombre del evento', eventSub: 'Fecha · Lugar' },
+    // clean designs (src/model/cleanTemplates.ts): greeting band, staff word, and the schedule on the back
+    hello: 'HOLA',
+    myNameIs: 'me llamo',
+    welcome: 'BIENVENIDOS',
+    crew: 'STAFF',
+    programTitle: 'PROGRAMA',
+    programRows: [['09:30', 'Registro'], ['10:00', 'Apertura'], ['10:20', 'Conferencia'], ['12:00', 'Almuerzo'], ['13:30', 'Sesiones'], ['16:30', 'Clausura']] as [string, string][],
+    part: { band: 'Franja', line: 'Línea', card: 'Tarjeta', dot: 'Adorno', frame: 'Marco', photoBg: 'Fondo de foto', event: 'Nombre del evento', eventSub: 'Fecha · Lugar', greet: 'Saludo', program: 'Programa', time: 'Hora' },
     cats: { basic: 'Básico', business: 'Empresa', conference: 'Congresos', school: 'Escuela', kids: 'Infantil', sports: 'Deportes', outdoor: 'Aire libre', music: 'Música', party: 'Fiesta', formal: 'Formal', club: 'Clubes', season: 'Estaciones' } as Record<string, string>,
     names: {
+      hello: 'Hola',
+      summit: 'Cumbre',
+      crew: 'Equipo',
+      grace: 'Elegante',
+      hairline: 'Línea fina',
+      company: 'Empresa',
+      tent: 'Placa de mesa',
       band: 'Franja superior',
       stripe: 'Franja lateral',
       solid: 'Color pleno',
@@ -627,6 +641,18 @@ export const es: Strings = {
   detect: {
     photoColumn: /사진|photo|image|foto|imagen|파일|file|archivo/i,
     nameColumn: /이름|성명|name|nombre/i,
+  },
+  // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
+  uses: {
+    title: 'Para estas ocasiones',
+    items: [
+      { id: 'meeting', title: 'Carteles de mesa para reuniones', body: 'Sube la lista de asistentes y obtén un cartel de mesa para cada asiento. Dóblalo por la mitad y el nombre se lee por ambos lados.' },
+      { id: 'conference', title: 'Credenciales para congresos', body: 'Convierte la lista de inscritos en cientos de credenciales con la organización, el nombre y el cargo de cada persona. El nombre y la fecha del evento se ponen una sola vez en el diseño. El reverso puede llevar el programa del día.' },
+      { id: 'onboarding', title: 'Bienvenida de nuevos empleados y talleres', body: 'Con una sola lista de participantes, las credenciales están listas. Con los colores de tu empresa, el primer día se ve ordenado.' },
+      { id: 'kids', title: 'Actividades escolares e infantiles', body: 'Haz identificadores grandes con el nombre de la clase y del niño, incluso la noche antes de una excursión. Se leen bien desde lejos.' },
+      { id: 'sports', title: 'Jornadas deportivas y clubes', body: 'Los equipos, como Azul y Blanco, son solo una columna de la lista. Cada equipo puede llevar su propia franja de color.' },
+      { id: 'wedding', title: 'Tarjetas de mesa para bodas y fiestas', body: 'Añade el número de mesa a la lista de invitados y las tarjetas salen en orden. También puedes elegir un diseño floral.' },
+    ] as { id: string; title: string; body: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

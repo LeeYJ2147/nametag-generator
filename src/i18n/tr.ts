@@ -573,9 +573,23 @@ export const tr: Strings = {
     use: (n: string) => `${n} tasarımını kullan`,
     event: 'Etkinlik adı',
     eventSub: 'Tarih · Yer',
-    part: { band: 'Bant', line: 'Çizgi', card: 'Kart', dot: 'Süs', frame: 'Çerçeve', photoBg: 'Fotoğraf zemini', event: 'Etkinlik adı', eventSub: 'Tarih · Yer' },
+    // clean designs (src/model/cleanTemplates.ts): greeting band, staff word, and the schedule on the back
+    hello: 'MERHABA',
+    myNameIs: 'benim adım',
+    welcome: 'HOŞ GELDİNİZ',
+    crew: 'EKİP',
+    programTitle: 'PROGRAM',
+    programRows: [['09:30', 'Kayıt'], ['10:00', 'Açılış'], ['10:20', 'Açılış konuşması'], ['12:00', 'Öğle yemeği'], ['13:30', 'Oturumlar'], ['16:30', 'Kapanış']] as [string, string][],
+    part: { band: 'Bant', line: 'Çizgi', card: 'Kart', dot: 'Süs', frame: 'Çerçeve', photoBg: 'Fotoğraf zemini', event: 'Etkinlik adı', eventSub: 'Tarih · Yer', greet: 'Selamlama', program: 'Program', time: 'Saat' },
     cats: { basic: 'Temel', business: 'İş', conference: 'Konferans', school: 'Okul', kids: 'Çocuk', sports: 'Spor', outdoor: 'Açık hava', music: 'Müzik', party: 'Parti', formal: 'Resmî', club: 'Kulüpler', season: 'Mevsimler' } as Record<string, string>,
     names: {
+      hello: 'Merhaba',
+      summit: 'Zirve',
+      crew: 'Ekip',
+      grace: 'Zarif',
+      hairline: 'İnce çizgi',
+      company: 'Şirket',
+      tent: 'Masa isimliği',
       band: 'Üst bant',
       stripe: 'Yan şerit',
       solid: 'Düz renk',
@@ -625,6 +639,18 @@ export const tr: Strings = {
   detect: {
     photoColumn: /사진|photo|image|파일|file|fotoğraf|fotograf|resim|dosya/i,
     nameColumn: /이름|성명|name|ad soyad|adı|isim/i,
+  },
+  // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
+  uses: {
+    title: 'Şu anlarda işe yarar',
+    items: [
+      { id: 'meeting', title: 'Toplantı masa isimlikleri', body: 'Katılımcı listesini yükleyin, her koltuk için bir masa isimliği hazır olsun. Ortadan katlayınca isim iki taraftan da okunur.' },
+      { id: 'conference', title: 'Konferans yaka kartları', body: 'Kayıt listesini, herkesin kurumu, adı ve unvanıyla yüzlerce yaka kartına dönüştürün. Etkinlik adı ve tarihi tasarıma bir kez yazılır. Arka yüze günün programı konabilir.' },
+      { id: 'onboarding', title: 'Oryantasyon ve atölyeler', body: 'Tek bir katılımcı listesiyle yaka kartları hazır. Şirket renklerindeki kartlarla ilk gün derli toplu görünür.' },
+      { id: 'kids', title: 'Anaokulu ve okul etkinlikleri', body: 'Sınıf ve çocuk adının büyük yazıldığı kartları gezi akşamı bile hemen hazırlayın. Uzaktan rahatça okunur.' },
+      { id: 'sports', title: 'Spor günleri ve kulüpler', body: 'Mavi ve Beyaz gibi takımlar listede yalnızca bir sütun. Her takıma ayrı renkte bir şerit eklenebilir.' },
+      { id: 'wedding', title: 'Düğün ve davet oturma kartları', body: 'Misafir listesine masa numarasını yazın, kartlar sırayla çıksın. İsterseniz çiçekli bir tasarım da seçebilirsiniz.' },
+    ] as { id: string; title: string; body: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

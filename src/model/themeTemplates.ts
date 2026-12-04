@@ -20,6 +20,7 @@ import {
   type DesignTemplate,
   type Side,
 } from './designTemplates'
+import { CLEAN_TEMPLATES } from './cleanTemplates'
 
 /** kinds of events, in the order the filter shows them; labels live in s.tpl.cats */
 export const CATEGORIES = ['basic', 'business', 'conference', 'school', 'kids', 'sports', 'outdoor', 'music', 'party', 'formal', 'club', 'season'] as const
@@ -820,7 +821,8 @@ export const THEME_TEMPLATES: DesignTemplate[] = [
 ]
 
 /** every ready-made design, plain ones first */
-export const ALL_TEMPLATES: DesignTemplate[] = [...DESIGN_TEMPLATES, ...THEME_TEMPLATES]
+// the clean designs come first: they suit most events
+export const ALL_TEMPLATES: DesignTemplate[] = [...CLEAN_TEMPLATES, ...DESIGN_TEMPLATES, ...THEME_TEMPLATES]
 
 /** templates matching the search words and category ('' = all) */
 export function filterTemplates(query: string, cat: string): DesignTemplate[] {

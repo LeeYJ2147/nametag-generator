@@ -575,9 +575,23 @@ export const pt: Strings = {
     use: (n: string) => `Usar o design ${n}`,
     event: 'Nome do evento',
     eventSub: 'Data · Local',
-    part: { band: 'Faixa', line: 'Linha', card: 'Cartão', dot: 'Enfeite', frame: 'Moldura', photoBg: 'Fundo da foto', event: 'Nome do evento', eventSub: 'Data · Local' },
+    // clean designs (src/model/cleanTemplates.ts): greeting band, staff word, and the schedule on the back
+    hello: 'OLÁ',
+    myNameIs: 'meu nome é',
+    welcome: 'BEM-VINDOS',
+    crew: 'STAFF',
+    programTitle: 'PROGRAMA',
+    programRows: [['09:30', 'Credenciamento'], ['10:00', 'Abertura'], ['10:20', 'Palestra'], ['12:00', 'Almoço'], ['13:30', 'Sessões'], ['16:30', 'Encerramento']] as [string, string][],
+    part: { band: 'Faixa', line: 'Linha', card: 'Cartão', dot: 'Enfeite', frame: 'Moldura', photoBg: 'Fundo da foto', event: 'Nome do evento', eventSub: 'Data · Local', greet: 'Saudação', program: 'Programa', time: 'Hora' },
     cats: { basic: 'Básico', business: 'Empresa', conference: 'Congressos', school: 'Escola', kids: 'Infantil', sports: 'Esportes', outdoor: 'Ao ar livre', music: 'Música', party: 'Festa', formal: 'Formal', club: 'Clubes', season: 'Estações' } as Record<string, string>,
     names: {
+      hello: 'Olá',
+      summit: 'Cúpula',
+      crew: 'Equipe',
+      grace: 'Elegante',
+      hairline: 'Linha fina',
+      company: 'Empresa',
+      tent: 'Placa de mesa',
       band: 'Faixa no topo',
       stripe: 'Faixa lateral',
       solid: 'Cor cheia',
@@ -627,6 +641,18 @@ export const pt: Strings = {
   detect: {
     photoColumn: /사진|photo|image|foto|imagem|파일|file|arquivo/i,
     nameColumn: /이름|성명|name|nome/i,
+  },
+  // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
+  uses: {
+    title: 'Para estas ocasiões',
+    items: [
+      { id: 'meeting', title: 'Prismas de mesa para reuniões', body: 'Envie a lista de participantes e tenha um prisma de mesa para cada lugar. Dobre ao meio e o nome aparece dos dois lados.' },
+      { id: 'conference', title: 'Crachás para congressos', body: 'Transforme a lista de inscritos em centenas de crachás com organização, nome e cargo de cada pessoa. Nome e data do evento entram uma vez só no design. O verso pode trazer a programação do dia.' },
+      { id: 'onboarding', title: 'Integração de novos funcionários e workshops', body: 'Uma lista de participantes e os crachás ficam prontos. Nas cores da empresa, o primeiro dia fica bem organizado.' },
+      { id: 'kids', title: 'Eventos escolares e infantis', body: 'Faça crachás grandes com o nome da turma e da criança, até na véspera de um passeio. Dá para ler de longe.' },
+      { id: 'sports', title: 'Gincanas e clubes', body: 'Equipes como Azul e Branco são só uma coluna da lista. Cada equipe pode ter sua própria faixa de cor.' },
+      { id: 'wedding', title: 'Marcadores de lugar para casamentos e festas', body: 'Coloque o número da mesa na lista de convidados e os marcadores saem em ordem. Dá para escolher um design floral.' },
+    ] as { id: string; title: string; body: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

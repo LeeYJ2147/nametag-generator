@@ -573,9 +573,23 @@ export const en: Strings = {
     use: (n: string) => `Use the ${n} design`,
     event: 'Event name',
     eventSub: 'Date · Place',
-    part: { band: 'Band', line: 'Line', card: 'Card', dot: 'Decoration', frame: 'Frame', photoBg: 'Photo backdrop', event: 'Event name', eventSub: 'Date · Place' },
+    // clean designs (src/model/cleanTemplates.ts): greeting band, staff word, and the schedule on the back
+    hello: 'HELLO',
+    myNameIs: 'my name is',
+    welcome: 'WELCOME',
+    crew: 'STAFF',
+    programTitle: 'SCHEDULE',
+    programRows: [['09:30', 'Registration'], ['10:00', 'Opening'], ['10:20', 'Keynote'], ['12:00', 'Lunch'], ['13:30', 'Sessions'], ['16:30', 'Closing']] as [string, string][],
+    part: { band: 'Band', line: 'Line', card: 'Card', dot: 'Decoration', frame: 'Frame', photoBg: 'Photo backdrop', event: 'Event name', eventSub: 'Date · Place', greet: 'Greeting', program: 'Schedule', time: 'Time' },
     cats: { basic: 'Basic', business: 'Business', conference: 'Conference', school: 'School', kids: 'Kids', sports: 'Sports', outdoor: 'Outdoors', music: 'Music', party: 'Party', formal: 'Formal', club: 'Clubs', season: 'Seasons' } as Record<string, string>,
     names: {
+      hello: 'Hello',
+      summit: 'Summit',
+      crew: 'Crew',
+      grace: 'Grace',
+      hairline: 'Hairline',
+      company: 'Company',
+      tent: 'Desk plate',
       band: 'Top band',
       stripe: 'Side stripe',
       solid: 'Solid',
@@ -625,6 +639,18 @@ export const en: Strings = {
   detect: {
     photoColumn: /사진|photo|image|파일|file/i,
     nameColumn: /이름|성명|name/i,
+  },
+  // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
+  uses: {
+    title: 'Use it for',
+    items: [
+      { id: 'meeting', title: 'Meeting place cards', body: 'Upload the attendee list and get a table tent for every seat. Fold it in half and the name reads from both sides.' },
+      { id: 'conference', title: 'Conference badges', body: 'Turn the registration list into hundreds of badges with each person’s organization, name and title. Add the event name and date to the design once. The back can carry the day’s schedule.' },
+      { id: 'onboarding', title: 'Onboarding and workshops', body: 'One trainee list and the name tags are done. Tags in your company colours make day one look organised.' },
+      { id: 'kids', title: 'School and kindergarten events', body: 'Make big, clear name tags with class and child names, even the night before a field trip. Easy to read from across the playground.' },
+      { id: 'sports', title: 'Sports days and clubs', body: 'Teams like Blue and White are just one column in the list. Each team can get its own colour band.' },
+      { id: 'wedding', title: 'Wedding and party seating', body: 'Add table numbers to the guest list and the place cards come out in order. Pick a floral design if you like.' },
+    ] as { id: string; title: string; body: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {
