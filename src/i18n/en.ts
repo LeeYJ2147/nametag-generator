@@ -629,10 +629,31 @@ export const en: Strings = {
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {
     description: 'Upload an Excel or CSV list and design name tags that change for each person, then download a print-ready PDF with cut marks. Free, no sign-up, and your list never leaves your browser.',
-    about: 'Upload an Excel or CSV list and make name tags where the department, name and title change for every person. Fold-over table tents, lanyard badges and card-size tags all work. Choose how many go on a sheet, then save a print-ready PDF with cut and fold marks, or print right away. Free to use with no sign-up, and your list never leaves your browser.',
-    imageAlt: 'An A4 sheet printed with four fold-over name tags and cut marks',
+    about: 'Upload an Excel or CSV list and make name tags where the department, name and title change for every person. Lanyard badges, card-size tags and fold-in-half tags that show the name on both sides all work. Choose how many go on a sheet, then save a print-ready PDF with cut and fold marks, or print right away. Free to use with no sign-up, and your list never leaves your browser.',
+    imageAlt: 'An A4 sheet printed with four fold-in-half name tags and cut marks',
     /** on the Korean main page, offered to visitors whose browser is set to this language */
     offer: 'View in English',
+    /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
+    featuresTitle: 'What NameFill does',
+    features: [
+      'Free, no sign-up, and no watermark on the PDFs you make.',
+      'Upload an Excel (.xlsx, .xls) or CSV list, or paste a table from Excel, and get one name tag per person in one go.',
+      'Lists and photos are never sent to a server; everything is processed inside your browser.',
+      'A single offline HTML file (nametag-offline.html) works at venues without internet and on closed networks.',
+      'Pick a common size such as 90×60 mm or 100×70 mm lanyard badges, 86×54 mm card size, A6 or A7, or enter any size in millimetres.',
+      'Fold-in-half tags (the name shows on both sides of a lanyard badge) and printer duplex printing.',
+      'Automatic layout on A4 and other papers, saved as a print-ready PDF with cut and fold marks, plus a test-print PDF to check the size.',
+      'A different photo and QR code for each person, and elements that appear only when a condition matches (for example a VISITOR band for guests).',
+    ],
+    faqTitle: 'Frequently asked questions',
+    /** [question, answer]; also the FAQPage JSON-LD */
+    faq: [
+      ['Is my list or are my photos uploaded to a server?', 'No. Files are read and processed only in the browser on your computer and are not uploaded anywhere.'],
+      ['Is it free? Is there a watermark?', 'It is free with no sign-up. The PDFs you make have no watermark or logo.'],
+      ['Which list files can I use?', 'Excel (.xlsx, .xls) and CSV. The headings in the first row (department, name, title …) become the fields you place in the design.'],
+      ['My printed tags are slightly smaller than the holder.', 'Set the scale in the print dialog to "Actual size (100%)". "Fit to page" prints the tags a little smaller.'],
+      ['Can I use it without internet?', 'Yes. Download the single file nametag-offline.html and double-click it to use it offline. That file includes only the Pretendard font.'],
+    ],
   },
   // a quiet thank-you link to the maintainer's GitHub Sponsors page (src/config.ts SPONSOR_URL)
   sponsor: {

@@ -629,10 +629,31 @@ export const tr: Strings = {
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {
     description: 'Excel veya CSV listenizi yükleyin, her kişi için değişen yaka kartları tasarlayın ve kesim işaretli, baskıya hazır PDF olarak indirin. Ücretsiz, üyelik gerektirmez; listeniz tarayıcınızdan hiç çıkmaz.',
-    about: 'Excel veya CSV listenizi yükleyin; birim, ad ve unvanın her kişi için değiştiği yaka kartları oluşturun. Katlanır masa isimlikleri, boyun askılı kartlar ve kart boyutu desteklenir. Bir sayfaya kaç tane sığacağını seçin, ardından kesim ve katlama işaretli, baskıya hazır PDF kaydedin ya da hemen yazdırın. Ücretsiz, üyelik gerektirmez ve listeniz tarayıcınızdan hiç çıkmaz.',
-    imageAlt: 'Dört katlanır isimlik ve kesim işaretleri basılmış bir A4 sayfa',
+    about: 'Excel veya CSV listenizi yükleyin; birim, ad ve unvanın her kişi için değiştiği yaka kartları oluşturun. Boyun askılı kartlar, kart boyutu ve ortadan katlanıp adı iki yüzde de gösteren kartlar desteklenir. Bir sayfaya kaç tane sığacağını seçin, ardından kesim ve katlama işaretli, baskıya hazır PDF kaydedin ya da hemen yazdırın. Ücretsiz, üyelik gerektirmez ve listeniz tarayıcınızdan hiç çıkmaz.',
+    imageAlt: 'Ortadan katlanan dört yaka kartı ve kesim işaretleri basılmış bir A4 sayfa',
     /** on the Korean main page, offered to visitors whose browser is set to this language */
     offer: 'Türkçe görüntüle',
+    /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
+    featuresTitle: 'NameFill neler yapar',
+    features: [
+      'Ücretsiz, üyelik gerektirmez ve oluşturduğunuz PDF’lerde filigran yoktur.',
+      'Excel (.xlsx, .xls) veya CSV listenizi yükleyin ya da Excel’den bir tablo yapıştırın; herkesin yaka kartı tek seferde hazırlanır.',
+      'Listeler ve fotoğraflar hiçbir zaman sunucuya gönderilmez; her şey tarayıcınızın içinde işlenir.',
+      'Tek bir çevrimdışı HTML dosyası (nametag-offline.html), internetin olmadığı mekânlarda ve kapalı ağlarda çalışır.',
+      '90×60 mm veya 100×70 mm boyun askılı kart, 86×54 mm kart boyutu, A6 ya da A7 gibi yaygın bir boyut seçin ya da istediğiniz ölçüyü milimetre olarak girin.',
+      'Ortadan katlanan kartlar (ad, boyun askılı kartın iki yüzünde de görünür) ve yazıcının çift taraflı baskısı.',
+      'A4 ve diğer kâğıtlara otomatik yerleşim, kesim ve katlama işaretli baskıya hazır PDF olarak kaydetme ve boyutu kontrol etmek için deneme baskısı PDF’i.',
+      'Her kişiye ayrı fotoğraf ve QR kod, ayrıca yalnızca bir koşul sağlandığında görünen öğeler (örneğin misafirler için VISITOR şeridi).',
+    ],
+    faqTitle: 'Sık sorulan sorular',
+    /** [question, answer]; also the FAQPage JSON-LD */
+    faq: [
+      ['Listem veya fotoğraflarım bir sunucuya yükleniyor mu?', 'Hayır. Dosyalar yalnızca bilgisayarınızdaki tarayıcıda okunur ve işlenir, hiçbir yere yüklenmez.'],
+      ['Ücretsiz mi? Filigran var mı?', 'Ücretsizdir ve üyelik gerektirmez. Oluşturduğunuz PDF’lerde filigran veya logo bulunmaz.'],
+      ['Hangi liste dosyalarını kullanabilirim?', 'Excel (.xlsx, .xls) ve CSV. İlk satırdaki başlıklar (birim, ad, unvan…) tasarıma yerleştireceğiniz alanlara dönüşür.'],
+      ['Basılan kartlar kılıftan biraz küçük çıkıyor.', 'Yazdırma penceresinde ölçeği "Gerçek boyut (%100)" olarak ayarlayın. "Sayfaya sığdır" seçiliyse kartlar biraz küçük basılır.'],
+      ['İnternetsiz kullanabilir miyim?', 'Evet. nametag-offline.html dosyasını indirip çift tıklayarak çevrimdışı kullanabilirsiniz. Bu dosyada yalnızca Pretendard yazı tipi bulunur.'],
+    ],
   },
   // a quiet thank-you link to the maintainer's GitHub Sponsors page (src/config.ts SPONSOR_URL)
   sponsor: {

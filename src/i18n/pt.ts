@@ -631,10 +631,31 @@ export const pt: Strings = {
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {
     description: 'Envie uma lista do Excel ou CSV, crie crachás que mudam para cada pessoa e baixe um PDF pronto para impressão com marcas de corte. Grátis, sem cadastro, e sua lista nunca sai do seu navegador.',
-    about: 'Envie uma lista do Excel ou CSV e crie crachás em que o setor, o nome e o cargo mudam para cada pessoa. Funciona para prismas de mesa dobráveis, crachás com cordão e cartões. Escolha quantos cabem em uma folha e salve um PDF pronto para impressão com marcas de corte e dobra, ou imprima na hora. Grátis, sem cadastro, e sua lista nunca sai do seu navegador.',
-    imageAlt: 'Uma folha A4 impressa com quatro crachás dobráveis e marcas de corte',
+    about: 'Envie uma lista do Excel ou CSV e crie crachás em que o setor, o nome e o cargo mudam para cada pessoa. Funciona para crachás com cordão, cartões e crachás dobrados ao meio que mostram o nome dos dois lados. Escolha quantos cabem em uma folha e salve um PDF pronto para impressão com marcas de corte e dobra, ou imprima na hora. Grátis, sem cadastro, e sua lista nunca sai do seu navegador.',
+    imageAlt: 'Uma folha A4 impressa com quatro crachás dobrados ao meio e marcas de corte',
     /** on the Korean main page, offered to visitors whose browser is set to this language */
     offer: 'Ver em português',
+    /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
+    featuresTitle: 'O que o NameFill faz',
+    features: [
+      'Grátis, sem cadastro e sem marca d’água nos PDFs gerados.',
+      'Envie uma lista do Excel (.xlsx, .xls) ou CSV, ou cole uma tabela do Excel, e gere um crachá por pessoa de uma vez.',
+      'Listas e fotos nunca são enviadas a um servidor: tudo é processado dentro do seu navegador.',
+      'Um único arquivo HTML offline (nametag-offline.html) funciona em locais sem internet e em redes fechadas.',
+      'Escolha um tamanho comum, como crachás de cordão de 90×60 mm ou 100×70 mm, tamanho cartão de 86×54 mm, A6 ou A7, ou digite qualquer medida em milímetros.',
+      'Crachás dobrados ao meio (o nome aparece dos dois lados do cordão) e impressão frente e verso da impressora.',
+      'Distribuição automática em A4 e outros papéis, salva como PDF pronto para impressão com marcas de corte e dobra, além de um PDF de teste para conferir o tamanho.',
+      'Foto e QR code diferentes para cada pessoa, e elementos que só aparecem quando uma condição é atendida (por exemplo, uma faixa VISITOR para convidados).',
+    ],
+    faqTitle: 'Perguntas frequentes',
+    /** [question, answer]; also the FAQPage JSON-LD */
+    faq: [
+      ['Minha lista ou minhas fotos são enviadas a um servidor?', 'Não. Os arquivos são lidos e processados só no navegador do seu computador e não são enviados para lugar nenhum.'],
+      ['É grátis? Tem marca d’água?', 'É grátis e não exige cadastro. Os PDFs gerados não têm marca d’água nem logotipo.'],
+      ['Quais arquivos de lista posso usar?', 'Excel (.xlsx, .xls) e CSV. Os títulos da primeira linha (setor, nome, cargo…) viram os campos que você coloca no design.'],
+      ['Os crachás impressos saem um pouco menores que o porta-crachá.', 'Na janela de impressão, deixe a escala em "Tamanho real (100%)". Com "Ajustar à página" eles saem um pouco menores.'],
+      ['Dá para usar sem internet?', 'Sim. Baixe o arquivo nametag-offline.html e abra com dois cliques para usar offline. Esse arquivo inclui só a fonte Pretendard.'],
+    ],
   },
   // a quiet thank-you link to the maintainer's GitHub Sponsors page (src/config.ts SPONSOR_URL)
   sponsor: {

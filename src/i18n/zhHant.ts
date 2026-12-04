@@ -629,10 +629,31 @@ export const zhHant: Strings = {
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {
     description: '上傳 Excel 或 CSV 名單，即可批次設計每人姓名各不相同的名牌，並下載附裁切線的列印用 PDF。免費、免註冊，名單不會離開你的瀏覽器。',
-    about: '上傳 Excel 或 CSV 名單，就能一次做出單位、姓名、職稱因人而異的名牌。桌上摺疊名牌、掛繩識別證和卡片式名牌都可以。設定一張紙放幾個後，即可儲存含裁切線與摺線的列印用 PDF，或直接列印。免費使用、免註冊，名單不會離開你的瀏覽器。',
-    imageAlt: '印有四個摺疊名牌與裁切標記的 A4 紙',
+    about: '上傳 Excel 或 CSV 名單，就能一次做出單位、姓名、職稱因人而異的名牌。掛繩識別證、卡片式名牌，以及對摺後正反兩面都看得到姓名的名牌都可以。設定一張紙放幾個後，即可儲存含裁切線與摺線的列印用 PDF，或直接列印。免費使用、免註冊，名單不會離開你的瀏覽器。',
+    imageAlt: '印有四個對摺名牌與裁切標記的 A4 紙',
     /** on the Korean main page, offered to visitors whose browser is set to this language */
     offer: '以繁體中文檢視',
+    /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
+    featuresTitle: 'NameFill 能做什麼',
+    features: [
+      '免費、免註冊，產生的 PDF 沒有浮水印。',
+      '上傳 Excel（.xlsx、.xls）或 CSV 名單，或直接貼上 Excel 表格，就能依人數一次產生所有名牌。',
+      '名單和照片不會傳送到伺服器，全部在你的瀏覽器內處理。',
+      '提供單一離線 HTML 檔（nametag-offline.html），可在沒有網路的會場或封閉網路環境中使用。',
+      '可選擇 90×60 公釐、100×70 公釐掛繩名牌、86×54 公釐卡片尺寸、A6、A7 等常用規格，也可用公釐自由輸入。',
+      '支援對摺（掛繩名牌正反兩面都顯示姓名）與印表機雙面列印。',
+      '自動排版到 A4 等紙張，儲存為含裁切線與摺線的列印用 PDF；也有用來確認尺寸的測試列印 PDF。',
+      '可為每個人放入不同的照片和 QR 碼，並設定依條件顯示的元素（例如只替訪客顯示 VISITOR 標示）。',
+    ],
+    faqTitle: '常見問題',
+    /** [question, answer]; also the FAQPage JSON-LD */
+    faq: [
+      ['名單或照片會上傳到伺服器嗎？', '不會。檔案只在你電腦上的瀏覽器內讀取和處理，不會上傳到任何地方。'],
+      ['免費嗎？有浮水印嗎？', '免費，也不用註冊。產生的 PDF 不含浮水印或標誌。'],
+      ['可以使用哪些名單檔案？', 'Excel（.xlsx、.xls）和 CSV。第一列的標題（單位、姓名、職稱等）會成為可放進設計的欄位。'],
+      ['印出的名牌比名牌套小一點。', '請把列印視窗中的縮放設為「實際大小（100%）」。選「符合頁面大小」會印得稍小。'],
+      ['沒有網路也能用嗎？', '可以。下載 nametag-offline.html 這一個檔案，不需網路，按兩下即可使用。此檔案只包含 Pretendard 字型。'],
+    ],
   },
   // a quiet thank-you link to the maintainer's GitHub Sponsors page (src/config.ts SPONSOR_URL)
   sponsor: {

@@ -629,10 +629,31 @@ export const ja: Strings = {
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {
     description: 'ExcelやCSVの名簿をアップロードするだけで、一人ひとり名前が変わる名札をまとめてデザインし、トンボ付きの印刷用PDFで保存できる無料の名札作成サービス。登録不要で、名簿はブラウザの外に出ません。',
-    about: 'ExcelやCSVの名簿をアップロードすると、所属・氏名・役職が一人ずつ変わる名札をまとめて作れます。机に立てる二つ折りの名札、ネックストラップ用、カードサイズにも対応。用紙1枚に何枚並べるかを決めれば、トンボと折り線まで入った印刷用PDFとして保存、またはそのまま印刷できます。登録不要・無料で、名簿はブラウザの外に出ません。',
+    about: 'ExcelやCSVの名簿をアップロードすると、所属・氏名・役職が一人ずつ変わる名札をまとめて作れます。ネックストラップ用、カードサイズのほか、二つ折りにして表裏どちらからも名前が見える名札にも対応。用紙1枚に何枚並べるかを決めれば、トンボと折り線まで入った印刷用PDFとして保存、またはそのまま印刷できます。登録不要・無料で、名簿はブラウザの外に出ません。',
     imageAlt: '二つ折りの名札4枚がトンボ付きで印刷されたA4用紙',
     /** on the Korean main page, offered to visitors whose browser is set to this language */
     offer: '日本語で表示',
+    /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
+    featuresTitle: 'NameFillでできること',
+    features: [
+      '無料・登録不要で、作成したPDFに透かし(ウォーターマーク)は入りません。',
+      'Excel(.xlsx、.xls)・CSVの名簿をアップロードするか、Excelの表を貼り付けるだけで、人数分の名札を一度に作れます。',
+      '名簿と写真はサーバーに送信されず、ブラウザの中だけで処理されます。',
+      'インターネットのない会場や閉域網でも使える、オフライン用HTMLファイル1つ(nametag-offline.html)を用意しています。',
+      'ネックストラップ用の90×60mm・100×70mm、カードサイズ86×54mm、A6・A7などの規格から選ぶか、mm単位で自由に入力できます。',
+      '二つ折り(表裏どちらからも名前が見えるネックストラップ名札)とプリンターの両面印刷に対応しています。',
+      'A4などの用紙に自動で面付けし、トンボと折り線入りの印刷用PDFで保存します。サイズ確認用のテスト印刷PDFもあります。',
+      '一人ずつ異なる写真やQRコード、条件によって表示する要素(例：来客だけにVISITORの帯)を入れられます。',
+    ],
+    faqTitle: 'よくある質問',
+    /** [question, answer]; also the FAQPage JSON-LD */
+    faq: [
+      ['名簿や写真はサーバーに送信されますか?', 'いいえ。ファイルはお使いのパソコンのブラウザ内だけで読み込み・処理され、どこにもアップロードされません。'],
+      ['無料ですか?透かしは入りますか?', '無料で、会員登録も不要です。作成したPDFに透かしやロゴは入りません。'],
+      ['どんな名簿ファイルが使えますか?', 'Excel(.xlsx、.xls)とCSVです。1行目の見出し(所属・氏名・役職など)がデザインに入れる項目になります。'],
+      ['印刷した名札がケースより少し小さいです。', '印刷画面の倍率を「実際のサイズ(100%)」にしてください。「用紙に合わせる」だと少し小さく印刷されます。'],
+      ['インターネットがない場所でも使えますか?', 'はい。nametag-offline.htmlファイルを1つダウンロードしておけば、インターネットなしでダブルクリックして使えます。このファイルに入っているフォントはPretendardのみです。'],
+    ],
   },
   // a quiet thank-you link to the maintainer's GitHub Sponsors page (src/config.ts SPONSOR_URL)
   sponsor: {

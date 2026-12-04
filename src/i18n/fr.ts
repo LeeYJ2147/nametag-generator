@@ -629,10 +629,31 @@ export const fr: Strings = {
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {
     description: 'Importez une liste Excel ou CSV, créez des badges personnalisés pour chaque personne et téléchargez un PDF prêt à imprimer avec traits de coupe. Gratuit, sans inscription, et votre liste ne quitte jamais votre navigateur.',
-    about: 'Importez une liste Excel ou CSV et créez des badges dont le service, le nom et la fonction changent pour chaque personne. Chevalets de table pliants, badges à cordon et formats carte sont possibles. Choisissez combien en mettre par feuille, puis enregistrez un PDF prêt à imprimer avec traits de coupe et de pliage, ou imprimez directement. Gratuit, sans inscription, et votre liste ne quitte jamais votre navigateur.',
-    imageAlt: 'Une feuille A4 imprimée avec quatre chevalets pliants et des traits de coupe',
+    about: 'Importez une liste Excel ou CSV et créez des badges dont le service, le nom et la fonction changent pour chaque personne. Badges à cordon, format carte et badges pliés en deux qui affichent le nom des deux côtés sont possibles. Choisissez combien en mettre par feuille, puis enregistrez un PDF prêt à imprimer avec traits de coupe et de pliage, ou imprimez directement. Gratuit, sans inscription, et votre liste ne quitte jamais votre navigateur.',
+    imageAlt: 'Une feuille A4 imprimée avec quatre badges pliés en deux et des traits de coupe',
     /** on the Korean main page, offered to visitors whose browser is set to this language */
     offer: 'Voir en français',
+    /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
+    featuresTitle: 'Ce que fait NameFill',
+    features: [
+      'Gratuit, sans inscription et sans filigrane sur les PDF créés.',
+      'Importez une liste Excel (.xlsx, .xls) ou CSV, ou collez un tableau depuis Excel, et obtenez un badge par personne en une seule fois.',
+      'Les listes et les photos ne sont jamais envoyées à un serveur : tout est traité dans votre navigateur.',
+      'Un seul fichier HTML hors ligne (nametag-offline.html) fonctionne sur les lieux sans internet et sur les réseaux fermés.',
+      'Choisissez une taille courante, comme des badges à cordon de 90×60 mm ou 100×70 mm, le format carte 86×54 mm, A6 ou A7, ou saisissez n’importe quelle taille en millimètres.',
+      'Badges pliés en deux (le nom se voit des deux côtés du cordon) et impression recto verso de l’imprimante.',
+      'Mise en page automatique sur A4 et d’autres papiers, enregistrée en PDF prêt à imprimer avec traits de coupe et de pliage, plus un PDF d’essai pour vérifier la taille.',
+      'Une photo et un QR code différents pour chaque personne, et des éléments qui n’apparaissent que si une condition est remplie (par exemple un bandeau VISITOR pour les invités).',
+    ],
+    faqTitle: 'Questions fréquentes',
+    /** [question, answer]; also the FAQPage JSON-LD */
+    faq: [
+      ['Ma liste ou mes photos sont-elles envoyées à un serveur ?', 'Non. Les fichiers sont lus et traités uniquement dans le navigateur de votre ordinateur et ne sont envoyés nulle part.'],
+      ['Est-ce gratuit ? Y a-t-il un filigrane ?', 'C’est gratuit et sans inscription. Les PDF créés ne comportent ni filigrane ni logo.'],
+      ['Quels fichiers de liste puis-je utiliser ?', 'Excel (.xlsx, .xls) et CSV. Les en-têtes de la première ligne (service, nom, fonction…) deviennent les champs que vous placez dans le design.'],
+      ['Les badges imprimés sont un peu plus petits que le porte-badge.', 'Dans la fenêtre d’impression, réglez l’échelle sur « Taille réelle (100 %) ». Avec « Ajuster à la page », ils sortent un peu plus petits.'],
+      ['Puis-je l’utiliser sans internet ?', 'Oui. Téléchargez le fichier nametag-offline.html et ouvrez-le d’un double-clic pour travailler hors ligne. Ce fichier contient uniquement la police Pretendard.'],
+    ],
   },
   // a quiet thank-you link to the maintainer's GitHub Sponsors page (src/config.ts SPONSOR_URL)
   sponsor: {

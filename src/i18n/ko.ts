@@ -7,7 +7,7 @@ export const ko = {
     name: '네임필',
     // the name split for the two-tone wordmark (second part in blue)
     brand: ['네임', '필'] as [string, string],
-    docTitle: '네임필 · 엑셀 명단으로 명찰 만들기',
+    docTitle: '네임필(NameFill) · 엑셀 명단으로 명찰 만들기',
     untitled: '새 명찰',
     projectName: '프로젝트 이름 (눌러서 바꾸기)',
     new: '새로 만들기',
@@ -637,11 +637,32 @@ export const ko = {
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {
-    description: '엑셀·CSV 명단을 올리면 사람마다 이름이 바뀌는 명찰을 한 번에 디자인하고, 재단선까지 맞춘 인쇄용 PDF로 받는 무료 명찰 제작 서비스. 가입 없이 쓰고, 명단은 내 브라우저 밖으로 나가지 않아요.',
-    about: '엑셀이나 CSV 명단을 올리면 사람마다 소속, 이름, 직함이 바뀌는 명찰을 한 번에 만들 수 있어요. 테이블에 세우는 접는 명찰(명패), 목걸이 명찰, 카드 명찰 모두 됩니다. 종이 한 장에 몇 개 넣을지 정하면 재단선과 접는 선까지 맞춘 인쇄용 PDF로 저장하거나 바로 인쇄해요. 가입 없이 무료로 쓰고, 명단은 내 브라우저 밖으로 나가지 않아요.',
-    imageAlt: '접는 명찰 네 개가 재단 표시와 함께 인쇄된 A4 용지',
+    description: '엑셀·CSV 명단을 올리면 사람마다 이름이 바뀌는 명찰을 한 번에 디자인하고, 재단선까지 맞춘 인쇄용 PDF로 받는 무료 명찰 제작 서비스 네임필(NameFill). 가입 없이 쓰고, 명단은 내 브라우저 밖으로 나가지 않아요.',
+    about: '엑셀이나 CSV 명단을 올리면 사람마다 소속, 이름, 직함이 바뀌는 명찰을 한 번에 만들 수 있어요. 목걸이 명찰, 카드 명찰은 물론 반으로 접어 앞뒤 모두 이름이 보이는 명찰도 됩니다. 종이 한 장에 몇 개 넣을지 정하면 재단선과 접는 선까지 맞춘 인쇄용 PDF로 저장하거나 바로 인쇄해요. 가입 없이 무료로 쓰고, 명단은 내 브라우저 밖으로 나가지 않아요.',
+    imageAlt: '반 접는 명찰 네 개가 재단 표시와 함께 인쇄된 A4 용지',
     /** on the Korean main page, offered to visitors whose browser is set to this language */
     offer: '한국어로 보기',
+    /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
+    featuresTitle: '네임필로 할 수 있는 것',
+    features: [
+      '회원가입 없이 무료로 쓰고, 만든 PDF에 워터마크가 없습니다.',
+      '엑셀(.xlsx, .xls)·CSV 명단을 올리거나 엑셀 표를 붙여 넣으면 사람 수만큼 명찰을 한 번에 만듭니다.',
+      '명단과 사진은 서버로 보내지 않고 내 브라우저 안에서만 처리합니다.',
+      '인터넷이 없는 행사장이나 폐쇄망에서 쓸 수 있는 오프라인 HTML 파일 하나(nametag-offline.html)를 제공합니다.',
+      '목걸이 명찰 90×60mm·100×70mm, 카드 크기 86×54mm, A6·A7 같은 규격을 고르거나 mm 단위로 직접 넣습니다.',
+      '반 접기(앞뒤로 이름이 보이는 목걸이 명찰)와 프린터 양면 인쇄를 지원합니다.',
+      'A4 등 용지에 자동으로 배치하고 재단선·접는 선을 넣은 인쇄용 PDF로 저장합니다. 크기를 확인하는 테스트 인쇄 PDF도 있습니다.',
+      '사람마다 다른 사진과 QR 코드, 조건에 따라 보이는 요소(예: 외부 손님에게만 VISITOR 표시)를 넣을 수 있습니다.',
+    ],
+    faqTitle: '자주 묻는 질문',
+    /** [question, answer]; also the FAQPage JSON-LD */
+    faq: [
+      ['명단이나 사진이 서버로 전송되나요?', '아니요. 파일은 내 컴퓨터의 브라우저 안에서만 읽고 처리하며, 어디에도 올리지 않습니다.'],
+      ['무료인가요? 워터마크가 들어가나요?', '무료이고 회원가입도 없습니다. 만든 PDF에 워터마크나 로고가 들어가지 않습니다.'],
+      ['어떤 명단 파일을 쓸 수 있나요?', '엑셀(.xlsx, .xls)과 CSV입니다. 첫 줄의 제목(소속, 이름, 직함 등)이 디자인에 넣을 항목이 되고, 한글이 깨진 CSV도 자동으로 읽습니다.'],
+      ['인쇄한 명찰이 케이스보다 조금 작아요.', '인쇄 창의 배율을 "실제 크기(100%)"로 두세요. "용지에 맞춤"이면 명찰이 조금 작게 나옵니다.'],
+      ['인터넷이 안 되는 곳에서도 쓸 수 있나요?', '네. nametag-offline.html 파일 하나를 받아 두면 인터넷 없이 더블클릭으로 열어 씁니다. 이 파일에는 글꼴이 프리텐다드만 들어 있습니다.'],
+    ] as [string, string][],
   },
   // a quiet thank-you link to the maintainer's GitHub Sponsors page (src/config.ts SPONSOR_URL)
   sponsor: {

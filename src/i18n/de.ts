@@ -629,10 +629,31 @@ export const de: Strings = {
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {
     description: 'Excel- oder CSV-Liste hochladen, Namensschilder für jede Person gestalten und als druckfertiges PDF mit Schnittmarken herunterladen. Kostenlos, ohne Anmeldung – deine Liste verlässt nie deinen Browser.',
-    about: 'Lade eine Excel- oder CSV-Liste hoch und erstelle Namensschilder, auf denen Abteilung, Name und Funktion für jede Person wechseln. Tischaufsteller zum Falten, Umhängeschilder und Kartenformat sind möglich. Lege fest, wie viele auf ein Blatt passen, und speichere ein druckfertiges PDF mit Schnitt- und Falzmarken oder drucke direkt. Kostenlos, ohne Anmeldung, und deine Liste verlässt nie deinen Browser.',
-    imageAlt: 'Ein A4-Blatt mit vier gedruckten Tischaufstellern und Schnittmarken',
+    about: 'Lade eine Excel- oder CSV-Liste hoch und erstelle Namensschilder, auf denen Abteilung, Name und Funktion für jede Person wechseln. Umhängeschilder, Kartenformat und in der Mitte gefaltete Schilder, die den Namen auf beiden Seiten zeigen, sind möglich. Lege fest, wie viele auf ein Blatt passen, und speichere ein druckfertiges PDF mit Schnitt- und Falzmarken oder drucke direkt. Kostenlos, ohne Anmeldung, und deine Liste verlässt nie deinen Browser.',
+    imageAlt: 'Ein A4-Blatt mit vier gedruckten Faltnamensschildern und Schnittmarken',
     /** on the Korean main page, offered to visitors whose browser is set to this language */
     offer: 'Auf Deutsch ansehen',
+    /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
+    featuresTitle: 'Was NameFill kann',
+    features: [
+      'Kostenlos, ohne Anmeldung und ohne Wasserzeichen in den erstellten PDFs.',
+      'Excel- (.xlsx, .xls) oder CSV-Liste hochladen oder eine Tabelle aus Excel einfügen – und für jede Person entsteht in einem Durchgang ein Namensschild.',
+      'Listen und Fotos werden nie an einen Server gesendet; alles wird in deinem Browser verarbeitet.',
+      'Eine einzelne Offline-HTML-Datei (nametag-offline.html) funktioniert an Orten ohne Internet und in geschlossenen Netzen.',
+      'Wähle eine gängige Größe wie Umhängeschilder mit 90×60 mm oder 100×70 mm, Kartenformat 86×54 mm, A6 oder A7, oder gib jede Größe in Millimetern ein.',
+      'In der Mitte gefaltete Schilder (der Name ist auf beiden Seiten des Umhängeschilds zu sehen) und Duplexdruck am Drucker.',
+      'Automatische Anordnung auf A4 und anderen Papieren, gespeichert als druckfertiges PDF mit Schnitt- und Falzmarken, dazu ein Testdruck-PDF zum Prüfen der Größe.',
+      'Für jede Person ein eigenes Foto und ein eigener QR-Code sowie Elemente, die nur bei einer Bedingung erscheinen (zum Beispiel ein VISITOR-Band für Gäste).',
+    ],
+    faqTitle: 'Häufige Fragen',
+    /** [question, answer]; also the FAQPage JSON-LD */
+    faq: [
+      ['Werden meine Liste oder Fotos auf einen Server hochgeladen?', 'Nein. Die Dateien werden nur im Browser auf deinem Computer gelesen und verarbeitet und nirgendwohin hochgeladen.'],
+      ['Ist es kostenlos? Gibt es ein Wasserzeichen?', 'Es ist kostenlos und ohne Anmeldung. Die erstellten PDFs enthalten kein Wasserzeichen und kein Logo.'],
+      ['Welche Listendateien kann ich verwenden?', 'Excel (.xlsx, .xls) und CSV. Die Überschriften in der ersten Zeile (Abteilung, Name, Funktion …) werden zu den Feldern, die du im Design platzierst.'],
+      ['Die gedruckten Schilder sind etwas kleiner als die Hülle.', 'Stelle im Druckdialog die Skalierung auf „Tatsächliche Größe (100 %)“. Mit „An Seite anpassen“ werden sie etwas kleiner gedruckt.'],
+      ['Kann ich es ohne Internet nutzen?', 'Ja. Lade die Datei nametag-offline.html herunter und öffne sie per Doppelklick, um offline zu arbeiten. Diese Datei enthält nur die Schrift Pretendard.'],
+    ],
   },
   // a quiet thank-you link to the maintainer's GitHub Sponsors page (src/config.ts SPONSOR_URL)
   sponsor: {

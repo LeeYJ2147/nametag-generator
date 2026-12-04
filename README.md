@@ -129,7 +129,8 @@ npm run build:offline  # dist-offline/index.html 한 파일짜리 오프라인�
 - 사이트 주소는 `vite.config.ts`의 `SITE_URL` 한 줄에만 적혀 있습니다. 검색 엔진용 대표 주소, 링크 미리보기, 언어별 페이지, `robots.txt`, `sitemap.xml`이 모두 여기서 만들어집니다. 도메인을 연결하면 이 줄만 바꾸면 됩니다(끝의 `/` 유지).
 - 언어별 페이지: 한국어가 대표 주소이고, 다른 언어는 `…/en/`, `…/ja/`처럼 각자 주소가 있습니다. 빌드할 때 `scripts/seo-pages.ts`가 언어 파일의 `app.docTitle`, `home.*`, `seo.*`로 제목·설명·소개 글을 채워 만듭니다. 검색 엔진이 나라마다 맞는 페이지를 보여 주도록 서로 연결(hreflang)해 두었습니다. 그 주소로 들어오면 앱도 그 언어로 시작합니다.
 - 대표 주소에 처음 온 사람의 브라우저 언어가 다른 언어면, 위쪽에 "View in English" 같은 버튼이 그 사람의 언어로 뜹니다(언어 파일의 `seo.offer`). 화면을 자동으로 바꾸지는 않습니다. 검색 엔진이 대표 주소를 한국어로 읽어야 하기 때문입니다.
-- `index.html`의 `#page-text`는 자바스크립트를 실행하지 않는 검색 로봇(네이버 등)이 읽을 글이고, 위 언어 파일에서 채워집니다. 실제 화면에서는 앱이 바로 덮어씁니다.
+- `index.html`의 `#page-text`는 자바스크립트를 실행하지 않는 검색 로봇(네이버 등)과 AI 검색이 읽을 글이고, 위 언어 파일에서 채워집니다(소개, `seo.features` 기능 목록, 사용 순서, `seo.faq` 자주 묻는 질문, 언어별 페이지 링크). 실제 화면에서는 앱이 바로 덮어씁니다. 기능 목록과 질문은 구조화 데이터(JSON-LD의 `featureList`, `FAQPage`)에도 같이 들어갑니다. 기능이 바뀌면 13개 언어 파일의 이 두 곳을 함께 고치세요.
+- `llms.txt`: AI 검색(ChatGPT, Perplexity 등)과 AI 에이전트가 사이트를 파악할 때 먼저 읽는 요약 파일입니다. 빌드할 때 `scripts/seo-pages.ts`가 영어·한국어 언어 파일의 기능 목록, 사용 순서, 질문으로 만듭니다. `robots.txt`는 AI 크롤러를 포함해 모든 로봇에 열려 있습니다.
 - 링크를 공유했을 때 보이는 그림은 `public/og.png`(한국어)와 `public/og-en.png`(다른 언어 모두)입니다. 다시 그리려면 `scripts/make-og.mjs` 맨 위의 안내를 따르세요.
 - 도메인 연결: 도메인의 DNS에 CNAME `leeyj2147.github.io`(앞에 이름이 붙은 주소)를 추가하거나, A 기록 `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`(도메인 자체)을 추가합니다. 그다음 저장소 Settings → Pages → Custom domain에 적고 "Enforce HTTPS"를 켭니다. DNS 확인이 통과한 뒤 GitHub가 보안 인증서를 받아 오는 데 길게는 하루가 걸리고, 그동안 "Enforce HTTPS" 칸은 눌리지 않습니다. 배포 방식은 그대로입니다. 지금 연결된 도메인은 namefill.org(가비아)입니다.
 - `github.io/nametag-generator/` 같은 하위 주소에서는 `robots.txt`를 검색 엔진이 읽지 않습니다(도메인 맨 위에 있어야 함). 지금은 Google Search Console과 네이버 서치어드바이저에 `sitemap.xml` 주소를 직접 제출하면 됩니다. 두 곳에서 받는 확인용 `<meta>` 태그는 `index.html`의 `<head>`에 붙여 넣습니다.

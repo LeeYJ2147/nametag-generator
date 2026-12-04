@@ -631,10 +631,31 @@ export const es: Strings = {
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {
     description: 'Sube una lista de Excel o CSV, diseña credenciales que cambian para cada persona y descarga un PDF listo para imprimir con marcas de corte. Gratis, sin registro y tu lista nunca sale de tu navegador.',
-    about: 'Sube una lista de Excel o CSV y crea credenciales en las que el departamento, el nombre y el cargo cambian para cada persona. Sirve para tarjetas plegables de mesa, credenciales con cordón y tarjetas tamaño carné. Elige cuántas caben en una hoja y guarda un PDF listo para imprimir con marcas de corte y de plegado, o imprime directamente. Gratis, sin registro, y tu lista nunca sale de tu navegador.',
-    imageAlt: 'Una hoja A4 impresa con cuatro credenciales plegables y marcas de corte',
+    about: 'Sube una lista de Excel o CSV y crea credenciales en las que el departamento, el nombre y el cargo cambian para cada persona. Sirve para credenciales con cordón, tarjetas tamaño carné y credenciales plegadas por la mitad que muestran el nombre por ambos lados. Elige cuántas caben en una hoja y guarda un PDF listo para imprimir con marcas de corte y de plegado, o imprime directamente. Gratis, sin registro, y tu lista nunca sale de tu navegador.',
+    imageAlt: 'Una hoja A4 impresa con cuatro credenciales plegadas por la mitad y marcas de corte',
     /** on the Korean main page, offered to visitors whose browser is set to this language */
     offer: 'Ver en español',
+    /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
+    featuresTitle: 'Qué hace NameFill',
+    features: [
+      'Gratis, sin registro y sin marca de agua en los PDF que generas.',
+      'Sube una lista de Excel (.xlsx, .xls) o CSV, o pega una tabla de Excel, y obtén una credencial por persona de una sola vez.',
+      'Las listas y las fotos nunca se envían a un servidor: todo se procesa dentro de tu navegador.',
+      'Un único archivo HTML sin conexión (nametag-offline.html) funciona en lugares sin internet y en redes cerradas.',
+      'Elige un tamaño habitual, como credenciales de cordón de 90×60 mm o 100×70 mm, tamaño tarjeta de 86×54 mm, A6 o A7, o escribe cualquier medida en milímetros.',
+      'Credenciales plegadas por la mitad (el nombre se ve por ambos lados del cordón) e impresión a doble cara de la impresora.',
+      'Distribución automática en A4 y otros papeles, guardada como PDF listo para imprimir con marcas de corte y de plegado, más un PDF de prueba para comprobar el tamaño.',
+      'Una foto y un código QR distintos para cada persona, y elementos que solo aparecen si se cumple una condición (por ejemplo, una franja VISITOR para invitados).',
+    ],
+    faqTitle: 'Preguntas frecuentes',
+    /** [question, answer]; also the FAQPage JSON-LD */
+    faq: [
+      ['¿Se suben mi lista o mis fotos a un servidor?', 'No. Los archivos se leen y procesan solo en el navegador de tu ordenador y no se suben a ningún sitio.'],
+      ['¿Es gratis? ¿Lleva marca de agua?', 'Es gratis y no requiere registro. Los PDF que generas no llevan marca de agua ni logotipo.'],
+      ['¿Qué archivos de lista puedo usar?', 'Excel (.xlsx, .xls) y CSV. Los encabezados de la primera fila (departamento, nombre, cargo…) se convierten en los campos que colocas en el diseño.'],
+      ['Las credenciales impresas salen un poco más pequeñas que la funda.', 'En el cuadro de impresión, pon la escala en «Tamaño real (100 %)». Con «Ajustar a la página» salen un poco más pequeñas.'],
+      ['¿Puedo usarlo sin internet?', 'Sí. Descarga el archivo nametag-offline.html y ábrelo con doble clic para usarlo sin conexión. Ese archivo solo incluye la fuente Pretendard.'],
+    ],
   },
   // a quiet thank-you link to the maintainer's GitHub Sponsors page (src/config.ts SPONSOR_URL)
   sponsor: {

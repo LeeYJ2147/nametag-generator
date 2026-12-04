@@ -629,10 +629,31 @@ export const it: Strings = {
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {
     description: 'Carica un elenco Excel o CSV, crea badge che cambiano per ogni persona e scarica un PDF pronto per la stampa con segni di taglio. Gratis, senza registrazione, e il tuo elenco non lascia mai il browser.',
-    about: 'Carica un elenco Excel o CSV e crea badge in cui reparto, nome e ruolo cambiano per ogni persona. Vanno bene segnaposto da tavolo pieghevoli, badge con cordino e formato tessera. Scegli quanti metterne su un foglio e salva un PDF pronto per la stampa con segni di taglio e di piega, oppure stampa subito. Gratis, senza registrazione, e il tuo elenco non lascia mai il browser.',
-    imageAlt: 'Un foglio A4 stampato con quattro segnaposto pieghevoli e segni di taglio',
+    about: 'Carica un elenco Excel o CSV e crea badge in cui reparto, nome e ruolo cambiano per ogni persona. Vanno bene badge con cordino, formato tessera e badge piegati a metà che mostrano il nome su entrambi i lati. Scegli quanti metterne su un foglio e salva un PDF pronto per la stampa con segni di taglio e di piega, oppure stampa subito. Gratis, senza registrazione, e il tuo elenco non lascia mai il browser.',
+    imageAlt: 'Un foglio A4 stampato con quattro badge piegati a metà e segni di taglio',
     /** on the Korean main page, offered to visitors whose browser is set to this language */
     offer: 'Visualizza in italiano',
+    /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
+    featuresTitle: 'Cosa fa NameFill',
+    features: [
+      'Gratis, senza registrazione e senza filigrana nei PDF creati.',
+      'Carica un elenco Excel (.xlsx, .xls) o CSV, oppure incolla una tabella da Excel, e ottieni un badge per persona in una volta sola.',
+      'Elenchi e foto non vengono mai inviati a un server: tutto viene elaborato nel tuo browser.',
+      'Un unico file HTML offline (nametag-offline.html) funziona nei luoghi senza internet e nelle reti chiuse.',
+      'Scegli una misura comune, come badge con cordino da 90×60 mm o 100×70 mm, formato tessera 86×54 mm, A6 o A7, oppure inserisci qualsiasi misura in millimetri.',
+      'Badge piegati a metà (il nome si vede su entrambi i lati del cordino) e stampa fronte-retro della stampante.',
+      'Impaginazione automatica su A4 e altri formati, salvata come PDF pronto per la stampa con segni di taglio e di piega, più un PDF di prova per controllare le misure.',
+      'Una foto e un codice QR diversi per ogni persona, ed elementi che compaiono solo se una condizione è soddisfatta (ad esempio una fascia VISITOR per gli ospiti).',
+    ],
+    faqTitle: 'Domande frequenti',
+    /** [question, answer]; also the FAQPage JSON-LD */
+    faq: [
+      ['Il mio elenco o le foto vengono caricati su un server?', 'No. I file vengono letti ed elaborati solo nel browser del tuo computer e non vengono caricati da nessuna parte.'],
+      ['È gratis? C’è una filigrana?', 'È gratis e senza registrazione. I PDF creati non contengono filigrane né loghi.'],
+      ['Quali file di elenco posso usare?', 'Excel (.xlsx, .xls) e CSV. Le intestazioni della prima riga (reparto, nome, ruolo…) diventano i campi da inserire nel design.'],
+      ['I badge stampati sono un po’ più piccoli della custodia.', 'Nella finestra di stampa imposta la scala su «Dimensioni effettive (100%)». Con «Adatta alla pagina» escono un po’ più piccoli.'],
+      ['Posso usarlo senza internet?', 'Sì. Scarica il file nametag-offline.html e aprilo con un doppio clic per lavorare offline. Questo file include solo il font Pretendard.'],
+    ],
   },
   // a quiet thank-you link to the maintainer's GitHub Sponsors page (src/config.ts SPONSOR_URL)
   sponsor: {

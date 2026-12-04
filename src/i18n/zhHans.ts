@@ -629,10 +629,31 @@ export const zhHans: Strings = {
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {
     description: '上传 Excel 或 CSV 名单，即可批量设计每人姓名各不相同的胸牌，并下载带裁切线的打印用 PDF。免费、无需注册，名单不会离开你的浏览器。',
-    about: '上传 Excel 或 CSV 名单，就能一次做出部门、姓名、职务因人而异的胸牌。桌面折叠台卡、挂绳胸牌和卡片式胸牌都可以。设定一张纸放几个后，即可保存含裁切线和折线的打印用 PDF，或直接打印。免费使用，无需注册，名单不会离开你的浏览器。',
-    imageAlt: '印有四个折叠台卡和裁切标记的 A4 纸',
+    about: '上传 Excel 或 CSV 名单，就能一次做出部门、姓名、职务因人而异的胸牌。挂绳胸牌、卡片式胸牌，以及对折后正反两面都能看到姓名的胸牌都可以。设定一张纸放几个后，即可保存含裁切线和折线的打印用 PDF，或直接打印。免费使用，无需注册，名单不会离开你的浏览器。',
+    imageAlt: '印有四个对折胸牌和裁切标记的 A4 纸',
     /** on the Korean main page, offered to visitors whose browser is set to this language */
     offer: '查看简体中文版',
+    /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
+    featuresTitle: 'NameFill 能做什么',
+    features: [
+      '免费、无需注册，生成的 PDF 没有水印。',
+      '上传 Excel（.xlsx、.xls）或 CSV 名单，或直接粘贴 Excel 表格，即可按人数一次生成全部胸牌。',
+      '名单和照片不会发送到服务器，全部在你的浏览器内处理。',
+      '提供单个离线 HTML 文件（nametag-offline.html），可在没有网络的会场或内网环境中使用。',
+      '可选择 90×60 毫米、100×70 毫米挂绳胸牌、86×54 毫米卡片尺寸、A6、A7 等常用规格，也可按毫米自由输入。',
+      '支持对折（挂绳胸牌正反两面都显示姓名）和打印机双面打印。',
+      '自动排版到 A4 等纸张，保存为含裁切线和折线的打印用 PDF；还有用于核对尺寸的测试打印 PDF。',
+      '可为每个人放入不同的照片和二维码，并设置按条件显示的元素（例如只为访客显示 VISITOR 标识）。',
+    ],
+    faqTitle: '常见问题',
+    /** [question, answer]; also the FAQPage JSON-LD */
+    faq: [
+      ['名单或照片会上传到服务器吗？', '不会。文件只在你电脑上的浏览器内读取和处理，不会上传到任何地方。'],
+      ['免费吗？有水印吗？', '免费，也无需注册。生成的 PDF 不含水印或标志。'],
+      ['可以使用哪些名单文件？', 'Excel（.xlsx、.xls）和 CSV。第一行的标题（部门、姓名、职务等）会成为可放入设计的字段。'],
+      ['打印出的胸牌比卡套小一点。', '请把打印窗口中的缩放设为“实际大小（100%）”。选“适合页面”会打印得稍小。'],
+      ['没有网络也能用吗？', '可以。下载 nametag-offline.html 这一个文件，无需网络，双击即可使用。该文件只包含 Pretendard 字体。'],
+    ],
   },
   // a quiet thank-you link to the maintainer's GitHub Sponsors page (src/config.ts SPONSOR_URL)
   sponsor: {
