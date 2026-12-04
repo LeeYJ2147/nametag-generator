@@ -105,7 +105,7 @@ function FaceProps({ face }: { face: Face }) {
                 type="button"
                 aria-label={c}
                 onClick={() => patchFace((f) => void (f.background = c))}
-                className={cx('h-7 w-7 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]', face.background === c && 'ring-2 ring-accent ring-offset-2')}
+                className={cx('h-7 w-7 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22)]', face.background === c && 'ring-2 ring-accent ring-offset-2')}
                 style={{ background: c }}
               />
             ))}

@@ -36,6 +36,7 @@ export const pt: Strings = {
     help: 'Como usar',
     toDark: 'Modo escuro',
     toLight: 'Modo claro',
+    updated: 'Há uma versão nova. Recarregue a página e tente de novo.',
   },
   home: {
     title: 'Uma planilha.\nCem crachás.',
@@ -465,6 +466,7 @@ export const pt: Strings = {
     check: 'Para conferir',
     checking: 'Conferindo…',
     allGood: 'Tudo certo',
+    nonePicked: 'Escolha pelo menos um crachá para imprimir',
     wOverflow: 'O texto passa da caixa',
     wShrunk: 'O texto ficou muito pequeno',
     wPhoto: 'Sem foto',

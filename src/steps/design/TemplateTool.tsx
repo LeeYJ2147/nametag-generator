@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Paintbrush, Search, X } from 'lucide-react'
+import { ChevronDown, Paintbrush, Search, X } from 'lucide-react'
 import { s } from '../../i18n'
 import { useStore } from '../../store/useStore'
 import { Button, ColorInput, Segmented, Select, Tip, cx } from '../../components/ui'
@@ -148,13 +148,14 @@ export function TemplateTool() {
     st.setUI({ notice: n ? s.tpl.colorsApplied : s.tpl.noColorsFound })
   }
 
+  const [showCols, setShowCols] = useState(false)
   const thumbW = 124
   const colOptions = [{ value: '', label: s.tpl.noColumn }, ...columns.filter((c) => c !== photoColumn).map((c) => ({ value: c, label: c }))]
 
   return (
     <div>
       <div className="mb-2 text-[12px] font-semibold text-sub">{s.tpl.brand}</div>
-      <div className="space-y-2">
+      <div className="grid grid-cols-2 gap-2">
         <label className="block">
           <span className="mb-1 block text-[12px] text-muted">{s.tpl.main}</span>
           <ColorInput value={brand.main} onChange={(v) => v && setBrand((b) => ({ ...b, main: v }))} />
@@ -172,8 +173,21 @@ export function TemplateTool() {
 
       {columns.length > 0 && (
         <>
-          <div className="mt-5 mb-2 text-[12px] font-semibold text-sub">{s.tpl.columns}</div>
-          <div className="space-y-1.5">
+          <button
+            type="button"
+            aria-expanded={showCols}
+            onClick={() => setShowCols(!showCols)}
+            className="mt-4 flex w-full items-center gap-1 rounded-lg py-1 text-left text-[12px] font-semibold text-sub hover:text-ink"
+          >
+            <span className="shrink-0">{s.tpl.columns}</span>
+            {!showCols && (
+              <span className="min-w-0 truncate font-normal text-muted">
+                · {ROLES.map((r) => fields[r]).filter(Boolean).join(', ') || s.tpl.noColumn}
+              </span>
+            )}
+            <ChevronDown size={14} className={cx('ml-auto shrink-0 text-muted transition-transform', showCols && 'rotate-180')} />
+          </button>
+          <div className={cx('mt-1.5 space-y-1.5', !showCols && 'hidden')}>
             {ROLES.map((role) => (
               <div key={role} className="flex items-center gap-2">
                 <span className="w-12 shrink-0 text-[12px] text-sub">{s.tpl.role[role]}</span>
@@ -212,14 +226,15 @@ export function TemplateTool() {
           </button>
         )}
       </div>
-      <div className="mb-3 flex flex-wrap gap-1">
+      {/* one row that scrolls sideways, so the designs start near the top */}
+      <div className="scroll-thin -mx-4 mb-3 flex gap-1 overflow-x-auto px-4 pb-1">
         {['', ...CATEGORIES].map((c) => (
           <button
             key={c || 'all'}
             type="button"
             onClick={() => setCat(c)}
             className={cx(
-              'rounded-full px-2.5 py-1 text-[12px] transition-colors',
+              'shrink-0 rounded-full px-2.5 py-1 text-[12px] whitespace-nowrap transition-colors',
               cat === c ? 'bg-ink font-semibold text-surface' : 'bg-panel text-sub hover:bg-panel-2 hover:text-ink',
             )}
           >

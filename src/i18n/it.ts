@@ -36,6 +36,7 @@ export const it: Strings = {
     help: 'Come si usa',
     toDark: 'Modalità scura',
     toLight: 'Modalità chiara',
+    updated: 'È uscita una nuova versione. Ricarica la pagina e riprova.',
   },
   home: {
     title: 'Un solo foglio.\nCento badge.',
@@ -463,6 +464,7 @@ export const it: Strings = {
     check: 'Da controllare',
     checking: 'Controllo…',
     allGood: 'Tutto a posto',
+    nonePicked: 'Scegli almeno un badge da stampare',
     wOverflow: 'Il testo esce dal riquadro',
     wShrunk: 'Il testo è diventato molto piccolo',
     wPhoto: 'Nessuna foto',

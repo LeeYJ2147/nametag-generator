@@ -44,6 +44,7 @@ export const ar: Strings = {
     help: 'طريقة الاستخدام',
     toDark: 'الوضع الداكن',
     toLight: 'الوضع الفاتح',
+    updated: 'صدر إصدار جديد. حدّث الصفحة وحاول مرة أخرى.',
   },
   home: {
     title: 'جدول واحد.\nمئة بطاقة اسم.',
@@ -471,6 +472,7 @@ export const ar: Strings = {
     check: 'أمور للتحقق',
     checking: 'جارٍ التحقق…',
     allGood: 'كل شيء سليم',
+    nonePicked: 'اختر بطاقة واحدة على الأقل للطباعة',
     wOverflow: 'النص يتجاوز إطاره',
     wShrunk: 'النص صار صغيرًا جدًا',
     wPhoto: 'بلا صورة',

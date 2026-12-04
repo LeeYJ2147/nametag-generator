@@ -36,6 +36,7 @@ export const fr: Strings = {
     help: 'Aide',
     toDark: 'Mode sombre',
     toLight: 'Mode clair',
+    updated: 'Une nouvelle version est en ligne. Rechargez la page et réessayez.',
   },
   home: {
     title: 'Un seul tableau.\nCent badges.',
@@ -463,6 +464,7 @@ export const fr: Strings = {
     check: 'À vérifier',
     checking: 'Vérification…',
     allGood: 'Tout est bon',
+    nonePicked: 'Choisissez au moins un badge à imprimer',
     wOverflow: 'Le texte dépasse du cadre',
     wShrunk: 'Le texte est devenu très petit',
     wPhoto: 'Pas de photo',

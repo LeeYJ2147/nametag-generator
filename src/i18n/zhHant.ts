@@ -36,6 +36,7 @@ export const zhHant: Strings = {
     help: '使用說明',
     toDark: '深色模式',
     toLight: '淺色模式',
+    updated: '網站已更新。請重新整理頁面後再試一次。',
   },
   home: {
     title: '一份表格，\n一百張名牌。',
@@ -463,6 +464,7 @@ export const zhHant: Strings = {
     check: '需要檢查的地方',
     checking: '檢查中…',
     allGood: '一切正常',
+    nonePicked: '請至少選擇一個要列印的名牌',
     wOverflow: '文字超出了框',
     wShrunk: '文字縮得很小',
     wPhoto: '沒有照片',

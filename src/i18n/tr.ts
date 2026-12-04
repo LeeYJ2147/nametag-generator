@@ -36,6 +36,7 @@ export const tr: Strings = {
     help: 'Nasıl kullanılır',
     toDark: 'Koyu mod',
     toLight: 'Açık mod',
+    updated: 'Yeni bir sürüm yayımlandı. Sayfayı yenileyip tekrar deneyin.',
   },
   home: {
     title: 'Tek bir tablo.\nYüz yaka kartı.',
@@ -463,6 +464,7 @@ export const tr: Strings = {
     check: 'Kontrol edilecekler',
     checking: 'Kontrol ediliyor…',
     allGood: 'Her şey yolunda',
+    nonePicked: 'Yazdırmak için en az bir kart seçin',
     wOverflow: 'Metin kutusundan taşıyor',
     wShrunk: 'Metin çok küçüldü',
     wPhoto: 'Fotoğraf yok',

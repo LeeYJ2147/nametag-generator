@@ -357,7 +357,7 @@ function BackButton() {
   const step = useStore((st) => st.ui.step)
   return (
     // fixed slot, so opening the button never shifts the steps; it opens toward the left
-    <span className="relative mr-2 ml-10 h-9 w-9 shrink-0">
+    <span className="relative mr-2 ml-10 h-9 w-9 shrink-0 max-sm:ml-1">
       <button
         type="button"
         aria-label={step > 0 ? s.app.prevTo(s.app.steps[step - 1]) : s.app.prev}
@@ -375,7 +375,7 @@ function BackButton() {
 function NextButton() {
   const step = useStore((st) => st.ui.step)
   const hasData = useStore((st) => st.project.data.rows.length > 0)
-  if (step >= 4) return <span className="mr-10 ml-2 w-9 shrink-0" />
+  if (step >= 4) return <span className="mr-14 ml-2 w-9 shrink-0 max-sm:mr-2" />
   const next = (step + 1) as Step
   // first step with no list yet: a plain worded button, since it means "go on without a list"
   if (step === 0 && !hasData) {
@@ -387,14 +387,14 @@ function NextButton() {
   }
   return (
     // fixed slot like the back button; this one opens toward the right
-    <span className="relative mr-10 ml-2 h-9 w-9 shrink-0">
+    <span className="relative mr-14 ml-2 h-9 w-9 shrink-0 max-sm:mr-2">
       <button
         type="button"
         aria-label={s.app.nextTo(s.app.steps[next])}
         onClick={() => goStep(next)}
-        className="group absolute top-0 left-0 z-10 flex h-9 items-center rounded-full bg-accent px-2 text-white shadow-[0_4px_14px_rgba(49,130,246,0.3)] transition-all duration-300 hover:bg-accent-strong hover:pl-4 focus-visible:pl-4"
+        className="absolute top-0 left-0 z-10 flex h-9 items-center gap-0.5 rounded-full bg-accent pr-2 pl-4 text-white shadow-[0_4px_14px_rgba(49,130,246,0.3)] transition-colors hover:bg-accent-strong max-sm:pl-2"
       >
-        <span className={cx(reveal, 'group-hover:mr-0.5')}>{s.app.next}</span>
+        <span className="text-[14px] font-semibold whitespace-nowrap max-sm:hidden">{s.app.next}</span>
         <ChevronRight size={20} className="shrink-0" />
       </button>
     </span>

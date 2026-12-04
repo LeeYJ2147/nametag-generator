@@ -36,6 +36,7 @@ export const de: Strings = {
     help: 'Hilfe',
     toDark: 'Dunkel',
     toLight: 'Hell',
+    updated: 'Es gibt eine neue Version. Lade die Seite neu und versuche es noch einmal.',
   },
   home: {
     title: 'Eine Tabelle.\nHundert Namensschilder.',
@@ -463,6 +464,7 @@ export const de: Strings = {
     check: 'Bitte prüfen',
     checking: 'Wird geprüft …',
     allGood: 'Alles in Ordnung',
+    nonePicked: 'Wähle mindestens ein Schild zum Drucken',
     wOverflow: 'Text ragt aus dem Kasten',
     wShrunk: 'Text wurde sehr klein',
     wPhoto: 'Kein Foto',

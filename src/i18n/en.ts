@@ -36,6 +36,7 @@ export const en: Strings = {
     help: 'How to use',
     toDark: 'Dark mode',
     toLight: 'Light mode',
+    updated: 'A new version is out. Refresh the page and try again.',
   },
   home: {
     title: 'One spreadsheet.\nA hundred name tags.',
@@ -463,6 +464,7 @@ export const en: Strings = {
     check: 'Things to check',
     checking: 'Checking…',
     allGood: 'All good',
+    nonePicked: 'Pick at least one tag to print',
     wOverflow: 'Text overflows its box',
     wShrunk: 'Text got very small',
     wPhoto: 'No photo',

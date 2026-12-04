@@ -38,6 +38,7 @@ export const ko = {
     help: '사용법',
     toDark: '어두운 화면으로',
     toLight: '밝은 화면으로',
+    updated: '새 버전이 올라왔어요. 페이지를 새로고침한 뒤 다시 해 주세요.',
   },
   home: {
     title: '엑셀 한 장이면,\n명찰 백 장.',
@@ -469,6 +470,7 @@ export const ko = {
     check: '확인할 것',
     checking: '확인하는 중…',
     allGood: '문제없어요',
+    nonePicked: '출력할 명찰을 1개 이상 골라 주세요',
     wOverflow: '글자가 상자를 넘침',
     wShrunk: '글자가 많이 작아짐',
     wPhoto: '사진 없음',

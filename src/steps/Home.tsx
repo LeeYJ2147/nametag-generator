@@ -134,7 +134,7 @@ export function Home() {
 
         <section className="border-t border-line py-12">
           <h2 style={d(420)} className="enter mb-6 text-[20px] font-bold">{s.home.stepsTitle}</h2>
-          <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+          <ol className="grid gap-5 sm:grid-cols-12 lg:grid-cols-5">
             {s.app.steps.map((name, i) => (
               <StepCard key={name} delay={480 + i * 70} index={i} name={name} hint={s.app.stepHints[i]} onOpen={() => setUI({ tutorial: i })} />
             ))}
@@ -188,7 +188,14 @@ export function Home() {
 function StepCard({ index, name, hint, onOpen, delay }: { index: number; name: string; hint: string; onOpen: () => void; delay: number }) {
   const [hover, setHover] = useState(false)
   return (
-    <li className="enter" style={d(delay)}>
+    <li
+      className={cx(
+        'enter sm:col-span-6 md:col-span-4 lg:col-span-1',
+        index === 3 && 'md:col-start-3 lg:col-start-auto',
+        index === 4 && 'sm:col-start-4 md:col-start-auto',
+      )}
+      style={d(delay)}
+    >
       <button
         type="button"
         aria-label={`${name} · ${s.home.stepOpen}`}

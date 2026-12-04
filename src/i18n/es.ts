@@ -36,6 +36,7 @@ export const es: Strings = {
     help: 'Cómo se usa',
     toDark: 'Modo oscuro',
     toLight: 'Modo claro',
+    updated: 'Hay una versión nueva. Recarga la página e inténtalo otra vez.',
   },
   home: {
     title: 'Una hoja de cálculo.\nCien credenciales.',
@@ -465,6 +466,7 @@ export const es: Strings = {
     check: 'Para revisar',
     checking: 'Revisando…',
     allGood: 'Todo en orden',
+    nonePicked: 'Elige al menos una credencial para imprimir',
     wOverflow: 'El texto se sale de su cuadro',
     wShrunk: 'El texto quedó muy pequeño',
     wPhoto: 'Sin foto',

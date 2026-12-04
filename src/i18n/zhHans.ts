@@ -36,6 +36,7 @@ export const zhHans: Strings = {
     help: '使用方法',
     toDark: '深色模式',
     toLight: '浅色模式',
+    updated: '网站已更新。请刷新页面后再试一次。',
   },
   home: {
     title: '一张表格，\n一百张胸牌。',
@@ -463,6 +464,7 @@ export const zhHans: Strings = {
     check: '需要检查的地方',
     checking: '正在检查…',
     allGood: '一切正常',
+    nonePicked: '请至少选择一个要打印的胸牌',
     wOverflow: '文字超出了框',
     wShrunk: '文字缩得很小',
     wPhoto: '没有照片',

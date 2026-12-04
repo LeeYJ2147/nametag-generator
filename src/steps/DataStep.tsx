@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ClipboardPaste, FileSpreadsheet, Plus, RefreshCw, Sparkles, Trash2, X } from 'lucide-react'
 import { s } from '../i18n'
+import { isStalePart } from '../lib/lazy'
 import { useStore } from '../store/useStore'
 import { Button, Group, IconButton, Note, Section, Select, TextArea, cx, pickFiles } from '../components/ui'
 import { PhotoSetup } from '../components/PhotoSetup'
@@ -62,7 +63,7 @@ function useReader(onRead: (p: Pending) => void) {
         onRead({ name: f.name, sheets: await readSheetFile(f) })
       } catch (e) {
         console.error(e)
-        alert(s.data.readFailed)
+        alert(isStalePart(e) ? s.app.updated : s.data.readFailed)
       }
     },
     [onRead],
@@ -218,6 +219,17 @@ function DataTable({ onRead }: { onRead: (p: Pending) => void }) {
   const mutate = useStore((st) => st.mutate)
   const read = useReader(onRead)
   const [limit, setLimit] = useState(300)
+  // a column's width follows its longest text (wide letters such as Korean count double), within limits
+  const widths = useMemo(() => {
+    const len = (v: string) => [...v].reduce((n, ch) => n + (ch.charCodeAt(0) > 0x2e7f ? 2 : 1), 0)
+    const out: Record<string, number> = {}
+    for (const c of data.columns) {
+      let m = len(c)
+      for (const r of data.rows.slice(0, 300)) m = Math.max(m, len(r[c] ?? ''))
+      out[c] = Math.min(36, Math.max(6, m + 3))
+    }
+    return out
+  }, [data.columns, data.rows])
   return (
     <div className="flex h-full flex-col">
       <div className="flex shrink-0 items-center gap-3 border-b border-line bg-surface px-6 py-4 max-md:flex-wrap max-md:gap-y-2.5 max-md:px-4 max-md:py-3">
@@ -262,7 +274,7 @@ function DataTable({ onRead }: { onRead: (p: Pending) => void }) {
               <tr>
                 <th className="w-12 border-b border-line px-3 py-2.5" />
                 {data.columns.map((c) => (
-                  <th key={c} className="border-b border-line px-3 py-2.5 text-left font-semibold text-sub">
+                  <th key={c} style={{ width: `${widths[c]}ch` }} className="border-b border-line px-3 py-2.5 text-left font-semibold whitespace-nowrap text-sub">
                     {c}
                   </th>
                 ))}
@@ -276,7 +288,8 @@ function DataTable({ onRead }: { onRead: (p: Pending) => void }) {
                   {data.columns.map((c) => (
                     <td key={c} className="border-b border-line p-0">
                       <input
-                        className="h-9 w-full min-w-24 bg-transparent px-3 outline-none focus:bg-accent-soft"
+                        size={1}
+                        className="h-9 w-full min-w-20 bg-transparent px-3 outline-none focus:bg-accent-soft"
                         value={r[c] ?? ''}
                         onChange={(e) => mutate((p) => void (p.data.rows[i][c] = e.target.value), { coalesce: `cell-${i}-${c}` })}
                       />

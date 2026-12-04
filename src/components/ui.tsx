@@ -259,6 +259,7 @@ export function Select<T extends string | number>({
     <div className={cx('relative min-w-0', className)}>
       <select
         className={cx(inputCls, 'cursor-pointer appearance-none pr-8')}
+        style={{ WebkitAppearance: 'none', MozAppearance: 'none' }}
         value={String(value)}
         disabled={disabled}
         onChange={(e) => {
@@ -448,7 +449,7 @@ export function ColorInput({
               <button
                 type="button"
                 key={c}
-                className={cx('h-8 rounded-lg shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)]', c === value && 'ring-2 ring-accent ring-offset-1')}
+                className={cx('h-8 rounded-lg shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2)]', c === value && 'ring-2 ring-accent ring-offset-1')}
                 style={{ background: c }}
                 onClick={() => {
                   onStart?.()

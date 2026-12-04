@@ -17,7 +17,6 @@ import {
   Minus,
   PanelBottom,
   PanelLeftClose,
-  PanelLeftOpen,
   PanelRightClose,
   PanelRightOpen,
   Pencil,
@@ -261,11 +260,6 @@ function ToolRail() {
           {s.design.tools[t.id]}
         </button>
       ))}
-      <div className="mt-auto max-md:hidden">
-        <IconButton label={open ? s.design.panelClose : s.design.panelOpen} side="right" onClick={() => setUI({ panelOpen: !open })}>
-          {open ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
-        </IconButton>
-      </div>
     </nav>
   )
 }
@@ -723,12 +717,12 @@ function CanvasBar() {
               <IconButton label={s.design.prevPerson} disabled={cur <= 0} onClick={() => setUI({ previewRow: cur - 1 })}>
                 <ChevronLeft size={18} />
               </IconButton>
-              <span className="hidden min-w-0 @xl:inline-flex">
+              <span className="hidden min-w-0 @2xl:inline-flex">
                 <Tip label={s.design.previewRowHint} side="bottom" className="min-w-0">
                   <Select className="w-40 @4xl:w-52" value={cur} onChange={(v) => setUI({ previewRow: v })} options={rows.slice(0, 2000).map((_, i) => ({ value: i, label: rowLabel(i) }))} />
                 </Tip>
               </span>
-              <span className="px-1 text-[13px] font-medium whitespace-nowrap text-sub tabular-nums @xl:hidden">
+              <span className="px-1 text-[13px] font-medium whitespace-nowrap text-sub tabular-nums @2xl:hidden">
                 {cur + 1} / {rows.length}
               </span>
               <IconButton label={s.design.nextPerson} disabled={cur >= rows.length - 1} onClick={() => setUI({ previewRow: cur + 1 })}>
@@ -750,7 +744,7 @@ function CanvasBar() {
           )}
           {!ui.preview && (
             <>
-              <span className="hidden @2xl:contents">
+              <span className="hidden @lg:contents">
                 <IconButton label={s.design.zoomOut} onClick={() => zoomStep(-1)}>
                   <Minus size={16} />
                 </IconButton>
@@ -762,12 +756,12 @@ function CanvasBar() {
                   </button>
                 </Tip>
               </span>
-              <span className="hidden @2xl:contents">
+              <span className="hidden @lg:contents">
                 <IconButton label={s.design.zoomIn} onClick={() => zoomStep(1)}>
                   <Plus size={16} />
                 </IconButton>
               </span>
-              <span className="hidden @xl:inline-flex">
+              <span className="hidden @3xl:inline-flex">
                 <IconButton label={s.design.shortcutsHint} side="bottom" onClick={() => setUI({ shortcuts: true })}>
                   <Keyboard size={17} />
                 </IconButton>
@@ -907,7 +901,7 @@ function DesignPreview() {
       {two && (
         // a small floating bar, like the page controls in a slide editor. It stays put at the bottom;
         // the buttons that only make sense for one face fold away smoothly in side-by-side view.
-        <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center rounded-xl bg-surface p-1 shadow-[0_2px_10px_rgba(0,0,0,0.08)]">
+        <div className="absolute bottom-6 left-1/2 flex w-max max-w-[calc(100%-24px)] -translate-x-1/2 items-center rounded-xl bg-surface p-1 shadow-[0_2px_10px_rgba(0,0,0,0.08)]">
             <Segmented
               size="sm"
               value={ui.previewLayout}

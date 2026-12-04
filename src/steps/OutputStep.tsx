@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { s } from '../i18n'
 import { useStore } from '../store/useStore'
 import { Button, Check, Field, NumInput, Note, Section, Select, cx } from '../components/ui'
 import { PagePreview } from '../components/PagePreview'
-import { buildPlan } from '../lib/imposition'
+import { buildPlan, pageSize } from '../lib/imposition'
+import { isStalePart, loadPdfMaker } from '../lib/lazy'
 import { checkRows, guideSteps, outputEntries, printOrder, type Warning } from '../lib/output'
 import { downloadBlob } from '../lib/projectFile'
 import { useNarrow, usePreload } from '../lib/hooks'
@@ -11,6 +12,8 @@ import { SPONSOR_URL } from '../config'
 import { Heart } from 'lucide-react'
 
 export function OutputStep() {
+  // fetch the PDF maker while this page opens, so a later site update cannot break the button
+  useEffect(() => void loadPdfMaker().catch(() => {}), [])
   return (
     <div className="flex h-full max-md:flex-col max-md:overflow-y-auto">
       <aside className="flex w-80 shrink-0 flex-col border-r border-line bg-surface max-md:order-3 max-md:h-[70vh] max-md:w-full max-md:border-t max-md:border-r-0">
@@ -111,8 +114,22 @@ function Pages() {
   const chunk = useMemo(() => entries.slice(p * per, (p + 1) * per).map((e) => e.row), [entries, p, per])
   usePreload(project, project.faces, chunk)
   const narrow = useNarrow()
-  // a phone shows the front and back pages one under the other, as wide as the screen allows
-  const width = narrow ? Math.min(460, window.innerWidth - 48) : plan.back ? 340 : 460
+  const wrap = useRef<HTMLDivElement>(null)
+  const [room, setRoom] = useState({ w: 800, h: 700 })
+  useLayoutEffect(() => {
+    const el = wrap.current
+    if (!el) return
+    setRoom({ w: el.clientWidth, h: el.clientHeight })
+    const ro = new ResizeObserver(([e]) => setRoom({ w: e.contentRect.width, h: e.contentRect.height }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  // the page(s) fit the panel; a phone shows front and back one under the other
+  const paper = pageSize(project.sheet)
+  const across = plan.back && !narrow ? 2 : 1
+  const byWidth = (room.w - 48 - (across - 1) * 32) / across
+  const byHeight = narrow ? Infinity : ((room.h - 48 - (plan.back ? 24 : 0)) * paper.w) / paper.h
+  const width = Math.max(120, Math.min(560, byWidth, byHeight))
   return (
     <>
       <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface px-5">
@@ -129,7 +146,7 @@ function Pages() {
           </div>
         )}
       </div>
-      <div className="min-h-0 flex-1 overflow-auto">
+      <div ref={wrap} className="min-h-0 flex-1 overflow-auto">
         {!entries.length ? (
           <div className="p-8">
             <Note>{s.output.nothing}</Note>
@@ -166,7 +183,7 @@ function Actions() {
     setMsg(null)
     setBusy(s.output.working(0, 1))
     try {
-      const { buildPdf } = await import('../lib/pdfExport')
+      const { buildPdf } = await loadPdfMaker()
       const res = await buildPdf(project, entries.map((e) => e.row), {
         test: kind === 'test',
         onProgress: (d, t) => setBusy(s.output.working(d, t)),
@@ -179,7 +196,7 @@ function Actions() {
       if (kind !== 'test') setMade(true)
     } catch (e) {
       console.error(e)
-      setMsg({ tone: 'error', text: `${s.output.failed} ${e instanceof Error ? e.message : ''}` })
+      setMsg({ tone: 'error', text: isStalePart(e) ? s.app.updated : `${s.output.failed} ${e instanceof Error ? e.message : ''}` })
     } finally {
       setBusy(null)
     }
@@ -271,7 +288,9 @@ function Checks() {
   }
   return (
     <Section title={s.output.check}>
-      {warnings === null ? (
+      {!entries.length ? (
+        <Note tone="warn">{s.output.nonePicked}</Note>
+      ) : warnings === null ? (
         <p className="text-[13px] text-muted">{s.output.checking}</p>
       ) : !warnings.length ? (
         <p className="flex items-center gap-1.5 text-[14px] font-medium text-ok">✓ {s.output.allGood}</p>

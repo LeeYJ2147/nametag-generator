@@ -36,6 +36,7 @@ export const ja: Strings = {
     help: '使い方',
     toDark: 'ダークモード',
     toLight: 'ライトモード',
+    updated: '新しいバージョンが公開されました。ページを再読み込みしてもう一度お試しください。',
   },
   home: {
     title: '1つの表から、\n100枚の名札を。',
@@ -463,6 +464,7 @@ export const ja: Strings = {
     check: '確認事項',
     checking: '確認中…',
     allGood: '問題ありません',
+    nonePicked: '印刷する名札を1つ以上選んでください',
     wOverflow: '文字が枠からはみ出しています',
     wShrunk: '文字がとても小さくなっています',
     wPhoto: '写真がありません',
