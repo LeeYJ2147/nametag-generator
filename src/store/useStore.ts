@@ -20,6 +20,13 @@ export interface UIState {
   preview: boolean
   /** design step: which tool panel is open on the left */
   tool: Tool
+  /** design step: left tool panel and right inspector shown or folded away */
+  panelOpen: boolean
+  inspectorOpen: boolean
+  /** design step: keyboard shortcut sheet shown */
+  shortcuts: boolean
+  /** design preview: one face at a time (flip) or both side by side */
+  previewLayout: 'flip' | 'side'
 }
 
 export type Tool = 'text' | 'shape' | 'image' | 'photo' | 'qr' | 'layers'
@@ -40,11 +47,31 @@ interface Store {
 }
 
 const HISTORY = 80
+const PANELS_KEY = 'nametag-panels'
+
+/** folded panels are remembered in this browser; narrow screens start with the tool panel folded */
+function initialPanels(): { panelOpen: boolean; inspectorOpen: boolean } {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PANELS_KEY) ?? 'null')
+    if (saved && typeof saved.panelOpen === 'boolean') return { panelOpen: saved.panelOpen, inspectorOpen: saved.inspectorOpen !== false }
+  } catch {
+    /* ignore */
+  }
+  return { panelOpen: typeof window === 'undefined' || window.innerWidth >= 1200, inspectorOpen: true }
+}
+
+export function savePanels(ui: { panelOpen: boolean; inspectorOpen: boolean }) {
+  try {
+    localStorage.setItem(PANELS_KEY, JSON.stringify({ panelOpen: ui.panelOpen, inspectorOpen: ui.inspectorOpen }))
+  } catch {
+    /* private mode etc. */
+  }
+}
 let lastCoalesce: { key: string; at: number } | null = null
 
 export const useStore = create<Store>((set, get) => ({
   project: newProject(),
-  ui: { step: 0, faceIndex: 0, selected: [], previewRow: 0, panImage: false, zoom: 'fit', notice: null, preview: false, tool: 'text' },
+  ui: { step: 0, faceIndex: 0, selected: [], previewRow: 0, panImage: false, zoom: 'fit', notice: null, preview: false, tool: 'text', shortcuts: false, previewLayout: 'flip', ...initialPanels() },
   past: [],
   future: [],
 

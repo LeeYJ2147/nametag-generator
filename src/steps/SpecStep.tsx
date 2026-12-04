@@ -192,7 +192,7 @@ export function SpecStep() {
         </Group>
       </aside>
 
-      <div className="min-w-0 flex-1 overflow-auto bg-panel">
+      <div className="min-w-0 flex-1 overflow-auto bg-work">
         <SpecPreview />
       </div>
     </div>
@@ -245,7 +245,7 @@ function SpecPreview() {
   const GAP = 10 // mm between the two printed sides in duplex mode
   const printedW = duplex ? W * 2 + GAP : unit.w
   const printedH = duplex ? H : unit.h
-  // the card fills the space it has; px per mm is shared by both pictures
+  // the drawings fill the space they have; px per mm is shared by both pictures
   const box = useRef<HTMLDivElement>(null)
   const [room, setRoom] = useState({ w: 900, h: 700 })
   useEffect(() => {
@@ -255,13 +255,13 @@ function SpecPreview() {
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  // room left for the drawings after card padding, captions, arrow and buttons
+  // room left for the drawings after margins, captions, arrow and buttons
   const k = Math.max(
     1,
     Math.min(
       8,
-      two ? (room.w - 64 - 168) / (printedW + W) : (room.w - 64) / W,
-      two ? (room.h - 56 - 120) / Math.max(printedH, H) : (room.h - 56 - 48) / H,
+      two ? (room.w - 32 - 168) / (printedW + W) : (room.w - 32) / W,
+      two ? (room.h - 24 - 120) / Math.max(printedH, H) : (room.h - 24 - 48) / H,
     ),
   )
   const flipAxis = spec.flipStyle === 'side' ? 'rotateY' : 'rotateX'
@@ -269,7 +269,8 @@ function SpecPreview() {
 
   return (
     <div ref={box} className="flex h-full min-h-0 flex-col items-center justify-center p-6">
-      <div className="rounded-3xl bg-white px-8 py-7 shadow-[0_2px_12px_rgba(0,0,0,0.05)]">
+      {/* drawings sit straight on the gray workspace like paper on a desk, no card around them */}
+      <div>
         {two ? (
           <div className="flex items-center gap-8">
             <figure className="flex flex-col items-center">
@@ -286,7 +287,7 @@ function SpecPreview() {
               </div>
             </figure>
             <div className="flex w-24 shrink-0 flex-col items-center gap-2 text-center">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-accent shadow-sm">
                 <ArrowRight size={20} />
               </span>
               <span className="text-[12px] leading-snug font-medium text-sub">{fold ? s.spec.actFold : s.spec.actDuplex}</span>
@@ -308,9 +309,13 @@ function SpecPreview() {
                   )}
                 </div>
               </div>
-              <Button size="sm" className="mt-4" onClick={() => setTurned(!turned)}>
+              <button
+                type="button"
+                className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-[13px] font-medium text-ink shadow-sm transition-colors hover:bg-panel"
+                onClick={() => setTurned(!turned)}
+              >
                 <Repeat size={15} /> {turned ? s.spec.seeFront : s.spec.seeBack}
-              </Button>
+              </button>
             </figure>
           </div>
         ) : (
@@ -368,6 +373,9 @@ function PrintedUnit({ k, gap }: { k: number; gap: number }) {
       if (!face) return
       ctx.save()
       ctx.setTransform(...base)
+      // paper only where a side is printed, so the duplex gap shows the workspace
+      ctx.fillStyle = '#fff'
+      ctx.fillRect(box.x, box.y, box.w, box.h)
       ctx.beginPath()
       ctx.rect(box.x, box.y, box.w, box.h)
       ctx.clip()
@@ -403,7 +411,7 @@ function PrintedUnit({ k, gap }: { k: number; gap: number }) {
 
   return (
     <div className="relative" style={{ width: pxW }}>
-      <canvas ref={ref} style={{ width: pxW, height: pxH }} className="block bg-white" />
+      <canvas ref={ref} style={{ width: pxW, height: pxH }} className="block drop-shadow-[0_4px_10px_rgba(0,0,0,0.12)]" />
       {back && (
         <div className="mt-2 flex text-[12px] text-muted">
           <span style={{ width: slot.rect.w * k }} className="text-center">

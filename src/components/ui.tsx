@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type ButtonHTMLAttributes } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type ButtonHTMLAttributes } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown, Info, X } from 'lucide-react'
 import { SWATCHES } from '../model/presets'
@@ -10,37 +10,58 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 type Side = 'top' | 'bottom' | 'left' | 'right'
 
-/** hover bubble rendered in a portal so scrolling panels never clip it */
+/** hover bubble rendered in a portal so scrolling panels never clip it.
+ *  It is measured once shown, flipped to the other side if there is no room,
+ *  then nudged so it always stays inside the window. */
 export function Tip({ label, side = 'top', children, className }: { label: ReactNode; side?: Side; children: ReactNode; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
+  const bubble = useRef<HTMLSpanElement>(null)
+  const [anchor, setAnchor] = useState<DOMRect | null>(null)
   const timer = useRef<number | undefined>(undefined)
   const show = () => {
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => {
       const r = ref.current?.getBoundingClientRect()
-      if (!r) return
-      const x = side === 'left' ? r.left - 8 : side === 'right' ? r.right + 8 : r.left + r.width / 2
-      const y = side === 'top' ? r.top - 8 : side === 'bottom' ? r.bottom + 8 : r.top + r.height / 2
-      setPos({ x, y })
+      if (r) setAnchor(r)
     }, 280)
   }
   const hide = () => {
     window.clearTimeout(timer.current)
-    setPos(null)
+    setAnchor(null)
   }
   useEffect(() => () => window.clearTimeout(timer.current), [])
+  useLayoutEffect(() => {
+    const b = bubble.current
+    if (!anchor || !b) return
+    const M = 8 // gap to the anchor and to the window edge
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    const w = b.offsetWidth
+    const h = b.offsetHeight
+    const fits = (sd: Side) =>
+      sd === 'top' ? anchor.top - M - h >= M : sd === 'bottom' ? anchor.bottom + M + h <= vh - M : sd === 'left' ? anchor.left - M - w >= M : anchor.right + M + w <= vw - M
+    const opposite: Record<Side, Side> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
+    const order: Side[] = [side, opposite[side], ...(['top', 'bottom', 'right', 'left'] as Side[])]
+    const sd = order.find(fits) ?? side
+    let x = sd === 'left' ? anchor.left - M - w : sd === 'right' ? anchor.right + M : anchor.left + anchor.width / 2 - w / 2
+    let y = sd === 'top' ? anchor.top - M - h : sd === 'bottom' ? anchor.bottom + M : anchor.top + anchor.height / 2 - h / 2
+    x = Math.max(M, Math.min(vw - M - w, x))
+    y = Math.max(M, Math.min(vh - M - h, y))
+    b.style.left = `${x}px`
+    b.style.top = `${y}px`
+    b.style.visibility = 'visible'
+  }, [anchor, side, label])
   if (!label) return <>{children}</>
-  const tf = { top: 'translate(-50%,-100%)', bottom: 'translate(-50%,0)', left: 'translate(-100%,-50%)', right: 'translate(0,-50%)' }[side]
   return (
     <span ref={ref} className={cx('inline-flex', className)} onPointerEnter={show} onPointerLeave={hide} onPointerDown={hide}>
       {children}
-      {pos &&
+      {anchor &&
         createPortal(
           <span
+            ref={bubble}
             role="tooltip"
             className="pointer-events-none fixed z-[100] max-w-64 rounded-lg bg-ink/95 px-2.5 py-1.5 text-[12px] leading-snug whitespace-pre-line text-white shadow-lg"
-            style={{ left: pos.x, top: pos.y, transform: tf }}
+            style={{ left: 0, top: 0, visibility: 'hidden', maxWidth: 'min(16rem, calc(100vw - 16px))' }}
           >
             {label}
           </span>,

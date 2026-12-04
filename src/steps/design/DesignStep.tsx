@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   ChevronLeft,
   ChevronRight,
@@ -14,9 +14,15 @@ import {
   LockOpen,
   Minus,
   PanelBottom,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRightClose,
+  PanelRightOpen,
+  Pencil,
   PenLine,
   Plus,
   QrCode,
+  Repeat,
   Scan,
   Shapes,
   Square,
@@ -26,7 +32,7 @@ import {
   WandSparkles,
 } from 'lucide-react'
 import { s } from '../../i18n'
-import { currentFace, useStore, type Tool } from '../../store/useStore'
+import { currentFace, savePanels, useStore, type Tool } from '../../store/useStore'
 import { Button, IconButton, Note, Segmented, Select, Tip, cx, pickFiles } from '../../components/ui'
 import { PhotoSetup } from '../../components/PhotoSetup'
 import { FaceCanvas } from '../../components/FaceCanvas'
@@ -38,6 +44,7 @@ import { useKey, usePreload } from '../../lib/hooks'
 import { goStep } from '../../App'
 import { EditorCanvas } from './EditorCanvas'
 import { Props } from './Props'
+import { ShortcutSheet } from './ShortcutSheet'
 
 export function DesignStep() {
   const project = useStore((st) => st.project)
@@ -47,20 +54,26 @@ export function DesignStep() {
   const rows = useMemo(() => [row], [row])
   usePreload(project, faces, rows)
   useShortcuts()
+  useEffect(() => savePanels({ panelOpen: ui.panelOpen, inspectorOpen: ui.inspectorOpen }), [ui.panelOpen, ui.inspectorOpen])
 
   return (
     <div className="flex h-full">
       <ToolRail />
-      <aside className="scroll-thin w-64 shrink-0 overflow-auto border-r border-line bg-white">
-        <ToolPanel />
-      </aside>
+      {ui.panelOpen && (
+        <aside className="scroll-thin w-64 shrink-0 overflow-auto border-r border-line bg-white">
+          <ToolPanel />
+        </aside>
+      )}
       <div className="flex min-w-0 flex-1 flex-col">
         <CanvasBar />
         <div className="min-h-0 flex-1">{ui.preview ? <DesignPreview /> : <EditorCanvas />}</div>
       </div>
-      <aside className="scroll-thin w-[300px] shrink-0 overflow-auto border-l border-line bg-white">
-        <Props />
-      </aside>
+      {ui.inspectorOpen && (
+        <aside className="scroll-thin w-[300px] shrink-0 overflow-auto border-l border-line bg-white">
+          <Props />
+        </aside>
+      )}
+      <ShortcutSheet />
     </div>
   )
 }
@@ -169,8 +182,24 @@ function addShape(kind: 'rect' | 'round' | 'ellipse' | 'band' | 'line') {
     el.y = (H - el.h) / 2
     el.name = s.design.ellipse
   }
-  if (kind === 'band') Object.assign(el, { x: -5, y: H * 0.8, w: W + 10, h: H * 0.2 + 5, radius: 0, name: s.design.band })
-  if (kind === 'line') Object.assign(el, { x: W * 0.15, y: H / 2, w: W * 0.7, h: 0.4, radius: 0, name: s.design.line })
+  if (kind === 'band')
+    Object.assign(el, {
+      x: -5,
+      y: H * 0.8,
+      w: W + 10,
+      h: H * 0.2 + 5,
+      radius: 0,
+      name: s.design.band,
+    })
+  if (kind === 'line')
+    Object.assign(el, {
+      x: W * 0.15,
+      y: H / 2,
+      w: W * 0.7,
+      h: 0.4,
+      radius: 0,
+      name: s.design.line,
+    })
   addElement(el)
 }
 
@@ -195,6 +224,7 @@ const TOOLS: { id: Tool; icon: ReactNode }[] = [
 
 function ToolRail() {
   const tool = useStore((st) => st.ui.tool)
+  const open = useStore((st) => st.ui.panelOpen)
   const setUI = useStore((st) => st.setUI)
   return (
     <nav className="flex w-[72px] shrink-0 flex-col items-center gap-1 border-r border-line bg-white py-3">
@@ -202,16 +232,22 @@ function ToolRail() {
         <button
           key={t.id}
           type="button"
-          onClick={() => setUI({ tool: t.id })}
+          // clicking the open tool again folds the panel, like other design tools
+          onClick={() => setUI(open && tool === t.id ? { panelOpen: false } : { tool: t.id, panelOpen: true })}
           className={cx(
             'flex h-14 w-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-colors',
-            tool === t.id ? 'bg-accent-soft text-accent' : 'text-sub hover:bg-panel hover:text-ink',
+            open && tool === t.id ? 'bg-accent-soft text-accent' : 'text-sub hover:bg-panel hover:text-ink',
           )}
         >
           {t.icon}
           {s.design.tools[t.id]}
         </button>
       ))}
+      <div className="mt-auto">
+        <IconButton label={open ? s.design.panelClose : s.design.panelOpen} side="right" onClick={() => setUI({ panelOpen: !open })}>
+          {open ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
+        </IconButton>
+      </div>
     </nav>
   )
 }
@@ -220,7 +256,12 @@ function ToolPanel() {
   const tool = useStore((st) => st.ui.tool)
   return (
     <div className="p-4">
-      <h2 className="mb-1 text-[17px] font-bold">{s.design.tools[tool]}</h2>
+      <div className="mb-1 flex items-center justify-between">
+        <h2 className="text-[17px] font-bold">{s.design.tools[tool]}</h2>
+        <IconButton size={28} label={s.design.panelClose} onClick={() => useStore.getState().setUI({ panelOpen: false })}>
+          <PanelLeftClose size={16} />
+        </IconButton>
+      </div>
       <p className="mb-4 text-[13px] leading-snug text-muted">{s.design.toolHints[tool]}</p>
       {tool === 'text' && <TextTool />}
       {tool === 'shape' && <ShapeTool />}
@@ -303,7 +344,12 @@ function ShapeTool() {
   return (
     <div className="grid grid-cols-2 gap-2">
       {tiles.map(([k, icon, label]) => (
-        <button key={k} type="button" onClick={() => addShape(k)} className="flex h-20 flex-col items-center justify-center gap-1.5 rounded-xl bg-panel text-[13px] font-medium text-sub hover:bg-panel-2 hover:text-ink">
+        <button
+          key={k}
+          type="button"
+          onClick={() => addShape(k)}
+          className="flex h-20 flex-col items-center justify-center gap-1.5 rounded-xl bg-panel text-[13px] font-medium text-sub hover:bg-panel-2 hover:text-ink"
+        >
           {icon}
           {label}
         </button>
@@ -394,63 +440,131 @@ function Layers_() {
   const face = useStore(currentFace)
   const selected = useStore((st) => st.ui.selected)
   const { setUI, mutate } = useStore.getState()
-  const [dragId, setDragId] = useState<string | null>(null)
-  const list = [...face.elements].reverse()
+  const listRef = useRef<HTMLUListElement>(null)
+  // drag state: which row, where it started, and the gap (0..n) it would drop into
+  const [drag, setDrag] = useState<{
+    id: string
+    y0: number
+    moved: boolean
+    gap: number
+  } | null>(null)
+  const justDragged = useRef(false)
+  const [renaming, setRenaming] = useState<string | null>(null)
+  const list = [...face.elements].reverse() // top of the list = front-most
   const toggle = (id: string, key: 'hidden' | 'locked') =>
     mutate((p) => {
       const el = p.faces.find((f) => f.id === face.id)?.elements.find((e) => e.id === id)
       if (el) el[key] = !el[key]
     })
-  const moveTo = (id: string, targetId: string) =>
+  const rename = (id: string, name: string) =>
     mutate((p) => {
-      const els = p.faces.find((f) => f.id === face.id)!.elements
-      const from = els.findIndex((e) => e.id === id)
-      const [el] = els.splice(from, 1)
-      const to = els.findIndex((e) => e.id === targetId)
-      els.splice(from <= to ? to + 1 : to, 0, el)
+      const el = p.faces.find((f) => f.id === face.id)?.elements.find((e) => e.id === id)
+      if (el && name.trim()) el.name = name.trim()
     })
+  /** the gap nearest the pointer: every row's middle splits "above" from "below", so anywhere counts */
+  const gapAt = (y: number) => {
+    const rows = [...(listRef.current?.children ?? [])] as HTMLElement[]
+    return rows.filter((r) => {
+      const b = r.getBoundingClientRect()
+      return b.top + b.height / 2 < y
+    }).length
+  }
+  const drop = (id: string, gap: number) => {
+    const from = list.findIndex((e) => e.id === id)
+    if (gap === from || gap === from + 1) return // dropped where it already is
+    const order = list.filter((e) => e.id !== id)
+    order.splice(gap > from ? gap - 1 : gap, 0, list[from])
+    const ids = order.map((e) => e.id).reverse()
+    mutate((p) => {
+      const f = p.faces.find((x) => x.id === face.id)!
+      f.elements = ids.map((i) => f.elements.find((e) => e.id === i)!)
+    })
+  }
   if (!list.length) return <Note>{s.design.emptyLayers}</Note>
   return (
-    <ul className="space-y-0.5">
-      {list.map((el) => (
-        <li
-          key={el.id}
-          draggable
-          onDragStart={() => setDragId(el.id)}
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={() => {
-            if (dragId && dragId !== el.id) moveTo(dragId, el.id)
-            setDragId(null)
-          }}
-          onClick={(e) =>
-            setUI({
-              selected: e.shiftKey ? (selected.includes(el.id) ? selected.filter((x) => x !== el.id) : [...selected, el.id]) : [el.id],
-              panImage: false,
-              preview: false,
-            })
-          }
-          className={cx(
-            'group flex h-10 cursor-pointer items-center gap-2 rounded-lg pr-1 pl-1',
-            selected.includes(el.id) ? 'bg-accent-soft text-accent' : 'hover:bg-panel',
-            el.hidden && 'opacity-50',
-          )}
-        >
-          <GripVertical size={14} className="shrink-0 cursor-grab text-[#c4cad1]" />
-          <span className="text-muted">{TYPE_ICON[el.type]}</span>
-          <span className="min-w-0 flex-1 truncate text-[13px]">
-            {el.name}
-            {el.condition && <span className="ml-1 text-[11px] text-muted">· {s.design.condTag}</span>}
-          </span>
-          <span className={cx('flex', !el.locked && !el.hidden && 'invisible group-hover:visible')}>
-            <IconButton size={26} label={el.locked ? s.design.unlock : s.design.lock} active={el.locked} onClick={(e) => (e.stopPropagation(), toggle(el.id, 'locked'))}>
-              {el.locked ? <Lock size={13} /> : <LockOpen size={13} />}
-            </IconButton>
-            <IconButton size={26} label={el.hidden ? s.design.show : s.design.hide} active={el.hidden} onClick={(e) => (e.stopPropagation(), toggle(el.id, 'hidden'))}>
-              {el.hidden ? <EyeOff size={13} /> : <Eye size={13} />}
-            </IconButton>
-          </span>
-        </li>
-      ))}
+    <ul ref={listRef} className="select-none">
+      {list.map((el, i) => {
+        const dragging = drag?.moved && drag.id === el.id
+        const lineAbove = drag?.moved && drag.gap === i
+        const lineBelow = drag?.moved && i === list.length - 1 && drag.gap === list.length
+        return (
+          <li
+            key={el.id}
+            onPointerDown={(e) => {
+              if (e.button !== 0 || (e.target as HTMLElement).closest('button, input')) return
+              ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+              setDrag({ id: el.id, y0: e.clientY, moved: false, gap: i })
+            }}
+            onPointerMove={(e) => {
+              if (!drag || drag.id !== el.id) return
+              if (!drag.moved && Math.abs(e.clientY - drag.y0) < 4) return
+              setDrag({ ...drag, moved: true, gap: gapAt(e.clientY) })
+            }}
+            onPointerUp={() => {
+              if (drag?.moved) {
+                drop(drag.id, drag.gap)
+                justDragged.current = true
+              }
+              setDrag(null)
+            }}
+            onPointerCancel={() => setDrag(null)}
+            onClick={(e) => {
+              if (justDragged.current) return void (justDragged.current = false)
+              setUI({
+                selected: e.shiftKey ? (selected.includes(el.id) ? selected.filter((x) => x !== el.id) : [...selected, el.id]) : [el.id],
+                panImage: false,
+                preview: false,
+              })
+            }}
+            onDoubleClick={() => setRenaming(el.id)}
+            className="relative py-px"
+          >
+            {lineAbove && <span className="pointer-events-none absolute -top-px right-1 left-1 h-0.5 rounded-full bg-accent" />}
+            {lineBelow && <span className="pointer-events-none absolute right-1 -bottom-px left-1 h-0.5 rounded-full bg-accent" />}
+            <div
+              className={cx(
+                'group flex h-10 items-center gap-2 rounded-lg pr-1 pl-1',
+                drag?.moved ? 'cursor-grabbing' : 'cursor-grab',
+                selected.includes(el.id) ? 'bg-accent-soft text-accent' : 'hover:bg-panel',
+                el.hidden && 'opacity-50',
+                dragging && 'opacity-40',
+              )}
+            >
+              <GripVertical size={14} className="shrink-0 text-[#c4cad1]" />
+              <span className="text-muted">{TYPE_ICON[el.type]}</span>
+              {renaming === el.id ? (
+                <input
+                  autoFocus
+                  defaultValue={el.name}
+                  aria-label={s.design.name}
+                  className="h-7 min-w-0 flex-1 rounded-md bg-white px-1.5 text-[13px] text-ink outline-2 outline-accent"
+                  onBlur={(e) => {
+                    rename(el.id, e.target.value)
+                    setRenaming(null)
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
+                    if (e.key === 'Escape') setRenaming(null)
+                  }}
+                />
+              ) : (
+                <span className="min-w-0 flex-1 truncate text-[13px]">
+                  {el.name}
+                  {el.condition && <span className="ml-1 text-[11px] text-muted">· {s.design.condTag}</span>}
+                </span>
+              )}
+              <span className={cx('flex', !el.locked && !el.hidden && 'invisible group-hover:visible')}>
+                <IconButton size={26} label={el.locked ? s.design.unlock : s.design.lock} active={el.locked} onClick={(e) => (e.stopPropagation(), toggle(el.id, 'locked'))}>
+                  {el.locked ? <Lock size={13} /> : <LockOpen size={13} />}
+                </IconButton>
+                <IconButton size={26} label={el.hidden ? s.design.show : s.design.hide} active={el.hidden} onClick={(e) => (e.stopPropagation(), toggle(el.id, 'hidden'))}>
+                  {el.hidden ? <EyeOff size={13} /> : <Eye size={13} />}
+                </IconButton>
+              </span>
+            </div>
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -470,113 +584,230 @@ function CanvasBar() {
   const cur = Math.min(ui.previewRow, Math.max(0, rows.length - 1))
   const rowLabel = (i: number) => {
     const r = rows[i]
-    return `${i + 1}. ${firstCols.map((c) => r[c]).filter(Boolean).join(' · ')}`
+    return `${i + 1}. ${firstCols
+      .map((c) => r[c])
+      .filter(Boolean)
+      .join(' · ')}`
   }
   const zoomStep = (dir: 1 | -1) => {
     const z = ui.zoom === 'fit' ? 3.78 : ui.zoom
     const next = dir > 0 ? ZOOMS.find((x) => x > z + 0.01) : [...ZOOMS].reverse().find((x) => x < z - 0.01)
     if (next) setUI({ zoom: next })
   }
+  // the bar sizes itself to its own width, so folding panels or a small window never squeezes it
   return (
-    <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-white px-4">
-      {faces.length > 1 ? (
-        <Segmented
-          value={ui.faceIndex}
-          onChange={(i) => setUI({ faceIndex: i, selected: [], panImage: false, preview: false })}
-          options={faces.map((f, i) => ({ value: i, label: f.name }))}
-        />
-      ) : (
-        <span className="text-[14px] font-semibold">{faces[0].name}</span>
-      )}
-
-      <div className="mx-auto flex items-center gap-1">
-        {rows.length ? (
-          <>
-            <IconButton label={s.design.prevPerson} disabled={cur <= 0} onClick={() => setUI({ previewRow: cur - 1 })}>
-              <ChevronLeft size={18} />
-            </IconButton>
-            <Tip label={s.design.previewRowHint} side="bottom">
-              <Select className="w-52" value={cur} onChange={(v) => setUI({ previewRow: v })} options={rows.slice(0, 2000).map((_, i) => ({ value: i, label: rowLabel(i) }))} />
-            </Tip>
-            <IconButton label={s.design.nextPerson} disabled={cur >= rows.length - 1} onClick={() => setUI({ previewRow: cur + 1 })}>
-              <ChevronRight size={18} />
-            </IconButton>
-          </>
+    <div className="@container shrink-0 border-b border-line bg-white">
+      <div className="flex h-14 items-center gap-2 px-3 @3xl:gap-3 @3xl:px-4">
+        {faces.length > 1 ? (
+          <Segmented
+            className="shrink-0"
+            value={ui.faceIndex}
+            onChange={(i) =>
+              setUI({
+                faceIndex: i,
+                selected: [],
+                panImage: false,
+                preview: false,
+              })
+            }
+            options={faces.map((f, i) => ({ value: i, label: f.name }))}
+          />
         ) : (
-          <Button size="sm" variant="ghost" onClick={() => goStep(0)}>
-            {s.design.noRows}
-          </Button>
+          <span className="shrink-0 text-[14px] font-semibold whitespace-nowrap">{faces[0].name}</span>
         )}
-      </div>
 
-      <div className="flex items-center gap-1">
-        {ui.panImage && !ui.preview && (
-          <Button size="sm" variant="primary" onClick={() => setUI({ panImage: false })}>
-            {s.design.panDone}
-          </Button>
-        )}
-        {!ui.preview && (
-          <>
-            <IconButton label={s.design.zoomOut} onClick={() => zoomStep(-1)}>
-              <Minus size={16} />
-            </IconButton>
-            <Tip label={s.design.fit} side="bottom">
-              <button type="button" className="h-8 w-14 rounded-lg text-[13px] font-medium tabular-nums text-sub hover:bg-panel" onClick={() => setUI({ zoom: 'fit' })}>
-                {ui.zoom === 'fit' ? s.design.fitShort : `${pct(ui.zoom)}%`}
-              </button>
-            </Tip>
-            <IconButton label={s.design.zoomIn} onClick={() => zoomStep(1)}>
-              <Plus size={16} />
-            </IconButton>
-            <Tip label={s.design.shortcuts} side="bottom">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted">
-                <Keyboard size={17} />
+        <div className="mx-auto flex min-w-0 items-center gap-1">
+          {rows.length ? (
+            <>
+              <IconButton label={s.design.prevPerson} disabled={cur <= 0} onClick={() => setUI({ previewRow: cur - 1 })}>
+                <ChevronLeft size={18} />
+              </IconButton>
+              <span className="hidden min-w-0 @xl:inline-flex">
+                <Tip label={s.design.previewRowHint} side="bottom" className="min-w-0">
+                  <Select className="w-40 @4xl:w-52" value={cur} onChange={(v) => setUI({ previewRow: v })} options={rows.slice(0, 2000).map((_, i) => ({ value: i, label: rowLabel(i) }))} />
+                </Tip>
               </span>
-            </Tip>
-            <span className="mx-1 h-5 w-px bg-line" />
-          </>
-        )}
-        <Segmented
-          size="sm"
-          value={ui.preview ? 1 : 0}
-          onChange={(v) => setUI(v === 1 ? { preview: true, panImage: false, selected: [] } : { preview: false })}
-          options={[
-            { value: 0, label: s.design.modeEdit },
-            {
-              value: 1,
-              label: (
-                <>
-                  <Eye size={14} /> {s.design.modePreview}
-                </>
-              ),
-            },
-          ]}
-        />
+              <span className="px-1 text-[13px] font-medium whitespace-nowrap text-sub tabular-nums @xl:hidden">
+                {cur + 1} / {rows.length}
+              </span>
+              <IconButton label={s.design.nextPerson} disabled={cur >= rows.length - 1} onClick={() => setUI({ previewRow: cur + 1 })}>
+                <ChevronRight size={18} />
+              </IconButton>
+            </>
+          ) : (
+            <Button size="sm" variant="ghost" className="whitespace-nowrap" onClick={() => goStep(0)}>
+              {s.design.noRows}
+            </Button>
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1">
+          {ui.panImage && !ui.preview && (
+            <Button size="sm" variant="primary" className="whitespace-nowrap" onClick={() => setUI({ panImage: false })}>
+              {s.design.panDone}
+            </Button>
+          )}
+          {!ui.preview && (
+            <>
+              <span className="hidden @2xl:contents">
+                <IconButton label={s.design.zoomOut} onClick={() => zoomStep(-1)}>
+                  <Minus size={16} />
+                </IconButton>
+              </span>
+              <span className="hidden @lg:contents">
+                <Tip label={s.design.fit} side="bottom">
+                  <button type="button" className="h-8 w-12 rounded-lg text-[13px] font-medium whitespace-nowrap tabular-nums text-sub hover:bg-panel" onClick={() => setUI({ zoom: 'fit' })}>
+                    {ui.zoom === 'fit' ? s.design.fitShort : `${pct(ui.zoom)}%`}
+                  </button>
+                </Tip>
+              </span>
+              <span className="hidden @2xl:contents">
+                <IconButton label={s.design.zoomIn} onClick={() => zoomStep(1)}>
+                  <Plus size={16} />
+                </IconButton>
+              </span>
+              <span className="hidden @xl:inline-flex">
+                <IconButton label={s.design.shortcutsHint} side="bottom" onClick={() => setUI({ shortcuts: true })}>
+                  <Keyboard size={17} />
+                </IconButton>
+              </span>
+              <span className="mx-1 hidden h-5 w-px bg-line @lg:block" />
+            </>
+          )}
+          <Segmented
+            size="sm"
+            value={ui.preview ? 1 : 0}
+            onChange={(v) => setUI(v === 1 ? { preview: true, panImage: false, selected: [] } : { preview: false })}
+            options={[
+              {
+                value: 0,
+                title: s.design.modeEdit,
+                label: (
+                  <>
+                    <Pencil size={13} /> <span className="hidden @3xl:inline">{s.design.modeEdit}</span>
+                  </>
+                ),
+              },
+              {
+                value: 1,
+                title: s.design.modePreview,
+                label: (
+                  <>
+                    <Eye size={14} /> <span className="hidden @3xl:inline">{s.design.modePreview}</span>
+                  </>
+                ),
+              },
+            ]}
+          />
+          <IconButton label={ui.inspectorOpen ? s.design.inspectorClose : s.design.inspectorOpen} side="bottom" onClick={() => setUI({ inspectorOpen: !ui.inspectorOpen })}>
+            {ui.inspectorOpen ? <PanelRightClose size={18} /> : <PanelRightOpen size={18} />}
+          </IconButton>
+        </div>
       </div>
     </div>
   )
 }
 
-/** the finished tag(s) for the chosen person, without guides or placeholders */
+/** the finished tag for the chosen person, without guides or placeholders.
+ *  With two faces it turns over like the real tag, the same way as on the size step. */
 function DesignPreview() {
   const project = useStore((st) => st.project)
   const ui = useStore((st) => st.ui)
   const setUI = useStore((st) => st.setUI)
   const faces = project.faces.slice(0, faceCount(project.spec))
   const row = project.data.rows[ui.previewRow] ?? null
-  const { width: W, height: H } = project.spec
-  const width = Math.min(faces.length > 1 ? 380 : 520, (faces.length > 1 ? 380 : 520) * (W >= H ? 1 : W / H) * 1.2)
+  const { width: W, height: H, flipStyle } = project.spec
+  const two = faces.length > 1
+  const side = two && ui.previewLayout === 'side'
+  const [turned, setTurned] = useState(ui.faceIndex === 1)
+  const box = useRef<HTMLDivElement>(null)
+  const [room, setRoom] = useState({ w: 800, h: 600 })
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setRoom({ w: e.contentRect.width, h: e.contentRect.height }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  // as large as the space allows, leaving room for the bar underneath
+  const BAR = two ? 76 : 0
+  const GAP = 40 // px between the two faces side by side
+  const LABEL = 30 // face name under each face
+  const fit = (w: number, h: number) => Math.max(80, Math.min(w, (h * W) / H, W * 8))
+  // side by side: in a row or stacked, whichever lets the faces be bigger
+  const inRow = fit((room.w - GAP) / 2, room.h - BAR - LABEL)
+  const inCol = fit(room.w, (room.h - BAR - GAP - LABEL * 2) / 2)
+  const stacked = inCol > inRow
+  const width = side ? Math.max(inRow, inCol) : fit(room.w, room.h - BAR)
+  const axis = flipStyle === 'side' ? 'rotateY' : 'rotateX'
+  const card = 'absolute inset-0 shadow-[0_8px_28px_rgba(0,0,0,0.16)]'
+  const shownFace = turned ? 1 : 0
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-6 overflow-auto bg-work p-8">
-      <div className="flex flex-wrap items-start justify-center gap-10">
-        {faces.map((f, i) => (
-          <figure key={f.id} className="flex flex-col items-center gap-3">
-            <button type="button" onClick={() => setUI({ preview: false, faceIndex: i })} className="rounded-sm shadow-[0_6px_24px_rgba(0,0,0,0.14)] transition-transform hover:scale-[1.01]">
-              <FaceCanvas face={f} project={project} row={row} width={width} />
-            </button>
-            <figcaption className="text-[13px] font-medium text-sub">{f.name}</figcaption>
-          </figure>
-        ))}
+    <div className="h-full overflow-auto bg-work p-8">
+      <div ref={box} className="flex h-full min-h-0 flex-col items-center justify-center">
+        {side ? (
+          <div className={cx('flex items-center', stacked ? 'flex-col' : 'flex-row')} style={{ gap: stacked ? GAP - LABEL : GAP }}>
+            {faces.map((f, i) => (
+              <Tip key={f.id} label={s.design.editThisFace(f.name)} side="bottom">
+                <button type="button" className="group flex flex-col items-center" onClick={() => setUI({ preview: false, faceIndex: i })}>
+                  <span className="block shadow-[0_8px_28px_rgba(0,0,0,0.16)] transition-shadow group-hover:shadow-[0_10px_32px_rgba(0,0,0,0.22)]">
+                    <FaceCanvas face={f} project={project} row={row} width={width} />
+                  </span>
+                  <span className="mt-2.5 flex h-5 items-center gap-1 text-[12px] font-medium text-sub group-hover:text-ink">
+                    {f.name}
+                    <Pencil size={12} className="opacity-0 transition-opacity group-hover:opacity-100" />
+                  </span>
+                </button>
+              </Tip>
+            ))}
+          </div>
+        ) : two ? (
+          <button
+            type="button"
+            aria-label={turned ? s.spec.seeFront : s.spec.seeBack}
+            onClick={() => setTurned(!turned)}
+            style={{ perspective: 1200, width, height: (width * H) / W }}
+            className="shrink-0 cursor-pointer"
+          >
+            <div className="relative h-full w-full transition-transform duration-700" style={{ transformStyle: 'preserve-3d', transform: turned ? `${axis}(180deg)` : 'none' }}>
+              <div className={card} style={{ backfaceVisibility: 'hidden' }}>
+                <FaceCanvas face={faces[0]} project={project} row={row} width={width} />
+              </div>
+              <div className={card} style={{ backfaceVisibility: 'hidden', transform: `${axis}(180deg)` }}>
+                <FaceCanvas face={faces[1]} project={project} row={row} width={width} />
+              </div>
+            </div>
+          </button>
+        ) : (
+          <button type="button" onClick={() => setUI({ preview: false })} className="shrink-0 shadow-[0_8px_28px_rgba(0,0,0,0.16)]">
+            <FaceCanvas face={faces[0]} project={project} row={row} width={width} />
+          </button>
+        )}
+        {two && (
+          // a small floating bar, like the page controls in a slide editor
+          <div className="mt-7 flex items-center gap-1 rounded-xl bg-white p-1 shadow-[0_2px_10px_rgba(0,0,0,0.08)]">
+            <Segmented
+              size="sm"
+              value={ui.previewLayout}
+              onChange={(v) => setUI({ previewLayout: v })}
+              options={[
+                { value: 'flip', label: s.design.viewOne },
+                { value: 'side', label: s.design.viewBoth },
+              ]}
+            />
+            {!side && (
+              <>
+                <span className="mx-1 h-5 w-px bg-line" />
+                <Button size="sm" variant="ghost" onClick={() => setTurned(!turned)}>
+                  <Repeat size={15} /> {turned ? s.spec.seeFront : s.spec.seeBack}
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setUI({ preview: false, faceIndex: shownFace })}>
+                  <Pencil size={14} /> {s.design.editThisFace(faces[shownFace].name)}
+                </Button>
+              </>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )
@@ -589,11 +820,75 @@ export function duplicateSelected(otherFace = false) {
   const face = currentFace(st)
   const els = face.elements.filter((e) => st.ui.selected.includes(e.id))
   if (!els.length) return
-  const copies = els.map((e) => ({ ...structuredClone(e), id: uid(), x: otherFace ? e.x : e.x + 2, y: otherFace ? e.y : e.y + 2 }))
+  const copies = els.map((e) => ({
+    ...structuredClone(e),
+    id: uid(),
+    x: otherFace ? e.x : e.x + 2,
+    y: otherFace ? e.y : e.y + 2,
+  }))
   const targetIdx = otherFace ? (st.ui.faceIndex === 0 ? 1 : 0) : st.ui.faceIndex
   st.mutate((p) => void p.faces[targetIdx]?.elements.push(...copies))
   if (!otherFace) st.setUI({ selected: copies.map((c) => c.id) })
   else st.setUI({ notice: s.design.copiedToOther })
+}
+
+// copied elements live here (not the system clipboard), so they can be pasted on the other face too
+let clipboard: El[] = []
+let pasteCount = 0
+
+export function copySelected(cut = false) {
+  const st = useStore.getState()
+  const els = currentFace(st).elements.filter((e) => st.ui.selected.includes(e.id))
+  if (!els.length) return
+  clipboard = els.map((e) => structuredClone(e))
+  pasteCount = 0
+  if (cut) deleteSelected()
+}
+
+export function pasteClipboard() {
+  if (!clipboard.length) return
+  const st = useStore.getState()
+  const face = currentFace(st)
+  pasteCount++
+  // pasting where the originals still sit nudges the copies so they can be seen
+  const clash = clipboard.some((c) => face.elements.some((e) => e.x === c.x && e.y === c.y))
+  const off = clash ? 2 * pasteCount : 0
+  const copies = clipboard.map((c) => ({
+    ...structuredClone(c),
+    id: uid(),
+    x: c.x + off,
+    y: c.y + off,
+    locked: false,
+  }))
+  st.mutate((p) => void p.faces.find((f) => f.id === face.id)!.elements.push(...copies))
+  st.setUI({ selected: copies.map((c) => c.id), panImage: false })
+}
+
+export const hasClipboard = () => clipboard.length > 0
+
+/** move the selection one step or all the way towards the front or the back */
+export function reorderSelected(dir: 'front' | 'back' | 'up' | 'down') {
+  const st = useStore.getState()
+  const face = currentFace(st)
+  const sel = new Set(st.ui.selected)
+  if (!sel.size) return
+  st.mutate((p) => {
+    const f = p.faces.find((x) => x.id === face.id)!
+    const els = f.elements
+    if (dir === 'front' || dir === 'back') {
+      const picked = els.filter((e) => sel.has(e.id))
+      const rest = els.filter((e) => !sel.has(e.id))
+      f.elements = dir === 'front' ? [...rest, ...picked] : [...picked, ...rest]
+      return
+    }
+    // one step: walk from the side we move towards so neighbours in the selection keep their order
+    const idx = els.map((_, i) => i)
+    if (dir === 'up') idx.reverse()
+    for (const i of idx) {
+      const j = dir === 'up' ? i + 1 : i - 1
+      if (sel.has(els[i].id) && j >= 0 && j < els.length && !sel.has(els[j].id)) [els[i], els[j]] = [els[j], els[i]]
+    }
+  })
 }
 
 export function deleteSelected() {
@@ -613,6 +908,7 @@ function useShortcuts() {
     const st = useStore.getState()
     const mod = e.ctrlKey || e.metaKey
     if (e.key === 'Escape') return st.setUI(st.ui.panImage ? { panImage: false } : st.ui.preview ? { preview: false } : { selected: [] })
+    if ((e.key === '?' || (e.shiftKey && e.code === 'Slash')) && !mod) return st.setUI({ shortcuts: true })
     if (st.ui.preview) return
     if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault()
@@ -622,11 +918,30 @@ function useShortcuts() {
       e.preventDefault()
       return duplicateSelected()
     }
+    if (mod && e.key.toLowerCase() === 'c') return copySelected()
+    if (mod && e.key.toLowerCase() === 'x') return copySelected(true)
+    if (mod && e.key.toLowerCase() === 'v') {
+      e.preventDefault()
+      return pasteClipboard()
+    }
+    if (mod && (e.key === ']' || e.key === '[')) {
+      e.preventDefault()
+      return reorderSelected(e.key === ']' ? (e.shiftKey ? 'front' : 'up') : e.shiftKey ? 'back' : 'down')
+    }
     if (mod && e.key.toLowerCase() === 'a') {
       e.preventDefault()
-      return st.setUI({ selected: currentFace(st).elements.filter((x) => !x.locked).map((x) => x.id) })
+      return st.setUI({
+        selected: currentFace(st)
+          .elements.filter((x) => !x.locked)
+          .map((x) => x.id),
+      })
     }
-    const arrows: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+    const arrows: Record<string, [number, number]> = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+    }
     const a = arrows[e.key]
     if (a && st.ui.selected.length) {
       e.preventDefault()

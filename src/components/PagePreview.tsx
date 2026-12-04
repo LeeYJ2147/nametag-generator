@@ -4,6 +4,7 @@ import type { Plan, Slot } from '../lib/imposition'
 import { mul, type Mat } from '../lib/geom'
 import { drawFace } from '../lib/render'
 import { useLoadTick } from '../lib/hooks'
+import { pageMarks } from '../lib/marks'
 
 /** one printed page drawn with real data, as it will come out of the printer */
 export function PagePreview({
@@ -74,25 +75,40 @@ export function PagePreview({
           drawFace(ctx, face, project.spec.width, project.spec.height, { project, row, quality: 'proxy', editor: false, emptyLabel: emptyLabels?.[pl.face] })
           ctx.restore()
         }
-        ctx.setTransform(...base)
-        ctx.strokeStyle = row ? 'rgba(0,0,0,0.35)' : '#b8bec5'
-        ctx.lineWidth = thin
-        if (!row) ctx.setLineDash([2 * thin, 2 * thin])
-        ctx.strokeRect(pl.box.x, pl.box.y, pl.box.w, pl.box.h)
-        ctx.setLineDash([])
-      }
-      if (slot.fold) {
-        ctx.setTransform(...base)
-        ctx.strokeStyle = '#3182f6'
-        ctx.lineWidth = thin
-        ctx.setLineDash([3 * thin, 2 * thin])
-        ctx.beginPath()
-        ctx.moveTo(slot.fold[0], slot.fold[1])
-        ctx.lineTo(slot.fold[2], slot.fold[3])
-        ctx.stroke()
-        ctx.setLineDash([])
+        if (!row) {
+          // a slot nobody is printed in: only a dashed placeholder on screen
+          ctx.setTransform(...base)
+          ctx.strokeStyle = '#b8bec5'
+          ctx.lineWidth = thin
+          ctx.setLineDash([2 * thin, 2 * thin])
+          ctx.strokeRect(pl.box.x, pl.box.y, pl.box.w, pl.box.h)
+          ctx.setLineDash([])
+        }
       }
     })
+
+    // cut and fold marks exactly as the PDF prints them (front pages only, like the PDF);
+    // drawn at least 1px wide so they stay visible at this small size
+    if (side === 'front') {
+      const used = slots.filter((_, i) => rows[i])
+      const m = pageMarks(used, project.sheet, plan)
+      ctx.setTransform(...base)
+      ctx.lineWidth = thin
+      ctx.strokeStyle = '#bfbfbf'
+      for (const r of m.outlines) ctx.strokeRect(r.x, r.y, r.w, r.h)
+      const seg = (s: number[]) => {
+        ctx.beginPath()
+        ctx.moveTo(s[0], s[1])
+        ctx.lineTo(s[2], s[3])
+        ctx.stroke()
+      }
+      ctx.strokeStyle = '#595959'
+      m.cuts.forEach(seg)
+      ctx.strokeStyle = '#999999'
+      ctx.setLineDash([Math.max(1.5, 3 * thin), Math.max(1.5, 3 * thin)])
+      m.folds.forEach(seg)
+      ctx.setLineDash([])
+    }
   }, [project, plan, side, rows, width, height, scale, showMargins, tick, emptyLabels])
 
   return (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Check as CheckIcon, ChevronLeft, FilePlus2, FolderOpen, Lock, Redo2, Undo2 } from 'lucide-react'
+import { Check as CheckIcon, ChevronLeft, FilePlus2, FolderOpen, Lock, Redo2, Undo2 } from 'lucide-react'
 import { s } from './i18n'
 import { useStore, restoreAutosave, startAutosave, type Step } from './store/useStore'
 import { Button, IconButton, Modal, Switch, Tip, cx } from './components/ui'
@@ -224,9 +224,12 @@ function NextButton() {
   return (
     <>
       <span className="mx-2 h-5 w-px bg-line" />
-      <Button variant={skipList ? 'default' : 'primary'} onClick={() => goStep(next)} className="whitespace-nowrap">
-        {skipList ? s.app.skipList : s.app.nextTo(s.app.steps[next])} <ArrowRight size={16} />
-      </Button>
+      {/* the stepper already names the next step, so the button just says "다음" */}
+      <Tip label={s.app.nextTo(s.app.steps[next])} side="bottom">
+        <Button variant={skipList ? 'default' : 'primary'} onClick={() => goStep(next)} className="min-w-20 whitespace-nowrap">
+          {skipList ? s.app.skipList : s.app.next}
+        </Button>
+      </Tip>
     </>
   )
 }

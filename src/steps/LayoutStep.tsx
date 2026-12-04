@@ -280,7 +280,28 @@ function CountMode() {
         {opts.map((o) => {
           const current = sheet.cols === o.cols && sheet.rows === o.rows && sheet.rotateCells === o.rotated && Math.abs(spec.width - o.tagW) < 0.05
           return (
-            <div key={`${o.cols}-${o.rows}-${o.rotated}`} className={cx('flex items-center gap-3 rounded-xl p-2.5', current ? 'bg-accent-soft ring-2 ring-accent' : 'bg-panel')}>
+            <button
+              type="button"
+              key={`${o.cols}-${o.rows}-${o.rotated}`}
+              aria-pressed={current}
+              onClick={() => {
+                if (current) return
+                const resized = Math.abs(spec.width - o.tagW) >= 0.05 || Math.abs(spec.height - o.tagH) >= 0.05
+                mutate((p) => {
+                  resizeTag(p, o.tagW, o.tagH, true)
+                  p.sheet.cols = o.cols
+                  p.sheet.rows = o.rows
+                  p.sheet.rotateCells = o.rotated
+                  p.sheet.mode = 'count'
+                })
+                // the tag size changed too, so say so once (Ctrl+Z puts it back)
+                if (resized) useStore.getState().setUI({ notice: s.layout.countApplied(o.tagW, o.tagH) })
+              }}
+              className={cx(
+                'flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors',
+                current ? 'bg-accent-soft ring-2 ring-accent' : 'bg-panel hover:bg-panel-2',
+              )}
+            >
               <GridThumb cols={o.cols} rows={o.rows} cellW={o.rotated ? o.tagH : o.tagW} cellH={o.rotated ? o.tagW : o.tagH} on={current} />
               <span className="min-w-0 flex-1 text-[13px]">
                 <span className="block font-semibold">{s.layout.countOption(o.tagW, o.tagH)}</span>
@@ -289,24 +310,7 @@ function CountMode() {
                   {o.rotated && ` · ${s.layout.rotated}`}
                 </span>
               </span>
-              <Button
-                size="sm"
-                variant={current ? 'ghost' : 'default'}
-                disabled={current}
-                onClick={() => {
-                  if (Math.abs(spec.width - o.tagW) >= 0.05 && !confirm(s.layout.countApplyConfirm(o.tagW, o.tagH))) return
-                  mutate((p) => {
-                    resizeTag(p, o.tagW, o.tagH, true)
-                    p.sheet.cols = o.cols
-                    p.sheet.rows = o.rows
-                    p.sheet.rotateCells = o.rotated
-                    p.sheet.mode = 'count'
-                  })
-                }}
-              >
-                {current ? s.layout.countCurrent : s.layout.countApply}
-              </Button>
-            </div>
+            </button>
           )
         })}
       </div>

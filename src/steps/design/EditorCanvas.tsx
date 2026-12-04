@@ -4,6 +4,8 @@ import { currentFace, useStore } from '../../store/useStore'
 import type { El, Face } from '../../model/types'
 import { drawFace, imageRect, isVisible } from '../../lib/render'
 import { useLoadTick } from '../../lib/hooks'
+import { faceCount } from '../../lib/imposition'
+import { copySelected, deleteSelected, duplicateSelected, hasClipboard, pasteClipboard, reorderSelected } from './DesignStep'
 
 type Handle = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw' | 'rot'
 
@@ -51,6 +53,7 @@ export function EditorCanvas() {
   const [box, setBox] = useState({ w: 800, h: 600 })
   const [guides, setGuides] = useState<{ x: number[]; y: number[] }>({ x: [], y: [] })
   const drag = useRef<Drag | null>(null)
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
 
   useLayoutEffect(() => {
     const el = wrapRef.current
@@ -62,6 +65,34 @@ export function EditorCanvas() {
 
   const fit = Math.max(0.5, Math.min((box.w - 48) / (W + PAD * 2), (box.h - 48) / (H + PAD * 2)))
   const scale = ui.zoom === 'fit' ? fit : ui.zoom
+  const scaleRef = useRef(scale)
+  useEffect(() => {
+    scaleRef.current = scale
+  })
+
+  // Ctrl + wheel (or a trackpad pinch) zooms around the pointer
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el) return
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return
+      e.preventDefault()
+      const old = scaleRef.current
+      const next = Math.max(1, Math.min(16, old * Math.exp(-e.deltaY * 0.0015)))
+      if (Math.abs(next - old) < 0.001) return
+      const r = el.getBoundingClientRect()
+      const px = e.clientX - r.left
+      const py = e.clientY - r.top
+      const k = next / old
+      useStore.getState().setUI({ zoom: Math.round(next * 100) / 100 })
+      requestAnimationFrame(() => {
+        el.scrollLeft = (el.scrollLeft + px) * k - px
+        el.scrollTop = (el.scrollTop + py) * k - py
+      })
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [])
   const cw = (W + PAD * 2) * scale
   const ch = (H + PAD * 2) * scale
 
@@ -258,6 +289,16 @@ export function EditorCanvas() {
     setGuides({ x: [], y: [] })
   }
 
+  const onContextMenu = (e: React.MouseEvent) => {
+    e.preventDefault()
+    const pt = toMm(e)
+    const t = hit(pt.x, pt.y)
+    const sel = useStore.getState().ui.selected
+    if (t && !sel.includes(t.id)) useStore.getState().setUI({ selected: [t.id], panImage: false })
+    if (!t) useStore.getState().setUI({ selected: [], panImage: false })
+    if (t || hasClipboard()) setMenu({ x: e.clientX, y: e.clientY })
+  }
+
   const onDoubleClick = (e: React.MouseEvent) => {
     const pt = toMm(e)
     const t = hit(pt.x, pt.y)
@@ -276,6 +317,13 @@ export function EditorCanvas() {
         // a click on the empty workspace clears the selection
         if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.workspace) useStore.getState().setUI({ selected: [], panImage: false })
       }}
+      onContextMenu={(e) => {
+        if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.workspace) {
+          e.preventDefault()
+          useStore.getState().setUI({ selected: [], panImage: false })
+          if (hasClipboard()) setMenu({ x: e.clientX, y: e.clientY })
+        }
+      }}
     >
       <div data-workspace="1" className="flex min-h-full min-w-full items-center justify-center p-6">
         <div
@@ -286,6 +334,7 @@ export function EditorCanvas() {
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
           onDoubleClick={onDoubleClick}
+          onContextMenu={onContextMenu}
         >
           <canvas ref={canvasRef} style={{ width: cw, height: ch }} className="block" />
           {selected.map((el) => (
@@ -302,6 +351,7 @@ export function EditorCanvas() {
       {ui.panImage && (
         <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-[13px] text-white shadow-lg">{s.design.panHint}</div>
       )}
+      {menu && <ContextMenu x={menu.x} y={menu.y} onClose={() => setMenu(null)} />}
       {!face.elements.length && (
         <div className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-white px-4 py-2 text-[13px] text-sub shadow-md">{s.design.emptyCanvas}</div>
       )}
@@ -310,6 +360,77 @@ export function EditorCanvas() {
 }
 
 const round = (v: number) => Math.round(v * 100) / 100
+
+/** right-click menu: the everyday actions without hunting for buttons */
+function ContextMenu({ x, y, onClose }: { x: number; y: number; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = useState({ x, y })
+  const st = useStore.getState()
+  const sel = currentFace(st).elements.filter((e) => st.ui.selected.includes(e.id))
+  const two = faceCount(st.project.spec) === 2
+  const allLocked = sel.length > 0 && sel.every((e) => e.locked)
+
+  useLayoutEffect(() => {
+    const m = ref.current
+    if (!m) return
+    // keep the whole menu on screen
+    setPos({ x: Math.min(x, window.innerWidth - m.offsetWidth - 8), y: Math.min(y, window.innerHeight - m.offsetHeight - 8) })
+  }, [x, y])
+  useEffect(() => {
+    const away = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && onClose()
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('pointerdown', away, true)
+    window.addEventListener('keydown', key)
+    window.addEventListener('blur', onClose)
+    return () => {
+      window.removeEventListener('pointerdown', away, true)
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('blur', onClose)
+    }
+  }, [onClose])
+
+  const item = (label: string, keys: string, run: () => void, danger = false) => (
+    <button
+      key={label}
+      type="button"
+      onClick={() => {
+        run()
+        onClose()
+      }}
+      className={`flex h-8 w-full items-center justify-between gap-6 rounded-md px-2.5 text-left text-[13px] hover:bg-panel ${danger ? 'text-danger' : 'text-ink'}`}
+    >
+      <span>{label}</span>
+      <span className="text-[12px] text-muted">{keys}</span>
+    </button>
+  )
+  const line = (k: string) => <div key={k} className="my-1 h-px bg-line" />
+  const lock = () =>
+    st.mutate((p) => {
+      for (const el of p.faces[st.ui.faceIndex]?.elements ?? []) if (st.ui.selected.includes(el.id)) el.locked = !allLocked
+    })
+
+  return (
+    <div ref={ref} role="menu" className="fixed z-[90] min-w-52 rounded-xl border border-line bg-white p-1 shadow-[0_8px_28px_rgba(0,0,0,0.14)]" style={{ left: pos.x, top: pos.y }}>
+      {sel.length > 0 && [
+        item(s.design.copy, 'Ctrl+C', () => copySelected()),
+        item(s.design.cut, 'Ctrl+X', () => copySelected(true)),
+      ]}
+      {hasClipboard() && item(s.design.paste, 'Ctrl+V', pasteClipboard)}
+      {sel.length > 0 && [
+        item(s.design.duplicateShort, 'Ctrl+D', () => duplicateSelected()),
+        two ? item(s.design.copyToOther, '', () => duplicateSelected(true)) : null,
+        line('l1'),
+        item(s.design.toFront, 'Ctrl+Shift+]', () => reorderSelected('front')),
+        item(s.design.forward, 'Ctrl+]', () => reorderSelected('up')),
+        item(s.design.backward, 'Ctrl+[', () => reorderSelected('down')),
+        item(s.design.toBack, 'Ctrl+Shift+[', () => reorderSelected('back')),
+        line('l2'),
+        item(allLocked ? s.design.unlock : s.design.lock, '', lock),
+        item(s.design.deleteShort, 'Delete', deleteSelected, true),
+      ]}
+    </div>
+  )
+}
 
 function SelBox({ el, scale, handles, pan }: { el: El; scale: number; handles: boolean; pan: boolean }) {
   const style: React.CSSProperties = {

@@ -31,6 +31,7 @@ import { qrMatrix, qrRuns } from './qr'
 import { collectNeeds, drawFace, elementMatrix, imageRect, isDynamic, isVisible, photoAssetId, textFor } from './render'
 import { fillTemplate } from './template'
 import { guideSteps, type Warning } from './output'
+import { pageMarks, type Seg } from './marks'
 
 const PT = 72 / 25.4
 
@@ -249,78 +250,13 @@ async function drawPlacement(c: Ctx, page: PDFPage, pl: Placement, row: Row) {
 
 const MARK = rgb(0.35, 0.35, 0.35)
 
-function segHitsRect(x1: number, y1: number, x2: number, y2: number, r: Rect) {
-  const minX = Math.min(x1, x2)
-  const maxX = Math.max(x1, x2)
-  const minY = Math.min(y1, y2)
-  const maxY = Math.max(y1, y2)
-  return maxX > r.x + 0.05 && minX < r.x + r.w - 0.05 && maxY > r.y + 0.05 && minY < r.y + r.h - 0.05
-}
-
 function drawMarks(page: PDFPage, slots: Slot[], sheet: Project['sheet'], plan: Plan) {
-  const boxes = slots.flatMap((s) => s.placements.map((p) => p.box))
-  const blockers = slots.map((s) => s.rect)
-  const line = (x1: number, y1: number, x2: number, y2: number, dash?: number[], thickness = 0.12, color = MARK) =>
-    page.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness, color, dashArray: dash })
-  const free = (x1: number, y1: number, x2: number, y2: number) =>
-    !blockers.some((r) => segHitsRect(x1, y1, x2, y2, r)) &&
-    Math.min(x1, x2) >= -0.01 && Math.min(y1, y2) >= -0.01 && Math.max(x1, x2) <= plan.pageW + 0.01 && Math.max(y1, y2) <= plan.pageH + 0.01
-
-  if (sheet.cutMarks === 'outline' || sheet.cutMarks === 'both') {
-    for (const r of boxes) page.drawRectangle({ x: r.x, y: r.y, width: r.w, height: r.h, borderColor: rgb(0.75, 0.75, 0.75), borderWidth: 0.1 })
-  }
-  if (sheet.cutMarks === 'corners' || sheet.cutMarks === 'both') {
-    const L = 4
-    const G = 1
-    for (const r of boxes) {
-      for (const [cx, cy, sx, sy] of [
-        [r.x, r.y, -1, -1],
-        [r.x + r.w, r.y, 1, -1],
-        [r.x, r.y + r.h, -1, 1],
-        [r.x + r.w, r.y + r.h, 1, 1],
-      ]) {
-        // horizontal mark extends outward along x, vertical along y
-        for (let len = L; len >= 1.5; len -= 0.5) {
-          const hx1 = cx + sx * G
-          const hx2 = cx + sx * (G + len)
-          if (free(hx1, cy, hx2, cy)) {
-            line(hx1, cy, hx2, cy)
-            break
-          }
-        }
-        for (let len = L; len >= 1.5; len -= 0.5) {
-          const vy1 = cy + sy * G
-          const vy2 = cy + sy * (G + len)
-          if (free(cx, vy1, cx, vy2)) {
-            line(cx, vy1, cx, vy2)
-            break
-          }
-        }
-      }
-    }
-    // cut guides at the paper edge for every cut line (handy with a paper cutter)
-    const xs = [...new Set(boxes.flatMap((r) => [r.x, r.x + r.w]).map((v) => +v.toFixed(2)))]
-    const ys = [...new Set(boxes.flatMap((r) => [r.y, r.y + r.h]).map((v) => +v.toFixed(2)))]
-    const top = Math.min(...blockers.map((r) => r.y))
-    const bottom = Math.max(...blockers.map((r) => r.y + r.h))
-    const left = Math.min(...blockers.map((r) => r.x))
-    const right = Math.max(...blockers.map((r) => r.x + r.w))
-    for (const x of xs) {
-      if (top > 3) line(x, Math.max(0.5, top - 6), x, top - 1.5)
-      if (plan.pageH - bottom > 3) line(x, bottom + 1.5, x, Math.min(plan.pageH - 0.5, bottom + 6))
-    }
-    for (const y of ys) {
-      if (left > 3) line(Math.max(0.5, left - 6), y, left - 1.5, y)
-      if (plan.pageW - right > 3) line(right + 1.5, y, Math.min(plan.pageW - 0.5, right + 6), y)
-    }
-  }
-  if (sheet.foldMarks) {
-    for (const s of slots) {
-      if (!s.fold) continue
-      const [x1, y1, x2, y2] = s.fold
-      line(x1, y1, x2, y2, [1.5, 1.5], 0.12, rgb(0.6, 0.6, 0.6))
-    }
-  }
+  const m = pageMarks(slots, sheet, plan)
+  const line = ([x1, y1, x2, y2]: Seg, dash?: number[], color = MARK) =>
+    page.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: 0.12, color, dashArray: dash })
+  for (const r of m.outlines) page.drawRectangle({ x: r.x, y: r.y, width: r.w, height: r.h, borderColor: rgb(0.75, 0.75, 0.75), borderWidth: 0.1 })
+  for (const sg of m.cuts) line(sg)
+  for (const sg of m.folds) line(sg, [1.5, 1.5], rgb(0.6, 0.6, 0.6))
 }
 
 // ---- guide & test pages -----------------------------------------------------
