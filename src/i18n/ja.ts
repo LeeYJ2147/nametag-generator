@@ -306,6 +306,7 @@ export const ja: Strings = {
     editThisFace: (face: string) => `${face}を編集`,
     viewOne: '1面ずつ',
     viewBoth: '並べて表示',
+    editBoth: '表と裏を並べて編集',
     alignEach: 'お互いに揃える',
     alignLeft: '左揃え',
     alignCenterH: '左右中央揃え',

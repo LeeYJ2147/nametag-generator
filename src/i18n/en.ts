@@ -306,6 +306,7 @@ export const en: Strings = {
     editThisFace: (face: string) => `Edit ${face}`,
     viewOne: 'One at a time',
     viewBoth: 'Side by side',
+    editBoth: 'Edit both sides side by side',
     alignEach: 'Align to each other',
     alignLeft: 'Align left',
     alignCenterH: 'Center horizontally',

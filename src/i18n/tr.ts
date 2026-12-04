@@ -306,6 +306,7 @@ export const tr: Strings = {
     editThisFace: (face: string) => `${face} yüzünü düzenle`,
     viewOne: 'Teker teker',
     viewBoth: 'Yan yana',
+    editBoth: 'İki yüzü yan yana düzenle',
     alignEach: 'Birbirine hizala',
     alignLeft: 'Sola hizala',
     alignCenterH: 'Yatay ortala',

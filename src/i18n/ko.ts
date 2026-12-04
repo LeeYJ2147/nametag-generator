@@ -312,6 +312,7 @@ export const ko = {
     editThisFace: (face: string) => `${face} 편집`,
     viewOne: '한 장씩',
     viewBoth: '나란히',
+    editBoth: '앞뒷면 나란히 편집',
     alignEach: '서로 맞추기',
     alignLeft: '왼쪽 맞춤',
     alignCenterH: '가로 가운데',

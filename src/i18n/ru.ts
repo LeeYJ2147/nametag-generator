@@ -319,6 +319,7 @@ export const ru: Strings = {
     editThisFace: (face: string) => `Править: ${face}`,
     viewOne: 'По одной',
     viewBoth: 'Рядом',
+    editBoth: 'Редактировать обе стороны рядом',
     alignEach: 'Выровнять относительно друг друга',
     alignLeft: 'По левому краю',
     alignCenterH: 'По центру по горизонтали',

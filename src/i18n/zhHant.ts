@@ -306,6 +306,7 @@ export const zhHant: Strings = {
     editThisFace: (face: string) => `編輯${face}`,
     viewOne: '逐面檢視',
     viewBoth: '並排檢視',
+    editBoth: '並排編輯正反面',
     alignEach: '彼此對齊',
     alignLeft: '靠左對齊',
     alignCenterH: '水平置中',

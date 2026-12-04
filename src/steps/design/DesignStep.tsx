@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   ChevronLeft,
+  Columns2,
   ChevronRight,
   Circle,
   Eye,
@@ -42,7 +43,7 @@ import { importImageFile } from '../../lib/assets'
 import { faceCount } from '../../lib/imposition'
 import { useKey, usePreload } from '../../lib/hooks'
 import { goStep } from '../../App'
-import { EditorCanvas } from './EditorCanvas'
+import { EditorCanvas, PAD } from './EditorCanvas'
 import { Props } from './Props'
 import { ShortcutSheet } from './ShortcutSheet'
 
@@ -66,7 +67,7 @@ export function DesignStep() {
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <CanvasBar />
-        <div className="min-h-0 flex-1">{ui.preview ? <DesignPreview /> : <EditorCanvas />}</div>
+        <div className="min-h-0 flex-1">{ui.preview ? <DesignPreview /> : <EditorArea />}</div>
       </div>
       {ui.inspectorOpen && (
         <aside className="scroll-thin w-[300px] shrink-0 overflow-auto border-l border-line bg-surface">
@@ -569,6 +570,99 @@ function Layers_() {
   )
 }
 
+// ---- centre: the editing area (one face, or both side by side) -------------------------------
+
+/** soft entrance: the editor slides in from the side of the face it is coming to */
+function useEnter(ref: React.RefObject<HTMLDivElement | null>, key: number, from: number) {
+  const first = useRef(true)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const dx = first.current ? 0 : from * 28
+    first.current = false
+    el.animate(
+      [
+        { opacity: 0, transform: `translateX(${dx}px) scale(0.985)` },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' },
+    )
+  }, [ref, key, from])
+}
+
+function EditorArea() {
+  const project = useStore((st) => st.project)
+  const faceIndex = useStore((st) => st.ui.faceIndex)
+  const editLayout = useStore((st) => st.ui.editLayout)
+  const faces = project.faces.slice(0, faceCount(project.spec))
+  const side = faces.length > 1 && editLayout === 'side'
+  const ref = useRef<HTMLDivElement>(null)
+  // in one-face mode the editor glides in when the face changes (back comes from the right, front from the left)
+  useEnter(ref, side ? -1 : faceIndex, faceIndex === 1 ? 1 : -1)
+  if (!side) {
+    return (
+      <div ref={ref} className="h-full">
+        <EditorCanvas />
+      </div>
+    )
+  }
+  return (
+    <div ref={ref} className="flex h-full">
+      {faces.map((f, i) => (
+        <div key={i} className={cx('relative min-w-0 flex-1', i > 0 && 'border-l border-line')}>
+          {i === faceIndex ? <EditorCanvas /> : <OtherFace index={i} />}
+          <span
+            className={cx(
+              'pointer-events-none absolute top-3 left-3 rounded-full px-2.5 py-1 text-[12px] font-semibold transition-colors',
+              i === faceIndex ? 'bg-accent text-white' : 'bg-surface text-sub shadow-sm',
+            )}
+          >
+            {f.name}
+          </span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** the face not being edited, drawn at the same size as the editor beside it; a click makes it the one being edited */
+function OtherFace({ index }: { index: number }) {
+  const project = useStore((st) => st.project)
+  const previewRow = useStore((st) => st.ui.previewRow)
+  const setUI = useStore((st) => st.setUI)
+  const face = project.faces[index]
+  const { width: W, height: H } = project.spec
+  const box = useRef<HTMLDivElement>(null)
+  const [room, setRoom] = useState({ w: 400, h: 400 })
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    const ro = new ResizeObserver(([e]) => setRoom({ w: e.contentRect.width, h: e.contentRect.height }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  // same fit rule as the editor, so both faces show at the same size
+  const scale = Math.max(0.5, Math.min((room.w - 48) / (W + PAD * 2), (room.h - 48) / (H + PAD * 2)))
+  return (
+    <div ref={box} className="flex h-full items-center justify-center bg-work">
+      <Tip label={s.design.editThisFace(face.name)} side="bottom">
+        <button
+          type="button"
+          onClick={() => setUI({ faceIndex: index, selected: [], panImage: false })}
+          className="group relative block cursor-pointer shadow-[0_6px_20px_rgba(0,0,0,0.12)] outline-2 outline-offset-4 outline-transparent transition-[outline-color] hover:outline-accent"
+        >
+          <FaceCanvas face={face} project={project} row={project.data.rows[previewRow] ?? null} width={W * scale} />
+          <span className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100">
+            <span className="flex items-center gap-1.5 rounded-full bg-ink/85 px-3 py-1.5 text-[13px] font-medium text-surface">
+              <Pencil size={13} /> {s.design.editThisFace(face.name)}
+            </span>
+          </span>
+        </button>
+      </Tip>
+    </div>
+  )
+}
+
 // ---- centre: bar above the canvas, preview ---------------------------------------------------
 
 const ZOOMS = [2, 3, 4, 6, 8, 12]
@@ -614,6 +708,16 @@ function CanvasBar() {
           />
         ) : (
           <span className="shrink-0 text-[14px] font-semibold whitespace-nowrap">{faces[0].name}</span>
+        )}
+        {faces.length > 1 && (
+          <IconButton
+            label={s.design.editBoth}
+            active={ui.editLayout === 'side' && !ui.preview}
+            aria-pressed={ui.editLayout === 'side'}
+            onClick={() => setUI({ editLayout: ui.editLayout === 'side' ? 'one' : 'side', preview: false })}
+          >
+            <Columns2 size={17} />
+          </IconButton>
         )}
 
         <div className="mx-auto flex min-w-0 items-center gap-1">

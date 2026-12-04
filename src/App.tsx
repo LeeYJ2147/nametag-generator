@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check as CheckIcon, ChevronLeft, CircleHelp, FilePlus2, FolderOpen, Lock, Redo2, Undo2 } from 'lucide-react'
+import { Check as CheckIcon, ChevronLeft, ChevronRight, CircleHelp, FilePlus2, FolderOpen, Lock, Redo2, Undo2 } from 'lucide-react'
 import { s } from './i18n'
 import { useStore, restoreAutosave, startAutosave, type Step } from './store/useStore'
 import { Button, IconButton, Modal, Switch, Tip, cx } from './components/ui'
@@ -111,6 +111,7 @@ function TopBar() {
       <div className="mx-auto flex items-center gap-1">
         <BackButton />
         <Stepper />
+        <NextButton />
       </div>
       <div className="flex items-center gap-1">
         <IconButton label={s.app.help} onClick={() => useStore.getState().setUI({ tutorial: 0 })}>
@@ -150,7 +151,6 @@ function TopBar() {
         <Button size="sm" variant="soft" className="ml-1" onClick={() => setSaving(true)}>
           {s.app.save}
         </Button>
-        <NextButton />
       </div>
       {saving && <SaveDialog onClose={() => setSaving(false)} />}
     </header>
@@ -240,14 +240,23 @@ function NextButton() {
   const next = (step + 1) as Step
   const skipList = step === 0 && !hasData
   return (
-    <>
-      <span className="mx-2 h-5 w-px bg-line" />
-      {/* the stepper already names the next step, so the button just says "다음" */}
-      <Tip label={s.app.nextTo(s.app.steps[next])} side="bottom">
-        <Button variant={skipList ? 'default' : 'primary'} onClick={() => goStep(next)} className="min-w-20 whitespace-nowrap">
-          {skipList ? s.app.skipList : s.app.next}
-        </Button>
-      </Tip>
-    </>
+    // right after the steps, mirroring the back arrow before them: it reads as "go on to the next step"
+    <Tip label={s.app.nextTo(s.app.steps[next])} side="bottom">
+      <Button
+        variant={skipList ? 'default' : 'primary'}
+        onClick={() => goStep(next)}
+        className={cx('group ml-3 h-10 rounded-full pr-3.5 pl-4.5 whitespace-nowrap', !skipList && 'shadow-[0_4px_14px_rgba(49,130,246,0.28)]')}
+      >
+        {skipList ? (
+          s.app.skipList
+        ) : (
+          <>
+            {s.app.next}
+            <span className="font-normal opacity-80">· {s.app.steps[next]}</span>
+          </>
+        )}
+        <ChevronRight size={18} className="transition-transform group-hover:translate-x-0.5" />
+      </Button>
+    </Tip>
   )
 }

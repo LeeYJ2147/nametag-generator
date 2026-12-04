@@ -18,7 +18,7 @@ interface Drag {
   moved: boolean
 }
 
-const PAD = 16 // mm of workspace shown around the tag
+export const PAD = 16 // mm of workspace shown around the tag
 
 const rad = (d: number) => (d * Math.PI) / 180
 

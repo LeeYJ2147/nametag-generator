@@ -314,6 +314,7 @@ export const ar: Strings = {
     editThisFace: (face: string) => `تحرير ${face}`,
     viewOne: 'واحد في كل مرة',
     viewBoth: 'جنبًا إلى جنب',
+    editBoth: 'تحرير الوجهين جنبًا إلى جنب',
     alignEach: 'محاذاة بعضها لبعض',
     alignLeft: 'محاذاة لليسار',
     alignCenterH: 'توسيط أفقي',
