@@ -3,8 +3,8 @@
 엑셀이나 CSV 명단으로 명찰을 한 번에 만들어 PDF로 저장하거나 바로 인쇄하는 웹 앱입니다.
 설치할 것이 없고, 명단과 사진은 브라우저 밖으로 나가지 않습니다(서버로 보내지 않음).
 
-- 웹 주소: (배포 후 여기에 GitHub Pages 주소를 적습니다)
-- 인터넷이 없는 곳에서 쓸 때: `nametag-offline.html` 파일 하나를 받아 더블클릭합니다. 배포된 사이트 주소 뒤에 `/nametag-offline.html`을 붙이면 받을 수 있습니다. 오프라인 파일에는 글꼴이 프리텐다드(보통·굵게)만 들어 있습니다.
+- 웹 주소: https://leeyj2147.github.io/nametag-generator/
+- 인터넷이 없는 곳에서 쓸 때: `nametag-offline.html` 파일 하나를 받아 더블클릭합니다. https://leeyj2147.github.io/nametag-generator/nametag-offline.html 에서 받을 수 있습니다(열린 화면에서 Ctrl+S로 저장). 오프라인 파일에는 글꼴이 프리텐다드(보통·굵게)만 들어 있습니다.
 
 권장 브라우저: 크롬 또는 엣지 최신 버전.
 
