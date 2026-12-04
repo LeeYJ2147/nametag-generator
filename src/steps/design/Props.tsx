@@ -19,7 +19,6 @@ import {
   ImageUp,
   Lock,
   LockOpen,
-  MousePointerClick,
   QrCode,
   RotateCcw,
   SendToBack,
@@ -123,10 +122,6 @@ function FaceProps({ face }: { face: Face }) {
           <ImageUp size={16} /> {s.design.addBgImage}
         </Button>
       </Section>
-      <div className="mx-5 mt-2 flex items-start gap-2.5 rounded-xl bg-panel p-3.5 text-[13px] leading-snug text-sub">
-        <MousePointerClick size={18} className="mt-0.5 shrink-0 text-muted" />
-        {s.design.selectHint}
-      </div>
     </>
   )
 }

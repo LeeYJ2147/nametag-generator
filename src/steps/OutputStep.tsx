@@ -4,7 +4,7 @@ import { useStore } from '../store/useStore'
 import { Button, Check, Field, NumInput, Note, Section, Select, cx } from '../components/ui'
 import { PagePreview } from '../components/PagePreview'
 import { buildPlan } from '../lib/imposition'
-import { checkRows, guideSteps, outputEntries, type Warning } from '../lib/output'
+import { checkRows, guideSteps, outputEntries, printOrder, type Warning } from '../lib/output'
 import { downloadBlob } from '../lib/projectFile'
 import { usePreload } from '../lib/hooks'
 
@@ -31,6 +31,7 @@ function Who() {
   const { data, output } = project
   const excluded = new Set(output.excluded)
   const cols = data.columns.slice(0, 3)
+  const order = useMemo(() => printOrder(project), [project])
   return (
     <>
       <Section title={s.output.who}>
@@ -61,7 +62,7 @@ function Who() {
       <div className="min-h-0 flex-1 overflow-auto">
         <table className="w-full text-[13px]">
           <tbody>
-            {data.rows.map((r, i) => (
+            {order.map((i) => (
               <tr
                 key={i}
                 className={cx('cursor-pointer border-b border-line hover:bg-panel', excluded.has(i) && 'text-[#b0b8c1]')}
@@ -80,7 +81,7 @@ function Who() {
                 <td className="w-8 text-muted tabular-nums">{i + 1}</td>
                 {cols.map((c) => (
                   <td key={c} className="max-w-28 truncate py-1.5 pr-2">
-                    {r[c]}
+                    {data.rows[i][c]}
                   </td>
                 ))}
               </tr>
@@ -190,15 +191,15 @@ function Actions() {
         <Check checked={project.sheet.guidePage} onChange={(v) => mutate((p) => void (p.sheet.guidePage = v))} label={s.output.guidePage} />
         {busy ? <Note>{busy}</Note> : msg && <Note tone={msg.tone === 'error' ? 'error' : 'info'}>{msg.text}</Note>}
       </Section>
-      <Section title={s.output.test}>
-        <p className="text-[13px] leading-snug text-sub">{s.output.testHint}</p>
+      <Section title={s.output.test} info={s.output.testHint}>
         <Button className="w-full" disabled={!!busy} onClick={() => run('test')}>
           {s.output.test}
         </Button>
       </Section>
       <Section title={s.output.guide}>
         <ol className="list-decimal space-y-1.5 pl-4 text-[13px] leading-relaxed text-sub">
-          {guideSteps(project).map((t) => (
+          {/* the scale step is already the warning note above */}
+          {guideSteps(project).slice(1).map((t) => (
             <li key={t}>{t}</li>
           ))}
         </ol>

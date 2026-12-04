@@ -78,7 +78,6 @@ function Importer({ onRead }: { onRead: (p: Pending) => void }) {
   return (
     <div className="mx-auto max-w-2xl px-6 pt-14 pb-10">
       <h1 className="text-[26px] font-bold tracking-tight">{s.data.title}</h1>
-      <p className="mt-2 text-[15px] text-sub">{s.data.intro}</p>
 
       <button
         type="button"
@@ -132,7 +131,6 @@ function Importer({ onRead }: { onRead: (p: Pending) => void }) {
         </div>
       )}
 
-      <p className="mt-8 text-center text-[13px] text-muted">{s.data.noData}</p>
     </div>
   )
 }

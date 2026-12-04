@@ -305,7 +305,6 @@ function SpecPreview() {
           </figure>
         )}
       </div>
-      <p className="mt-5 text-[13px] text-muted">{two ? s.spec.previewNote(W, H) : s.spec.sizeNote(W, H)}</p>
     </div>
   )
 }

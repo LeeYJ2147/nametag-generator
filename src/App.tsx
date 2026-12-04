@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, ArrowRight, Check as CheckIcon, FilePlus2, FolderOpen, Lock, Redo2, Undo2 } from 'lucide-react'
+import { ArrowRight, Check as CheckIcon, ChevronLeft, FilePlus2, FolderOpen, Lock, Redo2, Undo2 } from 'lucide-react'
 import { s } from './i18n'
 import { useStore, restoreAutosave, startAutosave, type Step } from './store/useStore'
 import { Button, IconButton, Modal, Switch, Tip, cx } from './components/ui'
@@ -57,9 +57,8 @@ export default function App() {
       <main className="min-h-0 flex-1">
         <Body />
       </main>
-      <Footer />
       {notice && (
-        <div className="rise fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-5 py-2.5 text-[14px] text-white shadow-lg">{notice}</div>
+        <div className="rise fixed bottom-8 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-5 py-2.5 text-[14px] text-white shadow-lg">{notice}</div>
       )}
     </div>
   )
@@ -96,7 +95,10 @@ function TopBar() {
           />
         </Tip>
       </div>
-      <Stepper />
+      <div className="mx-auto flex items-center gap-1">
+        <BackButton />
+        <Stepper />
+      </div>
       <div className="flex items-center gap-1">
         <IconButton label={`${s.app.undo} (Ctrl+Z)`} disabled={!canUndo} onClick={undo}>
           <Undo2 size={18} />
@@ -130,6 +132,7 @@ function TopBar() {
         <Button size="sm" variant="soft" className="ml-1" onClick={() => setSaving(true)}>
           {s.app.save}
         </Button>
+        <NextButton />
       </div>
       {saving && <SaveDialog onClose={() => setSaving(false)} />}
     </header>
@@ -140,7 +143,7 @@ function Stepper() {
   const step = useStore((st) => st.ui.step)
   const progress = useStore((st) => st.project.progress)
   return (
-    <nav className="mx-auto flex items-center" aria-label={s.app.stepsLabel}>
+    <nav className="flex items-center" aria-label={s.app.stepsLabel}>
       {s.app.steps.map((label, i) => {
         const current = i === step
         const open = i <= progress
@@ -203,28 +206,27 @@ function SaveDialog({ onClose }: { onClose: () => void }) {
   )
 }
 
-function Footer() {
+function BackButton() {
+  const step = useStore((st) => st.ui.step)
+  return (
+    <IconButton label={step > 0 ? s.app.prevTo(s.app.steps[step - 1]) : s.app.prev} disabled={step === 0} onClick={() => goStep((step - 1) as Step)}>
+      <ChevronLeft size={20} />
+    </IconButton>
+  )
+}
+
+function NextButton() {
   const step = useStore((st) => st.ui.step)
   const hasData = useStore((st) => st.project.data.rows.length > 0)
+  if (step >= 4) return null
   const next = (step + 1) as Step
   const skipList = step === 0 && !hasData
   return (
-    <footer className="flex h-16 shrink-0 items-center justify-between gap-4 border-t border-line bg-white px-5">
-      <div className="w-40">
-        {step > 0 && (
-          <Button variant="ghost" onClick={() => goStep((step - 1) as Step)}>
-            <ArrowLeft size={16} /> {s.app.steps[step - 1]}
-          </Button>
-        )}
-      </div>
-      <span className="truncate text-[14px] text-sub">{s.app.stepHints[step]}</span>
-      <div className="flex w-40 justify-end">
-        {step < 4 && (
-          <Button variant={skipList ? 'default' : 'primary'} size="lg" onClick={() => goStep(next)}>
-            {skipList ? s.app.skipList : s.app.nextTo(s.app.steps[next])} <ArrowRight size={17} />
-          </Button>
-        )}
-      </div>
-    </footer>
+    <>
+      <span className="mx-2 h-5 w-px bg-line" />
+      <Button variant={skipList ? 'default' : 'primary'} onClick={() => goStep(next)} className="whitespace-nowrap">
+        {skipList ? s.app.skipList : s.app.nextTo(s.app.steps[next])} <ArrowRight size={16} />
+      </Button>
+    </>
   )
 }

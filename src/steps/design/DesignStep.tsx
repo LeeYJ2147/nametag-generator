@@ -578,7 +578,6 @@ function DesignPreview() {
           </figure>
         ))}
       </div>
-      <p className="text-[13px] text-muted">{s.design.previewNote}</p>
     </div>
   )
 }

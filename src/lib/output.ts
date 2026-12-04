@@ -18,15 +18,24 @@ export interface Warning {
   at?: { face: number; id: string }
 }
 
-/** rows to print, in print order, with their index in the name list (null = blank tag) */
-export function outputEntries(p: Project): { row: Row; src: number | null }[] {
-  const excluded = new Set(p.output.excluded)
-  let list = p.data.rows.map((row, src) => ({ row, src: src as number | null })).filter((e) => !excluded.has(e.src!))
+/** indexes of every name-list row, in print order (sorted and/or reversed) */
+export function printOrder(p: Project): number[] {
+  let order = p.data.rows.map((_, i) => i)
   const key = p.output.sortBy
   if (key) {
     const coll = new Intl.Collator('ko', { numeric: true })
-    list = [...list].sort((a, b) => coll.compare(a.row[key] ?? '', b.row[key] ?? '') * (p.output.sortDesc ? -1 : 1))
+    order.sort((a, b) => coll.compare(p.data.rows[a][key] ?? '', p.data.rows[b][key] ?? ''))
   }
+  if (p.output.sortDesc) order = order.reverse()
+  return order
+}
+
+/** rows to print, in print order, with their index in the name list (null = blank tag) */
+export function outputEntries(p: Project): { row: Row; src: number | null }[] {
+  const excluded = new Set(p.output.excluded)
+  const list = printOrder(p)
+    .filter((i) => !excluded.has(i))
+    .map((i) => ({ row: p.data.rows[i], src: i as number | null }))
   const blanks = Array.from({ length: Math.max(0, p.output.blanks) }, () => ({ row: {} as Row, src: null }))
   return [...list, ...blanks]
 }

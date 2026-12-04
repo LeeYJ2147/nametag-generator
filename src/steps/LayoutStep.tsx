@@ -1,8 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { CircleAlert, LayoutGrid, Magnet, Plus, Trash2, TriangleAlert, X } from 'lucide-react'
+import { CircleAlert, LayoutGrid, Plus, Trash2, TriangleAlert, X } from 'lucide-react'
 import { s } from '../i18n'
 import { useStore } from '../store/useStore'
-import { Button, Field, Group, IconButton, NumInput, Note, Section, Segmented, Select, Switch, TextInput, Tip, cx } from '../components/ui'
+import { Button, Field, Group, IconButton, InfoTip, NumInput, Note, Section, Segmented, Select, Switch, TextInput, Tip, cx } from '../components/ui'
 import { PagePreview } from '../components/PagePreview'
 import { PAPER_PRESETS } from '../model/presets'
 import { uid } from '../model/defaults'
@@ -143,10 +143,6 @@ export function LayoutStep() {
 
           {sheet.mode === 'manual' && (
             <>
-              <div className="flex items-start gap-2 rounded-xl bg-panel p-3 text-[13px] text-sub">
-                <Magnet size={16} className="mt-0.5 shrink-0 text-accent" />
-                {s.layout.manualHint}
-              </div>
               <div className="grid grid-cols-2 gap-2">
                 <Button
                   size="sm"
@@ -223,7 +219,9 @@ function MarginFields({ sheet, set }: { sheet: SheetSpec; set: (fn: (sh: SheetSp
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="flex items-center gap-1 text-[12px] font-medium text-sub">{s.layout.margin}</span>
+        <span className="flex items-center gap-1 text-[12px] font-medium text-sub">
+          {s.layout.margin} <InfoTip text={s.layout.marginHint} />
+        </span>
         <button type="button" className="text-[12px] font-medium text-accent" onClick={() => setSplit(!split)}>
           {split ? s.layout.marginAll : s.layout.marginEach}
         </button>
@@ -239,7 +237,6 @@ function MarginFields({ sheet, set }: { sheet: SheetSpec; set: (fn: (sh: SheetSp
       ) : (
         <NumInput value={m.top} min={0} max={100} step={0.5} unit="mm" onChange={(v) => set((sh) => void (sh.margin = { top: v, right: v, bottom: v, left: v }), 'margin')} />
       )}
-      <p className="mt-1 text-[12px] text-muted">{s.layout.marginHint}</p>
     </div>
   )
 }
