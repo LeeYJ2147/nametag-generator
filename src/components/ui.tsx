@@ -1,12 +1,71 @@
 import { useEffect, useRef, useState, type ReactNode, type ButtonHTMLAttributes } from 'react'
+import { createPortal } from 'react-dom'
+import { ChevronDown, Info, X } from 'lucide-react'
 import { SWATCHES } from '../model/presets'
 import { s } from '../i18n'
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
+// ---- tooltip ------------------------------------------------------------------
+
+type Side = 'top' | 'bottom' | 'left' | 'right'
+
+/** hover bubble rendered in a portal so scrolling panels never clip it */
+export function Tip({ label, side = 'top', children, className }: { label: ReactNode; side?: Side; children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
+  const timer = useRef<number | undefined>(undefined)
+  const show = () => {
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => {
+      const r = ref.current?.getBoundingClientRect()
+      if (!r) return
+      const x = side === 'left' ? r.left - 8 : side === 'right' ? r.right + 8 : r.left + r.width / 2
+      const y = side === 'top' ? r.top - 8 : side === 'bottom' ? r.bottom + 8 : r.top + r.height / 2
+      setPos({ x, y })
+    }, 280)
+  }
+  const hide = () => {
+    window.clearTimeout(timer.current)
+    setPos(null)
+  }
+  useEffect(() => () => window.clearTimeout(timer.current), [])
+  if (!label) return <>{children}</>
+  const tf = { top: 'translate(-50%,-100%)', bottom: 'translate(-50%,0)', left: 'translate(-100%,-50%)', right: 'translate(0,-50%)' }[side]
+  return (
+    <span ref={ref} className={cx('inline-flex', className)} onPointerEnter={show} onPointerLeave={hide} onPointerDown={hide}>
+      {children}
+      {pos &&
+        createPortal(
+          <span
+            role="tooltip"
+            className="pointer-events-none fixed z-[100] max-w-64 rounded-lg bg-ink/95 px-2.5 py-1.5 text-[12px] leading-snug whitespace-pre-line text-white shadow-lg"
+            style={{ left: pos.x, top: pos.y, transform: tf }}
+          >
+            {label}
+          </span>,
+          document.body,
+        )}
+    </span>
+  )
+}
+
+/** small ⓘ that explains a setting on hover */
+export function InfoTip({ text, side = 'top' }: { text: ReactNode; side?: Side }) {
+  return (
+    <Tip label={text} side={side}>
+      <span className="inline-flex cursor-help text-muted hover:text-sub" aria-label={typeof text === 'string' ? text : undefined}>
+        <Info size={14} strokeWidth={2} />
+      </span>
+    </Tip>
+  )
+}
+
+// ---- buttons ------------------------------------------------------------------
+
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'default' | 'ghost' | 'danger'
-  size?: 'sm' | 'md'
+  variant?: 'primary' | 'default' | 'ghost' | 'danger' | 'soft'
+  size?: 'sm' | 'md' | 'lg'
   active?: boolean
 }
 
@@ -16,24 +75,59 @@ export function Button({ variant = 'default', size = 'md', active, className, ..
       type="button"
       {...rest}
       className={cx(
-        'inline-flex items-center justify-center gap-1.5 rounded border whitespace-nowrap transition-colors disabled:opacity-40 disabled:cursor-not-allowed',
-        size === 'sm' ? 'h-7 px-2 text-xs' : 'h-8 px-3',
-        variant === 'primary' && 'bg-accent border-accent text-white hover:bg-[#194f9f]',
-        variant === 'default' && (active ? 'bg-accent-soft border-accent text-accent' : 'bg-white border-line hover:border-[#c5c9ce]'),
-        variant === 'ghost' && (active ? 'bg-accent-soft border-transparent text-accent' : 'border-transparent hover:bg-panel'),
-        variant === 'danger' && 'bg-white border-line text-[#b42318] hover:border-[#b42318]',
+        'inline-flex items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed disabled:opacity-40',
+        size === 'sm' && 'h-8 rounded-lg px-2.5 text-[13px]',
+        size === 'md' && 'h-9 rounded-[10px] px-3.5 text-[14px]',
+        size === 'lg' && 'h-12 rounded-xl px-5 text-[15px] font-semibold',
+        variant === 'primary' && 'bg-accent text-white hover:bg-accent-strong',
+        variant === 'soft' && 'bg-accent-soft text-accent hover:bg-[#d6e8ff]',
+        variant === 'default' && (active ? 'bg-accent-soft text-accent' : 'bg-panel text-ink hover:bg-panel-2'),
+        variant === 'ghost' && (active ? 'bg-accent-soft text-accent' : 'text-sub hover:bg-panel'),
+        variant === 'danger' && 'bg-danger-soft text-danger hover:bg-[#ffdede]',
         className,
       )}
     />
   )
 }
 
-export function Field({ label, children, hint, className }: { label: ReactNode; children: ReactNode; hint?: ReactNode; className?: string }) {
+/** square icon button with a tooltip */
+export function IconButton({
+  label,
+  side = 'bottom',
+  active,
+  className,
+  size = 32,
+  tone,
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & { label: string; side?: Side; active?: boolean; size?: number; tone?: 'danger' }) {
   return (
-    <label className={cx('block', className)}>
-      <span className="mb-1 block text-xs text-muted">{label}</span>
+    <Tip label={label} side={side}>
+      <button
+        type="button"
+        aria-label={label}
+        {...rest}
+        style={{ width: size, height: size }}
+        className={cx(
+          'inline-flex shrink-0 items-center justify-center rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-35',
+          active ? 'bg-accent-soft text-accent' : tone === 'danger' ? 'text-sub hover:bg-danger-soft hover:text-danger' : 'text-sub hover:bg-panel hover:text-ink',
+          className,
+        )}
+      />
+    </Tip>
+  )
+}
+
+// ---- form controls -------------------------------------------------------------------
+
+export function Field({ label, children, hint, info, className }: { label: ReactNode; children: ReactNode; hint?: ReactNode; info?: ReactNode; className?: string }) {
+  return (
+    <label className={cx('block min-w-0', className)}>
+      <span className="mb-1.5 flex items-center gap-1 text-[12px] font-medium text-sub">
+        {label}
+        {info && <InfoTip text={info} />}
+      </span>
       {children}
-      {hint && <span className="mt-1 block text-[11px] leading-snug text-muted">{hint}</span>}
+      {hint && <span className="mt-1 block text-[12px] leading-snug text-muted">{hint}</span>}
     </label>
   )
 }
@@ -42,7 +136,8 @@ export function Row({ children, className }: { children: ReactNode; className?: 
   return <div className={cx('flex items-end gap-2', className)}>{children}</div>
 }
 
-const inputCls = 'h-8 w-full rounded border border-line bg-white px-2 outline-none focus:border-accent'
+const inputCls =
+  'h-9 w-full min-w-0 rounded-[10px] border border-transparent bg-panel px-2.5 text-[14px] outline-none transition-colors hover:bg-panel-2 focus:border-accent focus:bg-white disabled:opacity-50'
 
 /** number input that commits on blur / Enter so typing "1" on the way to "12" does not jump around */
 export function NumInput({
@@ -55,6 +150,7 @@ export function NumInput({
   className,
   disabled,
   precision = 2,
+  prefix,
 }: {
   value: number
   onChange: (v: number) => void
@@ -65,6 +161,8 @@ export function NumInput({
   className?: string
   disabled?: boolean
   precision?: number
+  /** short label inside the box, e.g. "X" */
+  prefix?: string
 }) {
   const fmt = (v: number) => String(+v.toFixed(precision))
   const [text, setText] = useState(fmt(value))
@@ -83,9 +181,10 @@ export function NumInput({
     if (v !== value) onChange(v)
   }
   return (
-    <div className={cx('relative', className)}>
+    <div className={cx('relative min-w-0', className)}>
+      {prefix && <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[12px] font-medium text-muted">{prefix}</span>}
       <input
-        className={cx(inputCls, unit && 'pr-8', 'tabular-nums')}
+        className={cx(inputCls, unit && 'pr-9', prefix && 'pl-7', 'tabular-nums')}
         value={text}
         disabled={disabled}
         inputMode="decimal"
@@ -107,13 +206,17 @@ export function NumInput({
           }
         }}
       />
-      {unit && <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-xs text-muted">{unit}</span>}
+      {unit && <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[12px] text-muted">{unit}</span>}
     </div>
   )
 }
 
 export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cx(inputCls, props.className)} />
+}
+
+export function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea {...props} className={cx(inputCls, 'h-auto py-2 leading-snug', props.className)} />
 }
 
 export function Select<T extends string | number>({
@@ -130,21 +233,24 @@ export function Select<T extends string | number>({
   disabled?: boolean
 }) {
   return (
-    <select
-      className={cx(inputCls, 'pr-6', className)}
-      value={String(value)}
-      disabled={disabled}
-      onChange={(e) => {
-        const o = options.find((x) => String(x.value) === e.target.value)
-        if (o) onChange(o.value)
-      }}
-    >
-      {options.map((o) => (
-        <option key={String(o.value)} value={String(o.value)} disabled={o.disabled}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+    <div className={cx('relative min-w-0', className)}>
+      <select
+        className={cx(inputCls, 'cursor-pointer appearance-none pr-8')}
+        value={String(value)}
+        disabled={disabled}
+        onChange={(e) => {
+          const o = options.find((x) => String(x.value) === e.target.value)
+          if (o) onChange(o.value)
+        }}
+      >
+        {options.map((o) => (
+          <option key={String(o.value)} value={String(o.value)} disabled={o.disabled}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <ChevronDown size={16} className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-muted" />
+    </div>
   )
 }
 
@@ -167,36 +273,56 @@ export function Slider({
   onStart?: () => void
   format?: (v: number) => string
 }) {
+  const reset = () => onChange(min < 0 ? 0 : min)
   return (
     <div>
-      <div className="mb-1 flex justify-between text-xs text-muted">
+      <div className="mb-1 flex justify-between text-[12px] font-medium text-sub">
         <span>{label}</span>
-        <button type="button" className="tabular-nums hover:text-ink" title={s.common.resetToZero} onDoubleClick={() => onChange(min < 0 ? 0 : min)}>
-          {format ? format(value) : value}
-        </button>
+        <Tip label={s.common.resetToZero}>
+          <button type="button" className="tabular-nums text-muted hover:text-ink" onDoubleClick={reset}>
+            {format ? format(value) : value}
+          </button>
+        </Tip>
       </div>
       <input
         type="range"
-        className="w-full accent-[#1f5fbf]"
+        className="h-5 w-full cursor-pointer"
         min={min}
         max={max}
         step={step}
         value={value}
         onPointerDown={onStart}
-        onDoubleClick={() => onChange(min < 0 ? 0 : min)}
+        onDoubleClick={reset}
         onChange={(e) => onChange(parseFloat(e.target.value))}
       />
     </div>
   )
 }
 
+/** iOS-style on/off switch with a label on the left */
+export function Switch({ checked, onChange, label, info }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; info?: ReactNode }) {
+  return (
+    <label className="flex cursor-pointer items-center justify-between gap-3 py-0.5">
+      <span className="flex min-w-0 items-center gap-1 text-[13px]">
+        {label}
+        {info && <InfoTip text={info} />}
+      </span>
+      <span className="relative inline-flex shrink-0">
+        <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+        <span className="h-6 w-10 rounded-full bg-[#d1d6db] transition-colors peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40" />
+        <span className="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-4" />
+      </span>
+    </label>
+  )
+}
+
 export function Check({ checked, onChange, label, hint }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; hint?: ReactNode }) {
   return (
-    <label className="flex cursor-pointer items-start gap-2 py-0.5">
-      <input type="checkbox" className="mt-0.5 accent-[#1f5fbf]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    <label className="flex cursor-pointer items-start gap-2 py-0.5 text-[13px]">
+      <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#3182f6]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>
         {label}
-        {hint && <span className="block text-[11px] leading-snug text-muted">{hint}</span>}
+        {hint && <span className="block text-[12px] leading-snug text-muted">{hint}</span>}
       </span>
     </label>
   )
@@ -207,25 +333,40 @@ export function Segmented<T extends string | number>({
   onChange,
   options,
   className,
+  size = 'md',
 }: {
   value: T
   onChange: (v: T) => void
   options: { value: T; label: ReactNode; title?: string }[]
   className?: string
+  size?: 'sm' | 'md'
 }) {
   return (
-    <div className={cx('inline-flex rounded border border-line bg-white p-0.5', className)}>
-      {options.map((o) => (
-        <button
-          type="button"
-          key={String(o.value)}
-          title={o.title}
-          onClick={() => onChange(o.value)}
-          className={cx('h-7 flex-1 rounded-sm px-2 text-xs whitespace-nowrap', o.value === value ? 'bg-ink text-white' : 'hover:bg-panel')}
-        >
-          {o.label}
-        </button>
-      ))}
+    <div className={cx('inline-flex rounded-[10px] bg-panel p-0.5', className)}>
+      {options.map((o) => {
+        const btn = (
+          <button
+            type="button"
+            key={String(o.value)}
+            aria-label={o.title}
+            onClick={() => onChange(o.value)}
+            className={cx(
+              'inline-flex w-full flex-1 items-center justify-center gap-1 rounded-lg px-2.5 whitespace-nowrap transition-colors',
+              size === 'sm' ? 'h-7 text-[12px]' : 'h-8 text-[13px]',
+              o.value === value ? 'bg-white font-semibold text-ink shadow-[0_1px_3px_rgba(0,0,0,0.12)]' : 'text-sub hover:text-ink',
+            )}
+          >
+            {o.label}
+          </button>
+        )
+        return o.title ? (
+          <Tip key={String(o.value)} label={o.title} className="flex-1">
+            {btn}
+          </Tip>
+        ) : (
+          btn
+        )
+      })}
     </div>
   )
 }
@@ -252,17 +393,17 @@ export function ColorInput({
     return () => window.removeEventListener('pointerdown', close)
   }, [open])
   return (
-    <div className="relative" ref={ref}>
-      <div className="flex h-8 items-center gap-1.5 rounded border border-line bg-white pr-1 pl-1">
+    <div className="relative min-w-0" ref={ref}>
+      <div className="flex h-9 items-center gap-2 rounded-[10px] bg-panel pr-2 pl-1.5 hover:bg-panel-2">
         <button
           type="button"
-          className={cx('h-6 w-6 shrink-0 rounded-sm border border-line', !value && 'checker')}
+          className={cx('h-6 w-6 shrink-0 rounded-md shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]', !value && 'checker')}
           style={value ? { background: value } : undefined}
           onClick={() => setOpen(!open)}
           aria-label={s.common.pickColor}
         />
         <input
-          className="min-w-0 flex-1 bg-transparent text-xs uppercase tabular-nums outline-none"
+          className="min-w-0 flex-1 bg-transparent text-[13px] uppercase tabular-nums outline-none"
           value={text}
           placeholder={allowNone ? s.common.none : ''}
           onChange={(e) => setText(e.target.value)}
@@ -278,13 +419,13 @@ export function ColorInput({
         />
       </div>
       {open && (
-        <div className="absolute z-30 mt-1 w-56 rounded border border-line bg-white p-2 shadow-lg">
-          <div className="grid grid-cols-5 gap-1.5">
+        <div className="absolute z-30 mt-1.5 w-60 rounded-xl bg-white p-3 shadow-[0_8px_28px_rgba(0,0,0,0.16)]">
+          <div className="grid grid-cols-5 gap-2">
             {SWATCHES.map((c) => (
               <button
                 type="button"
                 key={c}
-                className={cx('h-7 rounded-sm border', c === value ? 'border-accent ring-1 ring-accent' : 'border-line')}
+                className={cx('h-8 rounded-lg shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)]', c === value && 'ring-2 ring-accent ring-offset-1')}
                 style={{ background: c }}
                 onClick={() => {
                   onStart?.()
@@ -294,15 +435,15 @@ export function ColorInput({
               />
             ))}
           </div>
-          <div className="mt-2 flex items-center gap-2">
+          <div className="mt-3 flex items-center gap-2">
             <input
               type="color"
-              className="h-7 w-10 cursor-pointer rounded-sm border border-line bg-white p-0"
+              className="h-8 w-10 cursor-pointer rounded-md border-0 bg-transparent p-0"
               value={value ?? '#ffffff'}
               onPointerDown={onStart}
               onChange={(e) => onChange(e.target.value)}
             />
-            <span className="text-xs text-muted">{s.common.customColor}</span>
+            <span className="text-[12px] text-sub">{s.common.customColor}</span>
             {allowNone && (
               <Button size="sm" variant="ghost" className="ml-auto" onClick={() => (onChange(null), setOpen(false))}>
                 {s.common.none}
@@ -315,16 +456,49 @@ export function ColorInput({
   )
 }
 
-export function Section({ title, children, actions, className }: { title?: ReactNode; children: ReactNode; actions?: ReactNode; className?: string }) {
+/** panel section with a title row */
+export function Section({
+  title,
+  children,
+  actions,
+  className,
+  info,
+}: {
+  title?: ReactNode
+  children: ReactNode
+  actions?: ReactNode
+  className?: string
+  info?: ReactNode
+}) {
   return (
-    <section className={cx('border-b border-line px-4 py-3', className)}>
+    <section className={cx('px-5 py-4', className)}>
       {(title || actions) && (
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h3 className="text-xs font-semibold tracking-wide text-ink">{title}</h3>
+        <div className="mb-3 flex min-h-6 items-center justify-between gap-2">
+          <h3 className="flex items-center gap-1 text-[14px] font-semibold text-ink">
+            {title}
+            {info && <InfoTip text={info} />}
+          </h3>
           {actions}
         </div>
       )}
-      <div className="space-y-2.5">{children}</div>
+      <div className="space-y-3">{children}</div>
+    </section>
+  )
+}
+
+/** collapsible group, closed by default unless `open` */
+export function Group({ title, children, open: initial = false, info }: { title: ReactNode; children: ReactNode; open?: boolean; info?: ReactNode }) {
+  const [open, setOpen] = useState(initial)
+  return (
+    <section className="border-t border-line">
+      <button type="button" className="flex h-12 w-full items-center gap-1 px-5 text-left text-[14px] font-semibold hover:bg-panel/60" onClick={() => setOpen(!open)}>
+        <span className="flex flex-1 items-center gap-1">
+          {title}
+          {info && <InfoTip text={info} />}
+        </span>
+        <ChevronDown size={16} className={cx('text-muted transition-transform', open && 'rotate-180')} />
+      </button>
+      {open && <div className="space-y-3 px-5 pb-5">{children}</div>}
     </section>
   )
 }
@@ -336,16 +510,16 @@ export function Modal({ title, children, onClose, footer, wide }: { title: React
     return () => window.removeEventListener('keydown', k)
   }, [onClose])
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-6" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={cx('flex max-h-full w-full flex-col rounded-md bg-white shadow-xl', wide ? 'max-w-3xl' : 'max-w-md')}>
-        <div className="flex items-center justify-between border-b border-line px-4 py-3">
-          <h2 className="font-semibold">{title}</h2>
-          <button type="button" className="text-muted hover:text-ink" onClick={onClose} aria-label={s.common.close}>
-            ✕
-          </button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-6" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className={cx('flex max-h-full w-full flex-col rounded-2xl bg-white shadow-2xl', wide ? 'max-w-3xl' : 'max-w-md')}>
+        <div className="flex items-center justify-between px-6 pt-5 pb-2">
+          <h2 className="text-[18px] font-bold">{title}</h2>
+          <IconButton label={s.common.close} onClick={onClose}>
+            <X size={18} />
+          </IconButton>
         </div>
-        <div className="overflow-auto px-4 py-4">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t border-line px-4 py-3">{footer}</div>}
+        <div className="overflow-auto px-6 py-3">{children}</div>
+        {footer && <div className="flex justify-end gap-2 px-6 pt-2 pb-5">{footer}</div>}
       </div>
     </div>
   )
@@ -355,10 +529,10 @@ export function Note({ children, tone = 'info' }: { children: ReactNode; tone?: 
   return (
     <div
       className={cx(
-        'rounded border px-3 py-2 text-xs leading-relaxed',
-        tone === 'info' && 'border-line bg-panel text-muted',
-        tone === 'warn' && 'border-[#f0d9a8] bg-[#fdf8ec] text-[#7a5a12]',
-        tone === 'error' && 'border-[#f3c3bd] bg-[#fdf1ef] text-[#9b2c1f]',
+        'rounded-xl px-3.5 py-2.5 text-[13px] leading-relaxed',
+        tone === 'info' && 'bg-panel text-sub',
+        tone === 'warn' && 'bg-warn-soft text-warn',
+        tone === 'error' && 'bg-danger-soft text-danger',
       )}
     >
       {children}
@@ -374,6 +548,7 @@ export function FilePick({
   variant = 'default',
   size,
   directory,
+  className,
 }: {
   accept?: string
   multiple?: boolean
@@ -382,11 +557,12 @@ export function FilePick({
   variant?: BtnProps['variant']
   size?: BtnProps['size']
   directory?: boolean
+  className?: string
 }) {
   const ref = useRef<HTMLInputElement>(null)
   return (
     <>
-      <Button variant={variant} size={size} onClick={() => ref.current?.click()}>
+      <Button variant={variant} size={size} className={className} onClick={() => ref.current?.click()}>
         {children}
       </Button>
       <input
@@ -404,6 +580,18 @@ export function FilePick({
       />
     </>
   )
+}
+
+/** opens a file dialog from code (for tiles and other custom triggers) */
+export function pickFiles(accept: string, multiple = false): Promise<File[]> {
+  return new Promise((resolve) => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = accept
+    input.multiple = multiple
+    input.onchange = () => resolve([...(input.files ?? [])])
+    input.click()
+  })
 }
 
 export { cx }

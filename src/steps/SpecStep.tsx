@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowRight, ArrowRightLeft, Plus, Repeat, X } from 'lucide-react'
 import { s } from '../i18n'
 import { useStore } from '../store/useStore'
-import { Button, Check, Field, NumInput, Note, Section, TextInput, cx } from '../components/ui'
+import { Button, Field, Group, IconButton, NumInput, Section, Segmented, Switch, TextInput, cx } from '../components/ui'
 import { FaceCanvas } from '../components/FaceCanvas'
 import { TAG_PRESETS, type TagPreset } from '../model/presets'
 import { newFace, uid } from '../model/defaults'
 import type { Connection, Project, TagSpec } from '../model/types'
-import { buildPlan, buildUnit, faceCount, isDuplex } from '../lib/imposition'
+import { buildPlan, buildUnit, faceCount, isDuplex, isFold } from '../lib/imposition'
 import { mul, translate, type Mat } from '../lib/geom'
 import { drawFace } from '../lib/render'
 import { useLoadTick, usePreload } from '../lib/hooks'
@@ -53,6 +54,8 @@ export function resizeTag(p: Project, w: number, h: number, scaleDesign: boolean
   p.sheet.cells = []
 }
 
+const CONNECTIONS: Connection[] = ['single', 'fold-long', 'fold-short', 'duplex-long', 'duplex-short']
+
 export function SpecStep() {
   const project = useStore((st) => st.project)
   const spec = project.spec
@@ -69,137 +72,127 @@ export function SpecStep() {
       p.sheet.cells = []
     })
   const two = faceCount(spec) === 2
+  const saveMine = (next: TagPreset[]) => {
+    setMine(next)
+    localStorage.setItem(MY_PRESETS, JSON.stringify(next))
+  }
 
   return (
     <div className="flex h-full">
-      <aside className="w-96 shrink-0 overflow-auto border-r border-line">
-        <Section title={s.spec.size}>
-          <p className="text-[11px] leading-snug text-muted">{s.spec.sizeHint}</p>
+      <aside className="scroll-thin w-[400px] shrink-0 overflow-auto border-r border-line bg-white">
+        <Section title={s.spec.size} info={s.spec.sizeHint}>
+          <div className="grid grid-cols-3 gap-2">
+            {[...TAG_PRESETS, ...mine].map((pr) => {
+              const on = pr.width === spec.width && pr.height === spec.height
+              const k = 30 / Math.max(pr.width, pr.height)
+              return (
+                <div key={pr.id} className="group relative">
+                  <button
+                    type="button"
+                    onClick={() => setSize(pr.width, pr.height)}
+                    className={cx(
+                      'flex h-[88px] w-full flex-col items-center justify-center gap-1.5 rounded-xl px-1 transition-colors',
+                      on ? 'bg-accent-soft text-accent ring-2 ring-accent' : 'bg-panel text-ink hover:bg-panel-2',
+                    )}
+                  >
+                    <span className="flex h-8 items-center">
+                      <span className={cx('block rounded-[3px] border-[1.5px]', on ? 'border-accent bg-white' : 'border-[#8b95a1] bg-white')} style={{ width: pr.width * k, height: pr.height * k }} />
+                    </span>
+                    <span className="text-[13px] font-semibold tabular-nums">
+                      {pr.width}×{pr.height}
+                    </span>
+                    <span className={cx('w-full truncate px-1 text-center text-[11px]', on ? 'text-accent' : 'text-muted')}>{pr.label}</span>
+                  </button>
+                  {mine.includes(pr) && (
+                    <span className="absolute -top-1.5 -right-1.5 hidden group-hover:block">
+                      <IconButton size={22} label={s.common.delete} className="bg-ink text-white hover:bg-ink hover:text-white" onClick={() => saveMine(mine.filter((m) => m.id !== pr.id))}>
+                        <X size={12} />
+                      </IconButton>
+                    </span>
+                  )}
+                </div>
+              )
+            })}
+          </div>
           <div className="flex items-end gap-2">
             <Field label={s.spec.width} className="flex-1">
               <NumInput value={spec.width} min={10} max={400} step={1} unit="mm" onChange={(v) => setSize(v, spec.height)} />
             </Field>
-            <Button title={s.spec.swap} onClick={() => setSize(spec.height, spec.width)} aria-label={s.spec.swap}>
-              ⇄
-            </Button>
+            <IconButton label={s.spec.swap} size={36} onClick={() => setSize(spec.height, spec.width)} className="bg-panel">
+              <ArrowRightLeft size={16} />
+            </IconButton>
             <Field label={s.spec.height} className="flex-1">
               <NumInput value={spec.height} min={10} max={400} step={1} unit="mm" onChange={(v) => setSize(spec.width, v)} />
             </Field>
           </div>
-          <Check checked={scaleDesign} onChange={setScaleDesign} label={s.spec.scaleDesign} />
-          <div>
-            <span className="mb-1 block text-xs text-muted">{s.spec.presets}</span>
-            <div className="flex flex-wrap gap-1">
-              {[...TAG_PRESETS, ...mine].map((pr) => (
-                <span key={pr.id} className="group relative">
-                  <Button size="sm" active={pr.width === spec.width && pr.height === spec.height} onClick={() => setSize(pr.width, pr.height)}>
-                    {pr.label}
-                  </Button>
-                  {mine.includes(pr) && (
-                    <button
-                      type="button"
-                      className="absolute -top-1.5 -right-1.5 hidden h-4 w-4 rounded-full bg-ink text-[9px] text-white group-hover:block"
-                      aria-label={s.common.delete}
-                      onClick={() => {
-                        const next = mine.filter((m) => m.id !== pr.id)
-                        setMine(next)
-                        localStorage.setItem(MY_PRESETS, JSON.stringify(next))
-                      }}
-                    >
-                      ✕
-                    </button>
-                  )}
-                </span>
-              ))}
-            </div>
-          </div>
+          <Switch checked={scaleDesign} onChange={setScaleDesign} label={s.spec.scaleDesign} info={s.spec.scaleDesignHint} />
           {naming === null ? (
             <Button size="sm" variant="ghost" onClick={() => setNaming('')}>
-              + {s.spec.savePreset}
+              <Plus size={15} /> {s.spec.savePreset}
             </Button>
           ) : (
             <div className="flex gap-2">
               <TextInput autoFocus placeholder={s.spec.presetName} value={naming} onChange={(e) => setNaming(e.target.value)} />
               <Button
-                size="md"
                 variant="primary"
                 onClick={() => {
-                  const label = `${naming.trim() || s.spec.myPresets} ${spec.width}×${spec.height}`
-                  const next = [...mine, { id: uid(), label, width: spec.width, height: spec.height }]
-                  setMine(next)
-                  localStorage.setItem(MY_PRESETS, JSON.stringify(next))
+                  saveMine([...mine, { id: uid(), label: naming.trim() || s.spec.myPresets, width: spec.width, height: spec.height }])
                   setNaming(null)
                 }}
               >
-                {s.common.apply}
+                {s.common.save}
               </Button>
             </div>
           )}
         </Section>
 
-        <Section title={s.spec.faces}>
-          <div className="grid grid-cols-1 gap-1.5">
-            {(
-              [
-                ['single', s.spec.single, s.spec.singleHint],
-                ['fold-long', s.spec.foldLong, s.spec.foldLongHint],
-                ['fold-short', s.spec.foldShort, s.spec.foldShortHint],
-                ['duplex-long', s.spec.duplexLong, s.spec.duplexLongHint],
-                ['duplex-short', s.spec.duplexShort, s.spec.duplexShortHint],
-              ] as [Connection, string, string][]
-            ).map(([c, label, hint]) => (
+        <Section title={s.spec.faces} className="border-t border-line">
+          <div className="space-y-2">
+            {CONNECTIONS.map((c) => (
               <button
                 type="button"
                 key={c}
                 onClick={() => setConn(c)}
                 className={cx(
-                  'flex items-center gap-3 rounded border px-2.5 py-2 text-left',
-                  spec.connection === c ? 'border-accent bg-accent-soft' : 'border-line hover:border-[#c5c9ce]',
+                  'flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors',
+                  spec.connection === c ? 'bg-accent-soft ring-2 ring-accent' : 'bg-panel hover:bg-panel-2',
                 )}
               >
-                <ConnDiagram spec={{ ...spec, connection: c }} />
-                <span>
-                  <span className="block font-medium">{label}</span>
-                  <span className="block text-[11px] leading-snug text-muted">{hint}</span>
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-white">
+                  <ConnDiagram spec={{ ...spec, connection: c }} />
+                </span>
+                <span className="min-w-0">
+                  <span className={cx('block text-[14px] font-semibold', spec.connection === c && 'text-accent')}>{s.spec.conn[c]}</span>
+                  <span className="block text-[12px] leading-snug text-sub">{s.spec.connHint[c]}</span>
                 </span>
               </button>
             ))}
           </div>
-          {two && <Note>{s.spec.foldTip}</Note>}
         </Section>
 
         {two && (
-          <Section title={s.spec.flip}>
-            {(
-              [
-                ['side', s.spec.flipSide, s.spec.flipSideHint],
-                ['up', s.spec.flipUp, s.spec.flipUpHint],
-              ] as const
-            ).map(([v, label, hint]) => (
-              <label key={v} className="flex cursor-pointer items-start gap-2">
-                <input
-                  type="radio"
-                  className="mt-0.5 accent-[#1f5fbf]"
-                  checked={spec.flipStyle === v}
-                  onChange={() => mutate((p) => void (p.spec.flipStyle = v))}
-                />
-                <span>
-                  {label}
-                  <span className="block text-[11px] text-muted">{hint}</span>
-                </span>
-              </label>
-            ))}
-            <Check checked={spec.backFlip} onChange={(v) => mutate((p) => void (p.spec.backFlip = v))} label={s.spec.backFlip} hint={s.spec.backFlipHint} />
+          <Section title={s.spec.flip} info={s.spec.flipHint} className="border-t border-line">
+            <Segmented
+              className="w-full"
+              value={spec.flipStyle}
+              onChange={(v) => mutate((p) => void (p.spec.flipStyle = v))}
+              options={[
+                { value: 'side', label: s.spec.flipSide },
+                { value: 'up', label: s.spec.flipUp },
+              ]}
+            />
           </Section>
         )}
 
-        <Section title={s.spec.bleed}>
-          <NumInput value={spec.bleed} min={0} max={5} step={0.5} unit="mm" onChange={(v) => mutate((p) => void (p.spec.bleed = v))} />
-          <p className="text-[11px] leading-snug text-muted">{s.spec.bleedHint}</p>
-        </Section>
+        <Group title={s.spec.more}>
+          <Field label={s.spec.bleed} info={s.spec.bleedHint}>
+            <NumInput value={spec.bleed} min={0} max={5} step={0.5} unit="mm" onChange={(v) => mutate((p) => void (p.spec.bleed = v))} />
+          </Field>
+          {two && <Switch checked={spec.backFlip} onChange={(v) => mutate((p) => void (p.spec.backFlip = v))} label={s.spec.backFlip} info={s.spec.backFlipHint} />}
+        </Group>
       </aside>
 
-      <div className="min-w-0 flex-1 overflow-auto bg-panel p-8">
+      <div className="min-w-0 flex-1 overflow-auto bg-panel">
         <SpecPreview />
       </div>
     </div>
@@ -209,15 +202,15 @@ export function SpecStep() {
 /** tiny schematic of how front and back sit on the paper */
 function ConnDiagram({ spec }: { spec: TagSpec }) {
   const unit = buildUnit(spec, 0)
-  const size = 44
+  const size = 40
   const k = size / Math.max(unit.w, unit.h, isDuplex(spec.connection) ? spec.width * 1.25 : 0)
-  const label = (m: Mat, text: string) => {
+  const label = (m: Mat, text: string, key: number) => {
     const [a, b, , , e, f] = m
     const cx = a * (spec.width / 2) + m[2] * (spec.height / 2) + e
     const cy = b * (spec.width / 2) + m[3] * (spec.height / 2) + f
     const rot = (Math.atan2(b, a) * 180) / Math.PI
     return (
-      <text key={text} x={cx * k} y={cy * k} fontSize={9} textAnchor="middle" dominantBaseline="central" transform={`rotate(${rot} ${cx * k} ${cy * k})`} fill="#1c1f23">
+      <text key={key} x={cx * k} y={cy * k} fontSize={9} fontWeight={600} textAnchor="middle" dominantBaseline="central" transform={`rotate(${rot} ${cx * k} ${cy * k})`} fill="#4e5968">
         {text}
       </text>
     )
@@ -225,82 +218,124 @@ function ConnDiagram({ spec }: { spec: TagSpec }) {
   return (
     <svg width={size + 4} height={size + 4} viewBox={`-2 -2 ${size + 4} ${size + 4}`} className="shrink-0">
       {isDuplex(spec.connection) && (
-        <rect x={spec.width * k * 0.25} y={spec.height * k * 0.25} width={spec.width * k} height={spec.height * k} fill="#e2e4e7" stroke="#9aa0a6" strokeWidth={0.8} strokeDasharray="2 1.5" />
+        <rect x={spec.width * k * 0.25} y={spec.height * k * 0.25} width={spec.width * k} height={spec.height * k} rx={1.5} fill="#e5e8eb" stroke="#b0b8c1" strokeWidth={0.8} strokeDasharray="2 1.5" />
       )}
-      {unit.faces.map((f) => (
-        <rect key={f.face} x={f.box.x * k} y={f.box.y * k} width={f.box.w * k} height={f.box.h * k} fill="#fff" stroke="#1c1f23" strokeWidth={0.9} />
+      {unit.faces.map((f, i) => (
+        <rect key={i} x={f.box.x * k} y={f.box.y * k} width={f.box.w * k} height={f.box.h * k} rx={1.5} fill="#fff" stroke="#4e5968" strokeWidth={1} />
       ))}
-      {unit.fold && (
-        <line x1={unit.fold[0] * k} y1={unit.fold[1] * k} x2={unit.fold[2] * k} y2={unit.fold[3] * k} stroke="#1f5fbf" strokeWidth={1} strokeDasharray="2 1.5" />
-      )}
-      {unit.faces.map((f) => label(f.m, f.face === 0 ? s.spec.frontShort : s.spec.backShort))}
+      {unit.fold && <line x1={unit.fold[0] * k} y1={unit.fold[1] * k} x2={unit.fold[2] * k} y2={unit.fold[3] * k} stroke="#3182f6" strokeWidth={1.2} strokeDasharray="2 1.5" />}
+      {unit.faces.map((f, i) => label(f.m, f.face === 0 ? s.spec.frontShort : s.spec.backShort, i))}
     </svg>
   )
 }
 
+/** printed sheet → finished tag, drawn at one shared scale so the two can be compared */
 function SpecPreview() {
   const project = useStore((st) => st.project)
   const row = project.data.rows[0] ?? null
   usePreload(project, project.faces, [row])
-  const two = faceCount(project.spec) === 2
+  const { spec } = project
+  const two = faceCount(spec) === 2
   const [turned, setTurned] = useState(false)
-  useEffect(() => setTurned(false), [project.spec.connection, project.spec.flipStyle])
-  const { width: W, height: H } = project.spec
-  const cardW = Math.min(320, 320 * (W / Math.max(W, H)) * (W >= H ? 1 : 1.3))
-  const flipAxis = project.spec.flipStyle === 'side' ? 'rotateY' : 'rotateX'
+  useEffect(() => setTurned(false), [spec.connection, spec.flipStyle])
+  const { width: W, height: H } = spec
+  const unit = useMemo(() => buildUnit(spec, 0), [spec])
+  const duplex = isDuplex(spec.connection)
+  const fold = isFold(spec.connection)
+  const GAP = 10 // mm between the two printed sides in duplex mode
+  const printedW = duplex ? W * 2 + GAP : unit.w
+  const printedH = duplex ? H : unit.h
+  // px per mm, shared by both pictures
+  const k = two ? Math.min(560 / (printedW + W), 300 / Math.max(printedH, H), 5) : Math.min(440 / W, 320 / H, 5)
+  const flipAxis = spec.flipStyle === 'side' ? 'rotateY' : 'rotateX'
+  const empty = (i: number) => project.faces[i]?.name ?? ''
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-wrap items-start justify-center gap-12">
-      <figure>
-        <figcaption className="mb-3 text-xs font-semibold text-muted">{s.spec.printed}</figcaption>
-        <PrintedUnit />
-      </figure>
-      <figure>
-        <figcaption className="mb-3 text-xs font-semibold text-muted">{s.spec.folded}</figcaption>
-        <div style={{ perspective: 900 }}>
-          <div
-            className="relative transition-transform duration-700"
-            style={{ width: cardW, height: (cardW * H) / W, transformStyle: 'preserve-3d', transform: turned ? `${flipAxis}(180deg)` : 'none' }}
-          >
-            <div className="absolute inset-0 shadow-md" style={{ backfaceVisibility: 'hidden' }}>
-              <FaceCanvas face={project.faces[0]} project={project} row={row} width={cardW} />
-            </div>
-            {two && project.faces[1] && (
-              <div className="absolute inset-0 shadow-md" style={{ backfaceVisibility: 'hidden', transform: `${flipAxis}(180deg)` }}>
-                <FaceCanvas face={project.faces[1]} project={project} row={row} width={cardW} />
+    <div className="flex min-h-full flex-col items-center justify-center p-8">
+      <div className="rounded-3xl bg-white px-10 py-9 shadow-[0_2px_12px_rgba(0,0,0,0.05)]">
+        {two ? (
+          <div className="flex items-center gap-8">
+            <figure className="flex flex-col items-center">
+              <StepCaption n={1} text={s.spec.printed} />
+              <PrintedUnit k={k} gap={GAP} />
+              <div className="mt-3 flex w-full justify-center gap-6 text-[12px] text-sub">
+                {fold && (
+                  <span className="flex items-center gap-1.5">
+                    <span className="inline-block w-5 border-t-2 border-dashed border-accent" />
+                    {s.spec.foldLine}
+                  </span>
+                )}
+                {duplex && <span>{s.spec.duplexSides}</span>}
               </div>
-            )}
+            </figure>
+            <div className="flex w-24 shrink-0 flex-col items-center gap-2 text-center">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft text-accent">
+                <ArrowRight size={20} />
+              </span>
+              <span className="text-[12px] leading-snug font-medium text-sub">{fold ? s.spec.actFold : s.spec.actDuplex}</span>
+            </div>
+            <figure className="flex flex-col items-center">
+              <StepCaption n={2} text={s.spec.folded} />
+              <div style={{ perspective: 900 }}>
+                <div
+                  className="relative transition-transform duration-700"
+                  style={{ width: W * k, height: H * k, transformStyle: 'preserve-3d', transform: turned ? `${flipAxis}(180deg)` : 'none' }}
+                >
+                  <div className="absolute inset-0 shadow-[0_6px_20px_rgba(0,0,0,0.16)]" style={{ backfaceVisibility: 'hidden' }}>
+                    <FaceCanvas face={project.faces[0]} project={project} row={row} width={W * k} emptyLabel={empty(0)} />
+                  </div>
+                  {project.faces[1] && (
+                    <div className="absolute inset-0 shadow-[0_6px_20px_rgba(0,0,0,0.16)]" style={{ backfaceVisibility: 'hidden', transform: `${flipAxis}(180deg)` }}>
+                      <FaceCanvas face={project.faces[1]} project={project} row={row} width={W * k} emptyLabel={empty(1)} />
+                    </div>
+                  )}
+                </div>
+              </div>
+              <Button size="sm" className="mt-4" onClick={() => setTurned(!turned)}>
+                <Repeat size={15} /> {turned ? s.spec.seeFront : s.spec.seeBack}
+              </Button>
+            </figure>
           </div>
-        </div>
-        {two && (
-          <div className="mt-4 text-center">
-            <Button onClick={() => setTurned(!turned)}>↻ {s.spec.turn}</Button>
-            <div className="mt-1 text-xs text-muted">{turned ? s.spec.back : s.spec.front}</div>
-          </div>
+        ) : (
+          <figure className="flex flex-col items-center">
+            <StepCaption text={s.spec.singleLook} />
+            <div className="shadow-[0_6px_20px_rgba(0,0,0,0.16)]">
+              <FaceCanvas face={project.faces[0]} project={project} row={row} width={W * k} emptyLabel={empty(0)} />
+            </div>
+          </figure>
         )}
-      </figure>
+      </div>
+      <p className="mt-5 text-[13px] text-muted">{two ? s.spec.previewNote(W, H) : s.spec.sizeNote(W, H)}</p>
     </div>
   )
 }
 
+function StepCaption({ n, text }: { n?: number; text: string }) {
+  return (
+    <figcaption className="mb-4 flex items-center gap-2 text-[14px] font-semibold">
+      {n && <span className="flex h-6 w-6 items-center justify-center rounded-full bg-ink text-[12px] text-white">{n}</span>}
+      {text}
+    </figcaption>
+  )
+}
+
 /** the faces as they come out of the printer, for one tag */
-function PrintedUnit() {
+function PrintedUnit({ k, gap }: { k: number; gap: number }) {
   const project = useStore((st) => st.project)
   const ref = useRef<HTMLCanvasElement>(null)
   const tick = useLoadTick()
   const row = project.data.rows[0] ?? null
   const plan = useMemo(
     () =>
-      buildPlan(project.spec, { ...project.sheet, mode: 'manual', cells: [{ x: 0, y: 0 }], rotateCells: false, offsetX: 0, offsetY: 0, backOffsetX: 0, backOffsetY: 0 }),
+      buildPlan({ ...project.spec, bleed: 0 }, { ...project.sheet, mode: 'manual', cells: [{ x: 0, y: 0 }], rotateCells: false, offsetX: 0, offsetY: 0, backOffsetX: 0, backOffsetY: 0 }),
     [project.spec, project.sheet],
   )
   const slot = plan.front[0]
   const back = plan.back?.[0]
-  const gap = back ? 14 : 0
-  const totalW = slot.rect.w + (back ? slot.rect.w + gap : 0)
-  const scale = Math.min(360 / totalW, 360 / slot.rect.h)
-  const pxW = totalW * scale
-  const pxH = slot.rect.h * scale
+  const g = back ? gap : 0
+  const totalW = slot.rect.w + (back ? slot.rect.w + g : 0)
+  const pxW = totalW * k
+  const pxH = slot.rect.h * k
 
   useEffect(() => {
     const c = ref.current
@@ -311,7 +346,7 @@ function PrintedUnit() {
     const ctx = c.getContext('2d')!
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.clearRect(0, 0, c.width, c.height)
-    const base: Mat = [scale * dpr, 0, 0, scale * dpr, 0, 0]
+    const base: Mat = [k * dpr, 0, 0, k * dpr, -slot.rect.x * k * dpr, -slot.rect.y * k * dpr]
     const drawOne = (m: Mat, faceIdx: number, box: { x: number; y: number; w: number; h: number }) => {
       const face = project.faces[faceIdx]
       if (!face) return
@@ -321,41 +356,49 @@ function PrintedUnit() {
       ctx.rect(box.x, box.y, box.w, box.h)
       ctx.clip()
       ctx.setTransform(...mul(base, m))
-      drawFace(ctx, face, project.spec.width, project.spec.height, { project, row, quality: 'proxy', editor: false })
+      drawFace(ctx, face, project.spec.width, project.spec.height, { project, row, quality: 'proxy', editor: false, emptyLabel: face.name })
       ctx.restore()
       ctx.save()
       ctx.setTransform(...base)
-      ctx.strokeStyle = '#9aa0a6'
-      ctx.lineWidth = 0.3
+      ctx.strokeStyle = '#b0b8c1'
+      ctx.lineWidth = 1 / k
       ctx.strokeRect(box.x, box.y, box.w, box.h)
       ctx.restore()
     }
     for (const pl of slot.placements) drawOne(pl.m, pl.face, pl.box)
     if (back) {
-      const shift = translate(slot.rect.w + gap - back.rect.x, -back.rect.y)
+      const dx = slot.rect.x + slot.rect.w + g - back.rect.x
+      const dy = slot.rect.y - back.rect.y
       const pl = back.placements[0]
       const b = pl.box
-      drawOne(mul(shift, pl.m), 1, { x: b.x + slot.rect.w + gap - back.rect.x, y: b.y - back.rect.y, w: b.w, h: b.h })
+      drawOne(mul(translate(dx, dy), pl.m), 1, { x: b.x + dx, y: b.y + dy, w: b.w, h: b.h })
     }
     if (slot.fold) {
       ctx.setTransform(...base)
-      ctx.strokeStyle = '#1f5fbf'
-      ctx.lineWidth = 0.4
-      ctx.setLineDash([2, 1.5])
+      ctx.strokeStyle = '#3182f6'
+      ctx.lineWidth = 2 / k
+      ctx.setLineDash([5 / k, 4 / k])
       ctx.beginPath()
       ctx.moveTo(slot.fold[0], slot.fold[1])
       ctx.lineTo(slot.fold[2], slot.fold[3])
       ctx.stroke()
     }
-  }, [project, row, plan, slot, back, scale, pxW, pxH, gap, tick])
+  }, [project, row, plan, slot, back, k, pxW, pxH, g, tick])
 
   return (
-    <div>
-      <canvas ref={ref} style={{ width: pxW, height: pxH }} className="bg-white shadow-sm" />
-      <div className="mt-2 flex justify-between text-[11px] text-muted" style={{ width: pxW }}>
-        {slot.fold ? <span className="text-accent">- - {s.spec.foldLine}</span> : <span />}
-        {back && <span>{s.spec.printedOnBack} →</span>}
-      </div>
+    <div className="relative" style={{ width: pxW }}>
+      <canvas ref={ref} style={{ width: pxW, height: pxH }} className="block bg-white" />
+      {back && (
+        <div className="mt-2 flex text-[12px] text-muted">
+          <span style={{ width: slot.rect.w * k }} className="text-center">
+            {s.spec.sheetFront}
+          </span>
+          <span style={{ width: g * k }} />
+          <span style={{ width: slot.rect.w * k }} className="text-center">
+            {s.spec.sheetBack}
+          </span>
+        </div>
+      )}
     </div>
   )
 }

@@ -3,6 +3,14 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 
+if (!__OFFLINE__) {
+  // interface font; the offline file falls back to the system font
+  const link = document.createElement('link')
+  link.rel = 'stylesheet'
+  link.href = './fonts/ui/pretendardvariable-dynamic-subset.css'
+  document.head.appendChild(link)
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

@@ -195,4 +195,6 @@ export interface Project {
   output: OutputSpec
   assets: Record<string, Asset>
   customFonts: CustomFont[]
+  /** furthest wizard step opened so far; later steps stay locked */
+  progress: number
 }

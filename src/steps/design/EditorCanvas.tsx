@@ -15,7 +15,7 @@ interface Drag {
   moved: boolean
 }
 
-const PAD = 8 // mm of workspace shown around the tag
+const PAD = 16 // mm of workspace shown around the tag
 
 const rad = (d: number) => (d * Math.PI) / 180
 
@@ -78,26 +78,32 @@ export function EditorCanvas() {
     ctx.clearRect(0, 0, c.width, c.height)
     ctx.setTransform(k, 0, 0, k, PAD * k, PAD * k)
     const b = Math.max(bleed, 0)
+    const ghost = ui.panImage && ui.selected.length === 1 ? ui.selected[0] : undefined
+    // whatever sticks out past the tag is shown faintly so it can still be grabbed and placed
+    ctx.save()
+    ctx.globalAlpha = 0.28
+    drawFace(ctx, face, W, H, { project, row, quality: 'proxy', editor: true, background: false, ghost })
+    ctx.restore()
     ctx.save()
     ctx.beginPath()
     ctx.rect(-b, -b, W + 2 * b, H + 2 * b)
     ctx.clip()
-    drawFace(ctx, face, W, H, { project, row, quality: 'proxy', editor: true })
+    drawFace(ctx, face, W, H, { project, row, quality: 'proxy', editor: true, ghost })
     ctx.restore()
     // dim the bleed strip that gets cut away
     if (b > 0) {
-      ctx.fillStyle = 'rgba(246,247,248,0.65)'
+      ctx.fillStyle = 'rgba(233,236,239,0.7)'
       ctx.beginPath()
       ctx.rect(-b, -b, W + 2 * b, H + 2 * b)
       ctx.rect(W, 0, -W, H)
       ctx.fill('evenodd')
     }
-    ctx.strokeStyle = 'rgba(28,31,35,0.55)'
+    ctx.strokeStyle = 'rgba(25,31,40,0.5)'
     ctx.lineWidth = 1 / scale
     ctx.setLineDash([4 / scale, 3 / scale])
     ctx.strokeRect(0, 0, W, H)
     ctx.setLineDash([])
-  }, [project, face, row, W, H, bleed, cw, ch, scale, tick])
+  }, [project, face, row, W, H, bleed, cw, ch, scale, tick, ui.panImage, ui.selected])
 
   // ---- interaction ------------------------------------------------------------
   const toMm = (e: { clientX: number; clientY: number }) => {
@@ -263,8 +269,15 @@ export function EditorCanvas() {
   const single = selected.length === 1 ? selected[0] : null
 
   return (
-    <div ref={wrapRef} className="relative h-full w-full overflow-auto bg-[#e9ebee]">
-      <div className="flex min-h-full min-w-full items-center justify-center p-6">
+    <div
+      ref={wrapRef}
+      className="relative h-full w-full overflow-auto bg-work"
+      onPointerDown={(e) => {
+        // a click on the empty workspace clears the selection
+        if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.workspace) useStore.getState().setUI({ selected: [], panImage: false })
+      }}
+    >
+      <div data-workspace="1" className="flex min-h-full min-w-full items-center justify-center p-6">
         <div
           className="relative touch-none select-none"
           style={{ width: cw, height: ch, cursor: ui.panImage ? 'grab' : 'default' }}
@@ -279,15 +292,18 @@ export function EditorCanvas() {
             <SelBox key={el.id} el={el} scale={scale} handles={single === el && !el.locked && !ui.panImage} pan={ui.panImage && single === el} />
           ))}
           {guides.x.map((x, i) => (
-            <div key={'gx' + i} className="pointer-events-none absolute top-0 bottom-0 w-px bg-[#e5484d]" style={{ left: (x + PAD) * scale }} />
+            <div key={'gx' + i} className="pointer-events-none absolute top-0 bottom-0 w-px bg-[#f04452]" style={{ left: (x + PAD) * scale }} />
           ))}
           {guides.y.map((y, i) => (
-            <div key={'gy' + i} className="pointer-events-none absolute right-0 left-0 h-px bg-[#e5484d]" style={{ top: (y + PAD) * scale }} />
+            <div key={'gy' + i} className="pointer-events-none absolute right-0 left-0 h-px bg-[#f04452]" style={{ top: (y + PAD) * scale }} />
           ))}
         </div>
       </div>
       {ui.panImage && (
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 rounded bg-ink px-3 py-1.5 text-xs text-white">{s.design.panHint}</div>
+        <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-[13px] text-white shadow-lg">{s.design.panHint}</div>
+      )}
+      {!face.elements.length && (
+        <div className="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-white px-4 py-2 text-[13px] text-sub shadow-md">{s.design.emptyCanvas}</div>
       )}
     </div>
   )
@@ -314,20 +330,20 @@ function SelBox({ el, scale, handles, pan }: { el: El; scale: number; handles: b
     ['w', 'left-0 top-1/2 cursor-ew-resize'],
   ]
   return (
-    <div className={`pointer-events-none absolute outline ${pan ? 'outline-2 outline-dashed outline-[#e5484d]' : 'outline-1 outline-accent'}`} style={style}>
+    <div className={`pointer-events-none absolute outline ${pan ? 'outline-2 outline-dashed outline-accent' : 'outline-2 outline-accent'}`} style={style}>
       {handles && (
         <>
           {hs.map(([h, cls]) => (
             <div
               key={h}
               data-handle={h}
-              className={`pointer-events-auto absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 border border-accent bg-white ${cls}`}
+              className={`pointer-events-auto absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-accent bg-white shadow-sm ${cls}`}
             />
           ))}
           <div className="absolute top-0 left-1/2 h-5 w-px -translate-y-full bg-accent" />
           <div
             data-handle="rot"
-            className="pointer-events-auto absolute top-0 left-1/2 h-3 w-3 -translate-x-1/2 -translate-y-[26px] cursor-grab rounded-full border border-accent bg-white"
+            className="pointer-events-auto absolute top-0 left-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-[27px] cursor-grab rounded-full border-2 border-accent bg-white shadow-sm"
           />
         </>
       )}

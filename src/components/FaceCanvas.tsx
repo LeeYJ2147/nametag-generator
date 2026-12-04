@@ -12,6 +12,7 @@ export function FaceCanvas({
   bleed = 0,
   className,
   style,
+  emptyLabel,
 }: {
   face: Face
   project: Project
@@ -20,6 +21,8 @@ export function FaceCanvas({
   bleed?: number
   className?: string
   style?: React.CSSProperties
+  /** hatch + label when the face is still empty */
+  emptyLabel?: string
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const tick = useLoadTick()
@@ -34,7 +37,7 @@ export function FaceCanvas({
     c.height = Math.round(height * dpr)
     const ctx = c.getContext('2d')!
     ctx.setTransform(scale * dpr, 0, 0, scale * dpr, bleed * scale * dpr, bleed * scale * dpr)
-    drawFace(ctx, face, W, H, { project, row, quality: 'proxy', editor: false })
-  }, [face, project, row, width, height, scale, bleed, W, H, tick])
+    drawFace(ctx, face, W, H, { project, row, quality: 'proxy', editor: false, emptyLabel })
+  }, [face, project, row, width, height, scale, bleed, W, H, tick, emptyLabel])
   return <canvas ref={ref} className={className} style={{ width, height, ...style }} />
 }

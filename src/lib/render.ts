@@ -19,6 +19,10 @@ export interface RenderOpts {
   /** decide per element whether to draw it (default: all) */
   filter?: (el: El, index: number) => boolean
   background?: boolean
+  /** image element whose whole picture is shown faintly outside its frame (while repositioning) */
+  ghost?: string
+  /** when the face has nothing on it, draw grey hatching with this label (previews only) */
+  emptyLabel?: string
 }
 
 export const isDynamic = (el: El) => el.type === 'text' || el.type === 'qr' || el.type === 'photo'
@@ -32,11 +36,37 @@ export function drawFace(ctx: CanvasRenderingContext2D, face: Face, tagW: number
     ctx.fillStyle = face.background
     ctx.fillRect(-20, -20, tagW + 40, tagH + 40)
   }
+  if (o.emptyLabel && !face.elements.some((el) => isVisible(el, o.row))) emptyHatch(ctx, tagW, tagH, o.emptyLabel)
   face.elements.forEach((el, i) => {
     if (!isVisible(el, o.row)) return
     if (o.filter && !o.filter(el, i)) return
     drawElement(ctx, el, o)
   })
+}
+
+/** grey diagonal hatching with a big label, marking a face that has no design yet */
+export function emptyHatch(ctx: CanvasRenderingContext2D, w: number, h: number, label: string) {
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(0, 0, w, h)
+  ctx.clip()
+  ctx.fillStyle = '#f2f4f6'
+  ctx.fillRect(0, 0, w, h)
+  ctx.strokeStyle = '#dde1e6'
+  ctx.lineWidth = Math.max(w, h) / 160
+  const step = Math.max(w, h) / 22
+  ctx.beginPath()
+  for (let x = -h; x < w; x += step) {
+    ctx.moveTo(x, h)
+    ctx.lineTo(x + h, 0)
+  }
+  ctx.stroke()
+  ctx.fillStyle = '#8b95a1'
+  ctx.font = `600 ${Math.min(w, h) * 0.22}px "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText(label, w / 2, h / 2)
+  ctx.restore()
 }
 
 export function elementMatrix(el: El): DOMMatrix {
@@ -113,17 +143,24 @@ export function imageRect(srcW: number, srcH: number, w: number, h: number, fit:
 }
 
 function placeholder(ctx: CanvasRenderingContext2D, w: number, h: number, label: string) {
-  ctx.fillStyle = 'rgba(148,163,184,0.25)'
+  // near-opaque so the label stays readable on top of a busy background
+  ctx.fillStyle = 'rgba(242,244,246,0.92)'
   ctx.fillRect(0, 0, w, h)
-  ctx.strokeStyle = 'rgba(100,116,139,0.6)'
+  ctx.strokeStyle = 'rgba(139,149,161,0.8)'
   ctx.lineWidth = 0.3
   ctx.setLineDash([1, 1])
   ctx.strokeRect(0, 0, w, h)
   ctx.setLineDash([])
-  ctx.fillStyle = 'rgba(71,85,105,0.9)'
-  ctx.font = `${Math.max(2, Math.min(w, h) / 6)}px sans-serif`
+  ctx.fillStyle = '#6b7684'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
+  let size = Math.max(2, Math.min(w, h) / 6)
+  ctx.font = `600 ${size}px sans-serif`
+  const fit = (w * 0.86) / ctx.measureText(label).width
+  if (fit < 1) {
+    size = Math.max(1.5, size * fit)
+    ctx.font = `600 ${size}px sans-serif`
+  }
   ctx.fillText(label, w / 2, h / 2)
 }
 
@@ -135,6 +172,12 @@ function drawImageEl(ctx: CanvasRenderingContext2D, el: ImageEl, o: RenderOpts) 
   }
   const src = processed(el.assetId, img, el.adjust, o.quality)
   const r = imageRect(img.naturalWidth, img.naturalHeight, el.w, el.h, el.fit, el.zoom, el.offsetX, el.offsetY)
+  if (o.ghost === el.id) {
+    ctx.save()
+    ctx.globalAlpha *= 0.35
+    ctx.drawImage(src, r.x, r.y, r.w, r.h)
+    ctx.restore()
+  }
   ctx.save()
   roundRectPath(ctx, el.w, el.h, el.radius)
   ctx.clip()
@@ -213,6 +256,10 @@ function drawText(ctx: CanvasRenderingContext2D, el: TextEl, o: RenderOpts) {
 
 function drawQr(ctx: CanvasRenderingContext2D, el: QrEl, o: RenderOpts) {
   const text = fillTemplate(el.text, o.row)
+  if (!text.trim()) {
+    if (o.editor) placeholder(ctx, el.w, el.h, s.defaults.phQrEmpty)
+    return
+  }
   const m = qrMatrix(text)
   const side = Math.min(el.w, el.h)
   const x0 = (el.w - side) / 2

@@ -16,7 +16,13 @@ export interface UIState {
   panImage: boolean
   zoom: number | 'fit'
   notice: string | null
+  /** design step: show the finished look without editing marks */
+  preview: boolean
+  /** design step: which tool panel is open on the left */
+  tool: Tool
 }
+
+export type Tool = 'text' | 'shape' | 'image' | 'photo' | 'qr' | 'layers'
 
 interface Store {
   project: Project
@@ -38,7 +44,7 @@ let lastCoalesce: { key: string; at: number } | null = null
 
 export const useStore = create<Store>((set, get) => ({
   project: newProject(),
-  ui: { step: 0, faceIndex: 0, selected: [], previewRow: 0, panImage: false, zoom: 'fit', notice: null },
+  ui: { step: 0, faceIndex: 0, selected: [], previewRow: 0, panImage: false, zoom: 'fit', notice: null, preview: false, tool: 'text' },
   past: [],
   future: [],
 
@@ -84,7 +90,7 @@ export const useStore = create<Store>((set, get) => ({
       project: p,
       past: [],
       future: [],
-      ui: { ...get().ui, faceIndex: 0, selected: [], previewRow: 0, panImage: false },
+      ui: { ...get().ui, step: Math.min(get().ui.step, p.progress) as Step, faceIndex: 0, selected: [], previewRow: 0, panImage: false, preview: false },
     }),
 }))
 

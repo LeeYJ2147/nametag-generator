@@ -204,7 +204,8 @@ async function drawDynamic(c: Ctx, page: PDFPage, el: El, row: Row) {
         if (line.text) textAt(page, line.text, pf, t.layout.sizeMm, line.x, line.baseline, el.color, el.opacity, t.layout.trackingMm)
     }
   } else if (el.type === 'qr') {
-    const m = qrMatrix(fillTemplate(el.text, row))
+    const qrText = fillTemplate(el.text, row)
+    const m = qrText.trim() ? qrMatrix(qrText) : null
     if (el.background) page.drawRectangle({ x: 0, y: 0, width: el.w, height: el.h, color: hex(el.background), opacity: el.opacity })
     if (m) {
       const s = Math.min(el.w, el.h)

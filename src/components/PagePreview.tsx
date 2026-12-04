@@ -15,6 +15,7 @@ export function PagePreview({
   showMargins,
   children,
   className,
+  emptyLabels,
 }: {
   project: Project
   plan: Plan
@@ -25,6 +26,8 @@ export function PagePreview({
   showMargins?: boolean
   children?: React.ReactNode
   className?: string
+  /** per face: label shown on hatching while that face has no design */
+  emptyLabels?: string[]
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const tick = useLoadTick()
@@ -49,7 +52,7 @@ export function PagePreview({
 
     if (showMargins) {
       const m = project.sheet.margin
-      ctx.strokeStyle = '#c9d6ea'
+      ctx.strokeStyle = '#a9c8f5'
       ctx.lineWidth = thin
       ctx.setLineDash([3 * thin, 3 * thin])
       ctx.strokeRect(m.left, m.top, plan.pageW - m.left - m.right, plan.pageH - m.top - m.bottom)
@@ -68,7 +71,7 @@ export function PagePreview({
           ctx.rect(pl.clip.x, pl.clip.y, pl.clip.w, pl.clip.h)
           ctx.clip()
           ctx.setTransform(...mul(base, pl.m))
-          drawFace(ctx, face, project.spec.width, project.spec.height, { project, row, quality: 'proxy', editor: false })
+          drawFace(ctx, face, project.spec.width, project.spec.height, { project, row, quality: 'proxy', editor: false, emptyLabel: emptyLabels?.[pl.face] })
           ctx.restore()
         }
         ctx.setTransform(...base)
@@ -80,7 +83,7 @@ export function PagePreview({
       }
       if (slot.fold) {
         ctx.setTransform(...base)
-        ctx.strokeStyle = '#1f5fbf'
+        ctx.strokeStyle = '#3182f6'
         ctx.lineWidth = thin
         ctx.setLineDash([3 * thin, 2 * thin])
         ctx.beginPath()
@@ -90,10 +93,10 @@ export function PagePreview({
         ctx.setLineDash([])
       }
     })
-  }, [project, plan, side, rows, width, height, scale, showMargins, tick])
+  }, [project, plan, side, rows, width, height, scale, showMargins, tick, emptyLabels])
 
   return (
-    <div className={`relative shrink-0 shadow-[0_1px_4px_rgba(0,0,0,0.15)] ${className ?? ''}`} style={{ width, height }}>
+    <div className={`relative shrink-0 shadow-[0_2px_10px_rgba(0,0,0,0.10)] ${className ?? ''}`} style={{ width, height }}>
       <canvas ref={ref} style={{ width, height }} className="block" />
       {children}
     </div>

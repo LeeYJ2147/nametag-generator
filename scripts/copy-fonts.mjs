@@ -1,6 +1,6 @@
 // Copies the bundled OFL fonts from node_modules into public/fonts.
 // Runs automatically before `npm run dev` and `npm run build`.
-import { mkdirSync, copyFileSync, existsSync } from 'node:fs'
+import { mkdirSync, copyFileSync, existsSync, cpSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -56,5 +56,12 @@ for (const [src, dst] of files) {
 for (const [src, dst] of licenses) {
   const s = join(nm, src)
   if (existsSync(s)) copyFileSync(s, join(out, 'licenses', dst))
+}
+// web font for the interface itself (split into small files the browser loads on demand)
+const ui = join(out, 'ui')
+if (!existsSync(join(ui, 'pretendardvariable-dynamic-subset.css'))) {
+  const web = join(nm, 'pretendard/dist/web/variable')
+  cpSync(join(web, 'woff2-dynamic-subset'), join(ui, 'woff2-dynamic-subset'), { recursive: true })
+  copyFileSync(join(web, 'pretendardvariable-dynamic-subset.css'), join(ui, 'pretendardvariable-dynamic-subset.css'))
 }
 console.log(`[fonts] ${copied} copied, ${files.length - copied} already present`)

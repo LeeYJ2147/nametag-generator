@@ -11,13 +11,13 @@ import { usePreload } from '../lib/hooks'
 export function OutputStep() {
   return (
     <div className="flex h-full">
-      <aside className="flex w-80 shrink-0 flex-col border-r border-line">
+      <aside className="flex w-80 shrink-0 flex-col border-r border-line bg-white">
         <Who />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col bg-panel">
         <Pages />
       </div>
-      <aside className="w-80 shrink-0 overflow-auto border-l border-line">
+      <aside className="scroll-thin w-80 shrink-0 overflow-auto border-l border-line bg-white">
         <Actions />
         <Checks />
       </aside>
@@ -44,7 +44,7 @@ function Who() {
           </Field>
           <Check checked={output.sortDesc} onChange={(v) => mutate((p) => void (p.output.sortDesc = v))} label={s.output.desc} />
         </div>
-        <Field label={s.output.blanks} hint={s.output.blanksHint}>
+        <Field label={s.output.blanks} info={s.output.blanksHint}>
           <NumInput value={output.blanks} min={0} max={500} precision={0} onChange={(v) => mutate((p) => void (p.output.blanks = v))} />
         </Field>
         {data.rows.length > 0 && (
@@ -59,12 +59,12 @@ function Who() {
         )}
       </Section>
       <div className="min-h-0 flex-1 overflow-auto">
-        <table className="w-full text-xs">
+        <table className="w-full text-[13px]">
           <tbody>
             {data.rows.map((r, i) => (
               <tr
                 key={i}
-                className={cx('cursor-pointer border-b border-line hover:bg-panel', excluded.has(i) && 'text-[#a0a5ab]')}
+                className={cx('cursor-pointer border-b border-line hover:bg-panel', excluded.has(i) && 'text-[#b0b8c1]')}
                 onClick={() =>
                   mutate((p) => {
                     const set = new Set(p.output.excluded)
@@ -74,8 +74,8 @@ function Who() {
                   })
                 }
               >
-                <td className="w-8 py-1.5 pl-4">
-                  <input type="checkbox" readOnly checked={!excluded.has(i)} className="pointer-events-none accent-[#1f5fbf]" />
+                <td className="w-9 py-2 pl-5">
+                  <input type="checkbox" readOnly checked={!excluded.has(i)} className="pointer-events-none h-4 w-4 accent-[#3182f6]" />
                 </td>
                 <td className="w-8 text-muted tabular-nums">{i + 1}</td>
                 {cols.map((c) => (
@@ -110,8 +110,8 @@ function Pages() {
   const width = plan.back ? 340 : 460
   return (
     <>
-      <div className="flex h-11 shrink-0 items-center gap-3 border-b border-line bg-white px-4">
-        <span className="font-semibold">{s.output.total(entries.length, sheets, pages)}</span>
+      <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-white px-5">
+        <span className="text-[16px] font-bold">{s.output.total(entries.length, sheets, pages)}</span>
         {sheets > 1 && (
           <div className="ml-auto flex items-center gap-1">
             <Button size="sm" variant="ghost" disabled={p === 0} onClick={() => setPage(p - 1)}>
@@ -180,7 +180,7 @@ function Actions() {
   return (
     <>
       <Section title={s.output.print}>
-        <Button variant="primary" className="w-full" disabled={!!busy || !entries.length} onClick={() => run('pdf')}>
+        <Button variant="primary" size="lg" className="w-full" disabled={!!busy || !entries.length} onClick={() => run('pdf')}>
           {s.output.pdf}
         </Button>
         <Button className="w-full" disabled={!!busy || !entries.length} onClick={() => run('print')}>
@@ -188,17 +188,16 @@ function Actions() {
         </Button>
         <Note tone="warn">{s.output.printNote}</Note>
         <Check checked={project.sheet.guidePage} onChange={(v) => mutate((p) => void (p.sheet.guidePage = v))} label={s.output.guidePage} />
-        {busy && <p className="text-xs text-muted">{busy}</p>}
-        {msg && <Note tone={msg.tone === 'error' ? 'error' : 'info'}>{msg.text}</Note>}
+        {busy ? <Note>{busy}</Note> : msg && <Note tone={msg.tone === 'error' ? 'error' : 'info'}>{msg.text}</Note>}
       </Section>
       <Section title={s.output.test}>
-        <p className="text-[11px] leading-snug text-muted">{s.output.testHint}</p>
-        <Button size="sm" disabled={!!busy} onClick={() => run('test')}>
+        <p className="text-[13px] leading-snug text-sub">{s.output.testHint}</p>
+        <Button className="w-full" disabled={!!busy} onClick={() => run('test')}>
           {s.output.test}
         </Button>
       </Section>
       <Section title={s.output.guide}>
-        <ol className="list-decimal space-y-1 pl-4 text-xs leading-relaxed">
+        <ol className="list-decimal space-y-1.5 pl-4 text-[13px] leading-relaxed text-sub">
           {guideSteps(project).map((t) => (
             <li key={t}>{t}</li>
           ))}
@@ -248,30 +247,41 @@ function Checks() {
     shrunk: s.output.wShrunk,
     photo: s.output.wPhoto,
     qr: s.output.wQr,
+    qrEmpty: s.output.wQrEmpty,
     glyph: s.output.wGlyph,
   }
   return (
     <Section title={s.output.check}>
       {warnings === null ? (
-        <p className="text-xs text-muted">{s.output.checking}</p>
+        <p className="text-[13px] text-muted">{s.output.checking}</p>
       ) : !warnings.length ? (
-        <p className="text-xs">{s.output.allGood}</p>
+        <p className="flex items-center gap-1.5 text-[14px] font-medium text-ok">✓ {s.output.allGood}</p>
       ) : (
-        <ul className="max-h-96 space-y-1 overflow-auto text-xs">
+        <ul className="max-h-96 space-y-1.5 overflow-auto text-[13px]">
           {warnings.slice(0, 300).map((w, i) => {
-            const src = entries[w.row]?.src
+            const all = w.row < 0
+            const src = all ? undefined : entries[w.row]?.src
+            const who = all ? s.output.allRows : src === null || src === undefined ? s.output.blankRow : `${src + 1}.`
             return (
-              <li key={i} className="flex items-start gap-2 rounded border border-line px-2 py-1.5">
+              <li key={i} className="flex items-start gap-2 rounded-xl bg-panel px-3 py-2">
                 <span className="min-w-0 flex-1">
-                  <span className={cx('font-medium', w.kind === 'shrunk' ? 'text-[#7a5a12]' : 'text-[#9b2c1f]')}>{label[w.kind]}</span>
+                  <span className={cx('font-medium', w.kind === 'shrunk' ? 'text-warn' : 'text-danger')}>{label[w.kind]}</span>
                   <span className="block truncate text-muted">
-                    {src === null || src === undefined ? s.output.blankRow : `${src + 1}.`} {w.element} · {w.detail}
+                    {who} {w.element}
+                    {w.detail ? ` · ${w.detail}` : ''}
                   </span>
                 </span>
-                {src !== null && src !== undefined && (
-                  <Button size="sm" variant="ghost" onClick={() => setUI({ step: 2, previewRow: src, selected: [] })}>
+                {w.at ? (
+                  <Button size="sm" variant="ghost" onClick={() => setUI({ step: 2, faceIndex: w.at!.face, selected: [w.at!.id], preview: false })}>
                     {s.output.show}
                   </Button>
+                ) : (
+                  src !== null &&
+                  src !== undefined && (
+                    <Button size="sm" variant="ghost" onClick={() => setUI({ step: 2, previewRow: src, selected: [] })}>
+                      {s.output.show}
+                    </Button>
+                  )
                 )}
               </li>
             )

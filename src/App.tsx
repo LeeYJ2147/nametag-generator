@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
+import { ArrowLeft, ArrowRight, Check as CheckIcon, FilePlus2, FolderOpen, Lock, Redo2, Undo2 } from 'lucide-react'
 import { s } from './i18n'
 import { useStore, restoreAutosave, startAutosave, type Step } from './store/useStore'
-import { Button, Check, FilePick, Modal, cx } from './components/ui'
+import { Button, IconButton, Modal, Switch, Tip, cx } from './components/ui'
 import { newProject } from './model/defaults'
 import { FILE_EXT, openProjectFile, saveProjectFile } from './lib/projectFile'
 import { useKey } from './lib/hooks'
@@ -10,6 +11,7 @@ import { SpecStep } from './steps/SpecStep'
 import { DesignStep } from './steps/design/DesignStep'
 import { LayoutStep } from './steps/LayoutStep'
 import { OutputStep } from './steps/OutputStep'
+import { pickFiles } from './components/ui'
 
 export default function App() {
   const step = useStore((st) => st.ui.step)
@@ -28,7 +30,7 @@ export default function App() {
 
   useEffect(() => {
     if (!notice) return
-    const t = setTimeout(() => setUI({ notice: null }), 4000)
+    const t = setTimeout(() => setUI({ notice: null }), 3500)
     return () => clearTimeout(t)
   }, [notice, setUI])
 
@@ -57,83 +59,65 @@ export default function App() {
       </main>
       <Footer />
       {notice && (
-        <div className="fixed bottom-16 left-1/2 z-50 -translate-x-1/2 rounded bg-ink px-4 py-2 text-white shadow-lg">{notice}</div>
+        <div className="rise fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-5 py-2.5 text-[14px] text-white shadow-lg">{notice}</div>
       )}
     </div>
   )
 }
 
+/** move to a step, unlocking it */
+export function goStep(step: Step) {
+  const { setUI, mutate, project } = useStore.getState()
+  if (step > project.progress) mutate((p) => void (p.progress = step), { history: false })
+  setUI({ step, selected: [], panImage: false, preview: false })
+}
+
 function TopBar() {
   const name = useStore((st) => st.project.name)
-  const step = useStore((st) => st.ui.step)
   const canUndo = useStore((st) => st.past.length > 0)
   const canRedo = useStore((st) => st.future.length > 0)
-  const { mutate, setUI, undo, redo, load } = useStore.getState()
+  const { mutate, undo, redo, load } = useStore.getState()
   const [saving, setSaving] = useState(false)
 
   return (
-    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-line px-3">
-      <div className="flex items-center gap-2">
-        <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden>
-          <rect x="3" y="7" width="26" height="18" rx="3" fill="#1c1f23" />
-          <rect x="7" y="12" width="12" height="2.5" rx="1" fill="#fff" />
-          <rect x="7" y="17" width="8" height="2" rx="1" fill="#9ca3af" />
+    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-white px-4">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden className="shrink-0">
+          <rect x="2" y="6" width="28" height="20" rx="5" fill="#3182f6" />
+          <rect x="7" y="12" width="12" height="3" rx="1.5" fill="#fff" />
+          <rect x="7" y="18" width="8" height="2.4" rx="1.2" fill="#cfe2ff" />
         </svg>
-        <span className="hidden font-semibold whitespace-nowrap lg:inline">{s.app.name}</span>
+        <Tip label={s.app.projectName} side="bottom">
+          <input
+            className="h-9 w-36 min-w-0 rounded-lg px-2 text-[15px] font-semibold outline-none hover:bg-panel focus:bg-panel lg:w-52"
+            value={name}
+            onChange={(e) => mutate((p) => void (p.name = e.target.value), { coalesce: 'name' })}
+            aria-label={s.app.projectName}
+          />
+        </Tip>
       </div>
-      <input
-        className="h-8 w-32 min-w-0 rounded border lg:w-48 border-transparent px-2 hover:border-line focus:border-accent focus:outline-none"
-        value={name}
-        onChange={(e) => mutate((p) => void (p.name = e.target.value), { coalesce: 'name' })}
-        aria-label={s.app.projectName}
-      />
-      <nav className="mx-auto flex items-center">
-        {s.app.steps.map((label, i) => (
-          <button
-            key={label}
-            type="button"
-            title={s.app.stepHints[i]}
-            onClick={() => setUI({ step: i as Step, selected: [] })}
-            className={cx(
-              'flex h-12 items-center gap-2 border-b-2 px-2 whitespace-nowrap xl:px-3',
-              i === step ? 'border-ink font-semibold' : 'border-transparent text-muted hover:text-ink',
-            )}
-          >
-            <span
-              className={cx(
-                'flex h-5 w-5 items-center justify-center rounded-full text-[11px] tabular-nums',
-                i === step ? 'bg-ink text-white' : 'bg-panel text-muted',
-              )}
-            >
-              {i + 1}
-            </span>
-            {/* on narrow screens only the current step keeps its label */}
-            <span className={i === step ? '' : 'hidden xl:inline'}>{label}</span>
-          </button>
-        ))}
-      </nav>
-      <div className="flex items-center gap-1 whitespace-nowrap">
-        <Button variant="ghost" size="sm" disabled={!canUndo} onClick={undo} title="Ctrl+Z">
-          {s.app.undo}
-        </Button>
-        <Button variant="ghost" size="sm" disabled={!canRedo} onClick={redo} title="Ctrl+Y">
-          {s.app.redo}
-        </Button>
-        <span className="mx-1 h-5 w-px bg-line" />
-        <Button
-          variant="ghost"
-          size="sm"
+      <Stepper />
+      <div className="flex items-center gap-1">
+        <IconButton label={`${s.app.undo} (Ctrl+Z)`} disabled={!canUndo} onClick={undo}>
+          <Undo2 size={18} />
+        </IconButton>
+        <IconButton label={`${s.app.redo} (Ctrl+Y)`} disabled={!canRedo} onClick={redo}>
+          <Redo2 size={18} />
+        </IconButton>
+        <span className="mx-1.5 h-5 w-px bg-line" />
+        <IconButton
+          label={s.app.new}
           onClick={() => {
             if (confirm(s.app.newConfirm)) load(newProject())
           }}
         >
-          {s.app.new}
-        </Button>
-        <FilePick
-          variant="ghost"
-          size="sm"
-          accept={`${FILE_EXT},.json`}
-          onFiles={async ([f]) => {
+          <FilePlus2 size={18} />
+        </IconButton>
+        <IconButton
+          label={s.app.open}
+          onClick={async () => {
+            const [f] = await pickFiles(`${FILE_EXT},.json`)
+            if (!f) return
             try {
               load(await openProjectFile(f))
             } catch {
@@ -141,14 +125,54 @@ function TopBar() {
             }
           }}
         >
-          {s.app.open}
-        </FilePick>
-        <Button size="sm" onClick={() => setSaving(true)}>
+          <FolderOpen size={18} />
+        </IconButton>
+        <Button size="sm" variant="soft" className="ml-1" onClick={() => setSaving(true)}>
           {s.app.save}
         </Button>
       </div>
       {saving && <SaveDialog onClose={() => setSaving(false)} />}
     </header>
+  )
+}
+
+function Stepper() {
+  const step = useStore((st) => st.ui.step)
+  const progress = useStore((st) => st.project.progress)
+  return (
+    <nav className="mx-auto flex items-center" aria-label={s.app.stepsLabel}>
+      {s.app.steps.map((label, i) => {
+        const current = i === step
+        const open = i <= progress
+        const done = open && !current && i < progress
+        return (
+          <div key={label} className="flex items-center">
+            {i > 0 && <span className={cx('mx-1 h-px w-4 xl:w-6', i <= progress ? 'bg-accent/40' : 'bg-line')} />}
+            <Tip label={open ? s.app.stepHints[i] : s.app.locked} side="bottom">
+              <button
+                type="button"
+                disabled={!open}
+                onClick={() => goStep(i as Step)}
+                className={cx(
+                  'flex h-9 items-center gap-2 rounded-full pr-3 pl-1.5 whitespace-nowrap transition-colors',
+                  current ? 'bg-ink text-white' : open ? 'text-ink hover:bg-panel' : 'cursor-not-allowed text-muted',
+                )}
+              >
+                <span
+                  className={cx(
+                    'flex h-6 w-6 items-center justify-center rounded-full text-[12px] font-semibold tabular-nums',
+                    current ? 'bg-white text-ink' : done ? 'bg-accent text-white' : open ? 'bg-panel-2 text-sub' : 'bg-panel text-muted',
+                  )}
+                >
+                  {done ? <CheckIcon size={14} strokeWidth={3} /> : !open ? <Lock size={11} strokeWidth={2.5} /> : i + 1}
+                </span>
+                <span className={cx('text-[14px] font-medium', !current && 'hidden xl:inline')}>{label}</span>
+              </button>
+            </Tip>
+          </div>
+        )
+      })}
+    </nav>
   )
 }
 
@@ -173,23 +197,34 @@ function SaveDialog({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <Check checked={withData} onChange={setWithData} label={s.app.saveWithData} hint={s.app.saveWithDataHint} />
+      <p className="mb-4 text-[14px] text-sub">{s.app.saveIntro}</p>
+      <Switch checked={withData} onChange={setWithData} label={s.app.saveWithData} info={s.app.saveWithDataHint} />
     </Modal>
   )
 }
 
 function Footer() {
   const step = useStore((st) => st.ui.step)
-  const setUI = useStore((st) => st.setUI)
+  const hasData = useStore((st) => st.project.data.rows.length > 0)
+  const next = (step + 1) as Step
+  const skipList = step === 0 && !hasData
   return (
-    <footer className="flex h-12 shrink-0 items-center justify-between border-t border-line px-4">
-      <Button disabled={step === 0} onClick={() => setUI({ step: (step - 1) as Step, selected: [] })}>
-        ← {s.app.prev}
-      </Button>
-      <span className="text-xs text-muted">{s.app.stepHints[step]}</span>
-      <Button variant="primary" disabled={step === 4} onClick={() => setUI({ step: (step + 1) as Step, selected: [] })}>
-        {s.app.next} →
-      </Button>
+    <footer className="flex h-16 shrink-0 items-center justify-between gap-4 border-t border-line bg-white px-5">
+      <div className="w-40">
+        {step > 0 && (
+          <Button variant="ghost" onClick={() => goStep((step - 1) as Step)}>
+            <ArrowLeft size={16} /> {s.app.steps[step - 1]}
+          </Button>
+        )}
+      </div>
+      <span className="truncate text-[14px] text-sub">{s.app.stepHints[step]}</span>
+      <div className="flex w-40 justify-end">
+        {step < 4 && (
+          <Button variant={skipList ? 'default' : 'primary'} size="lg" onClick={() => goStep(next)}>
+            {skipList ? s.app.skipList : s.app.nextTo(s.app.steps[next])} <ArrowRight size={17} />
+          </Button>
+        )}
+      </div>
     </footer>
   )
 }

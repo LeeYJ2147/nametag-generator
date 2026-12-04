@@ -9,10 +9,13 @@ import { collectNeeds, isVisible, photoAssetId, textFor } from './render'
 import { fillTemplate } from './template'
 
 export interface Warning {
+  /** index into the rows checked, or -1 when every tag has the problem */
   row: number
-  kind: 'overflow' | 'shrunk' | 'photo' | 'qr' | 'glyph'
+  kind: 'overflow' | 'shrunk' | 'photo' | 'qr' | 'qrEmpty' | 'glyph'
   element: string
   detail?: string
+  /** where the element lives, for jumping to it */
+  at?: { face: number; id: string }
 }
 
 /** rows to print, in print order, with their index in the name list (null = blank tag) */
@@ -36,6 +39,12 @@ export async function checkRows(p: Project, rows: Row[]): Promise<Warning[]> {
   const needs = collectNeeds(faces, p, rows)
   await Promise.all(needs.fonts.map((f) => loadFont(f.family, f.weight, p.customFonts)))
   const out: Warning[] = []
+  // a QR with no text at all is one design problem, not one per person
+  faces.forEach((face, fi) => {
+    for (const el of face.elements)
+      if (el.type === 'qr' && !el.text.trim() && rows.some((r) => Object.keys(r).length && isVisible(el, r)))
+        out.push({ row: -1, kind: 'qrEmpty', element: el.name, at: { face: fi, id: el.id } })
+  })
   rows.forEach((row, ri) => {
     for (const face of faces)
       for (const el of face.elements) {
@@ -51,7 +60,11 @@ export async function checkRows(p: Project, rows: Row[]): Promise<Warning[]> {
         } else if (el.type === 'photo' && Object.keys(row).length) {
           if (!photoAssetId({ project: p, row })) out.push({ row: ri, kind: 'photo', element: el.name, detail: p.data.photoColumn ? row[p.data.photoColumn] : '' })
         } else if (el.type === 'qr') {
-          if (!qrMatrix(fillTemplate(el.text, row))) out.push({ row: ri, kind: 'qr', element: el.name })
+          if (!el.text.trim()) continue // reported once above
+          const q = fillTemplate(el.text, row)
+          if (!q.trim()) {
+            if (Object.keys(row).length) out.push({ row: ri, kind: 'qrEmpty', element: el.name })
+          } else if (!qrMatrix(q)) out.push({ row: ri, kind: 'qr', element: el.name })
         }
       }
   })

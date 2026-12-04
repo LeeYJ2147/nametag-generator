@@ -50,6 +50,7 @@ export function newProject(): Project {
     output: { sortBy: null, sortDesc: false, excluded: [], blanks: 0 },
     assets: {},
     customFonts: [],
+    progress: 0,
   }
 }
 
@@ -129,7 +130,7 @@ export function newElement(type: ElType, tagW: number, tagH: number): El {
       return {
         ...base('qr', s.defaults.qr, tagW - q - 4, tagH - q - 4, q, q),
         type: 'qr',
-        text: 'https://example.com',
+        text: '',
         color: '#000000',
         background: '#ffffff',
       }

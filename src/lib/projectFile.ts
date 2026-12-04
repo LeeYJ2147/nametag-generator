@@ -19,6 +19,8 @@ export function migrate(raw: unknown): Project {
     assets: p.assets ?? {},
     customFonts: p.customFonts ?? [],
     faces: p.faces,
+    // files from before the guided steps existed open with every step available
+    progress: typeof p.progress === 'number' ? p.progress : 4,
   }
 }
 
