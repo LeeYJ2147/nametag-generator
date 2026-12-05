@@ -7,7 +7,7 @@ export const ko = {
     name: '네임필',
     // the name split for the two-tone wordmark (second part in blue)
     brand: ['네임', '필'] as [string, string],
-    docTitle: '네임필(NameFill) · 엑셀 한 장이면, 명찰 백 장',
+    docTitle: '네임필',
     untitled: '새 명찰',
     projectName: '프로젝트 이름 (눌러서 바꾸기)',
     new: '새로 만들기',
@@ -635,11 +635,11 @@ export const ko = {
     title: '어느 자리에나, 꼭 맞게.',
     items: [
       { id: 'meeting', title: '회의·간담회 명패', hook: '명단은 한 장.\n명패는 자리마다.' },
-      { id: 'conference', title: '세미나·학회 명찰', hook: '목에 건 명찰 하나에,\n하루 일정까지.' },
+      { id: 'conference', title: '세미나·학회 명찰', hook: '수백 명이 모여도,\n준비는 한 번에.' },
       { id: 'onboarding', title: '신입 연수·워크숍', hook: '첫 출근,\n이름부터 반갑게.' },
-      { id: 'kids', title: '유치원·학교 행사', hook: '처음 만난 친구도,\n이름 불러줄 수 있게.' },
+      { id: 'kids', title: '유치원·학교 행사', hook: '만나서 반가워,\n잘 부탁해!' },
       { id: 'sports', title: '체육대회·동호회', hook: '청팀, 백팀.\n멀리서도 한눈에.' },
-      { id: 'wedding', title: '결혼식·돌잔치 좌석 명패', hook: '가장 귀한 손님께,\n이름이 놓인 자리를.' },
+      { id: 'wedding', title: '결혼식·돌잔치 좌석 명패', hook: '주인공은 두 사람.\n자리 안내는 명패가.' },
     ] as { id: string; title: string; hook: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)

@@ -5,7 +5,7 @@ export const ja: Strings = {
   app: {
     name: 'NameFill',
     brand: ['Name', 'Fill'] as [string, string],
-    docTitle: 'NameFill · 1つの表から、100枚の名札を。',
+    docTitle: 'NameFill',
     untitled: '新しい名札',
     projectName: 'プロジェクト名（クリックで変更）',
     new: '新規',
@@ -626,11 +626,11 @@ export const ja: Strings = {
     title: 'どんな場面にも、ぴったり。',
     items: [
       { id: 'meeting', title: '会議の卓上名札', hook: 'リストは一枚。\n名前は全部の席に。' },
-      { id: 'conference', title: 'セミナー・学会', hook: '首から下げた名札に、\n一日の予定まで。' },
+      { id: 'conference', title: 'セミナー・学会', hook: '参加者が何百人でも、\n準備は一度で。' },
       { id: 'onboarding', title: '新人研修', hook: '入社初日、\nまず名前で迎える。' },
-      { id: 'kids', title: '幼稚園・学校行事', hook: 'はじめて会った友だちも、\n名前で呼べるように。' },
+      { id: 'kids', title: '幼稚園・学校行事', hook: 'はじめまして、\nよろしくね！' },
       { id: 'sports', title: '運動会', hook: '紅組も白組も、\n遠くからひと目で。' },
-      { id: 'wedding', title: '結婚式の席札', hook: '大切なゲストに、\n名前の待つ席を。' },
+      { id: 'wedding', title: '結婚式の席札', hook: '主役はふたり。\n席の案内は席札に。' },
     ] as { id: string; title: string; hook: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)

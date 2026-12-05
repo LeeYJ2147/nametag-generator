@@ -77,6 +77,21 @@ export function seoPages(site: string, offline: boolean): Plugin {
       inLanguage: id,
       mainEntity: t.seo.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
     }
+    // the site name and logo search results show next to the address (read from the main page only)
+    const site_ = {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: t.app.brand.join(''),
+      alternateName: 'NameFill',
+      url: site,
+    }
+    const org = {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: t.app.brand.join(''),
+      url: site,
+      logo: `${site}icon-512.png`,
+    }
     return [
       // pages in a language folder load the app's files from the main folder
       id === MAIN ? '' : '<base href="../" />',
@@ -100,6 +115,8 @@ export function seoPages(site: string, offline: boolean): Plugin {
       `<meta name="twitter:description" content="${description}" />`,
       `<meta name="twitter:image" content="${image}" />`,
       `<meta name="twitter:image:alt" content="${esc(t.seo.imageAlt)}" />`,
+      id === MAIN ? json(site_) : '',
+      id === MAIN ? json(org) : '',
       json(app),
       json(faq),
     ]

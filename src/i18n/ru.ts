@@ -18,7 +18,7 @@ export const ru: Strings = {
   app: {
     name: 'NameFill',
     brand: ['Name', 'Fill'] as [string, string],
-    docTitle: 'NameFill · Одна таблица. Сто бейджей.',
+    docTitle: 'NameFill',
     untitled: 'Новые бейджи',
     projectName: 'Название проекта (нажмите, чтобы изменить)',
     new: 'Новый',
@@ -639,11 +639,11 @@ export const ru: Strings = {
     title: 'Для любого события.',
     items: [
       { id: 'meeting', title: 'Совещания', hook: 'Один список.\nИмя на каждом месте.' },
-      { id: 'conference', title: 'Конференции', hook: 'Один бейдж на шее —\nи вся программа дня.' },
+      { id: 'conference', title: 'Конференции', hook: 'Даже если участников сотни,\nвсё готово за один раз.' },
       { id: 'onboarding', title: 'Адаптация новичков', hook: 'Первый день —\nи все знают ваше имя.' },
-      { id: 'kids', title: 'Школы и детсады', hook: 'Чтобы даже новый друг\nсразу звал по имени.' },
+      { id: 'kids', title: 'Школы и детсады', hook: 'Привет, давай знакомиться!\nБудем дружить?' },
       { id: 'sports', title: 'Спортивные праздники', hook: 'Синие и белые.\nВидно издалека.' },
-      { id: 'wedding', title: 'Свадьбы', hook: 'Самым дорогим гостям —\nместо с их именем.' },
+      { id: 'wedding', title: 'Свадьбы', hook: 'Все взгляды — на пару.\nМеста подскажут карточки.' },
     ] as { id: string; title: string; hook: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)

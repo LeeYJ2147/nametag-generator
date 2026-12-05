@@ -13,7 +13,7 @@ export const ar: Strings = {
   app: {
     name: 'NameFill',
     brand: ['Name', 'Fill'] as [string, string],
-    docTitle: 'NameFill · جدول واحد. مئة بطاقة اسم.',
+    docTitle: 'NameFill',
     untitled: 'بطاقات أسماء جديدة',
     projectName: 'اسم المشروع (انقر لتغييره)',
     new: 'جديد',
@@ -634,11 +634,11 @@ export const ar: Strings = {
     title: 'لكل مناسبة.',
     items: [
       { id: 'meeting', title: 'الاجتماعات', hook: 'قائمة واحدة.\nاسم على كل مقعد.' },
-      { id: 'conference', title: 'المؤتمرات', hook: 'بطاقة واحدة حول العنق،\nوفيها برنامج اليوم كله.' },
+      { id: 'conference', title: 'المؤتمرات', hook: 'مئات المشاركين،\nوالتحضير مرة واحدة.' },
       { id: 'onboarding', title: 'الموظفون الجدد', hook: 'اليوم الأول،\nترحيب بالاسم.' },
-      { id: 'kids', title: 'المدارس ورياض الأطفال', hook: 'حتى الصديق الجديد\nيناديه باسمه.' },
+      { id: 'kids', title: 'المدارس ورياض الأطفال', hook: 'سعيد بلقائك،\nلنكن أصدقاء!' },
       { id: 'sports', title: 'الأيام الرياضية', hook: 'الفريق الأزرق والأبيض.\nواضح من بعيد.' },
-      { id: 'wedding', title: 'حفلات الزفاف', hook: 'لأعزّ الضيوف،\nمقعد يحمل اسمهم.' },
+      { id: 'wedding', title: 'حفلات الزفاف', hook: 'العروسان هما النجمان.\nوبطاقات المقاعد ترشد الضيوف.' },
     ] as { id: string; title: string; hook: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)

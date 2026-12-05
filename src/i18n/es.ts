@@ -5,7 +5,7 @@ export const es: Strings = {
   app: {
     name: 'NameFill',
     brand: ['Name', 'Fill'] as [string, string],
-    docTitle: 'NameFill · Una hoja de cálculo. Cien credenciales.',
+    docTitle: 'NameFill',
     untitled: 'Credenciales nuevas',
     projectName: 'Nombre del proyecto (clic para cambiarlo)',
     new: 'Nuevo',
@@ -628,11 +628,11 @@ export const es: Strings = {
     title: 'Para cada ocasión.',
     items: [
       { id: 'meeting', title: 'Reuniones', hook: 'Una lista.\nUn nombre en cada asiento.' },
-      { id: 'conference', title: 'Congresos', hook: 'Una credencial al cuello,\ny todo el programa del día.' },
+      { id: 'conference', title: 'Congresos', hook: 'Aunque sean cientos,\nlo preparas de una vez.' },
       { id: 'onboarding', title: 'Incorporaciones', hook: 'Primer día,\nrecibidos por su nombre.' },
-      { id: 'kids', title: 'Escuelas', hook: 'Para que hasta un amigo nuevo\nlo llame por su nombre.' },
+      { id: 'kids', title: 'Escuelas', hook: '¡Encantado de conocerte!\n¿Somos amigos?' },
       { id: 'sports', title: 'Jornadas deportivas', hook: 'Equipo azul, equipo blanco.\nSe ve desde lejos.' },
-      { id: 'wedding', title: 'Bodas', hook: 'Para tus invitados más queridos,\nun sitio con su nombre.' },
+      { id: 'wedding', title: 'Bodas', hook: 'Los protagonistas son ellos.\nDe los sitios, las tarjetas.' },
     ] as { id: string; title: string; hook: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)

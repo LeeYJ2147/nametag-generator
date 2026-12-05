@@ -5,7 +5,7 @@ export const it: Strings = {
   app: {
     name: 'NameFill',
     brand: ['Name', 'Fill'] as [string, string],
-    docTitle: 'NameFill · Un solo foglio. Cento badge.',
+    docTitle: 'NameFill',
     untitled: 'Nuovi badge',
     projectName: 'Nome del progetto (clicca per rinominare)',
     new: 'Nuovo',
@@ -626,11 +626,11 @@ export const it: Strings = {
     title: 'Per ogni occasione.',
     items: [
       { id: 'meeting', title: 'Riunioni', hook: 'Un elenco.\nUn nome a ogni posto.' },
-      { id: 'conference', title: 'Convegni', hook: 'Un badge al collo,\ncon tutto il programma del giorno.' },
+      { id: 'conference', title: 'Convegni', hook: 'Centinaia di partecipanti,\ntutto pronto in una volta.' },
       { id: 'onboarding', title: 'Inserimento', hook: 'Primo giorno,\naccolti per nome.' },
-      { id: 'kids', title: 'Scuole', hook: 'Perché anche un nuovo amico\nlo chiami per nome.' },
+      { id: 'kids', title: 'Scuole', hook: 'Piacere di conoscerti!\nDiventiamo amici?' },
       { id: 'sports', title: 'Giornate sportive', hook: 'Squadra blu, squadra bianca.\nSi vede da lontano.' },
-      { id: 'wedding', title: 'Matrimoni', hook: 'Per gli ospiti più cari,\nun posto con il loro nome.' },
+      { id: 'wedding', title: 'Matrimoni', hook: 'Tutti gli occhi sugli sposi.\nAi posti, i segnaposto.' },
     ] as { id: string; title: string; hook: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)

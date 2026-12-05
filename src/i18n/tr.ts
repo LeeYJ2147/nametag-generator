@@ -5,7 +5,7 @@ export const tr: Strings = {
   app: {
     name: 'NameFill',
     brand: ['Name', 'Fill'] as [string, string],
-    docTitle: 'NameFill · Tek bir tablo. Yüz yaka kartı.',
+    docTitle: 'NameFill',
     untitled: 'Yeni yaka kartları',
     projectName: 'Proje adı (değiştirmek için tıklayın)',
     new: 'Yeni',
@@ -626,11 +626,11 @@ export const tr: Strings = {
     title: 'Her etkinliğe uygun.',
     items: [
       { id: 'meeting', title: 'Toplantılar', hook: 'Tek liste.\nHer koltukta bir isim.' },
-      { id: 'conference', title: 'Konferanslar', hook: 'Boyundaki tek kartta,\ngünün tüm programı.' },
+      { id: 'conference', title: 'Konferanslar', hook: 'Yüzlerce katılımcı olsa da,\nhazırlık tek seferde.' },
       { id: 'onboarding', title: 'Oryantasyon', hook: 'İlk gün,\nadınızla karşılanın.' },
-      { id: 'kids', title: 'Okullar', hook: 'Yeni tanıştığı arkadaşı bile\nadıyla seslenebilsin.' },
+      { id: 'kids', title: 'Okullar', hook: 'Tanıştığımıza sevindim,\nhaydi arkadaş olalım!' },
       { id: 'sports', title: 'Spor günleri', hook: 'Mavi takım, beyaz takım.\nUzaktan bile belli.' },
-      { id: 'wedding', title: 'Düğünler', hook: 'En değerli misafirlere,\nadının yazılı olduğu bir yer.' },
+      { id: 'wedding', title: 'Düğünler', hook: 'Günün yıldızı gelin ve damat.\nYerleri kartlar gösterir.' },
     ] as { id: string; title: string; hook: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)

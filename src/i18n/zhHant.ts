@@ -5,7 +5,7 @@ export const zhHant: Strings = {
   app: {
     name: 'NameFill',
     brand: ['Name', 'Fill'] as [string, string],
-    docTitle: 'NameFill · 一份表格，一百張名牌。',
+    docTitle: 'NameFill',
     untitled: '新名牌',
     projectName: '專案名稱（點一下可修改）',
     new: '新增',
@@ -626,11 +626,11 @@ export const zhHant: Strings = {
     title: '每個場合，都剛剛好。',
     items: [
       { id: 'meeting', title: '會議桌牌', hook: '一份名單，\n每個座位都有名字。' },
-      { id: 'conference', title: '研討會·學術會議', hook: '掛在胸前的一張名牌，\n連整天行程都有。' },
+      { id: 'conference', title: '研討會·學術會議', hook: '與會者再多，\n準備一次搞定。' },
       { id: 'onboarding', title: '新進員工培訓', hook: '報到第一天，\n先叫出你的名字。' },
-      { id: 'kids', title: '幼兒園·學校活動', hook: '讓剛認識的小夥伴，\n也能叫出名字。' },
+      { id: 'kids', title: '幼兒園·學校活動', hook: '很高興認識你，\n以後多多關照！' },
       { id: 'sports', title: '運動會', hook: '紅隊藍隊，\n遠遠就能認出。' },
-      { id: 'wedding', title: '婚禮座位卡', hook: '給最珍貴的賓客，\n一個寫著名字的座位。' },
+      { id: 'wedding', title: '婚禮座位卡', hook: '主角是兩位新人，\n座位就交給席卡。' },
     ] as { id: string; title: string; hook: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)

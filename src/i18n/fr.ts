@@ -5,7 +5,7 @@ export const fr: Strings = {
   app: {
     name: 'NameFill',
     brand: ['Name', 'Fill'] as [string, string],
-    docTitle: 'NameFill · Un seul tableau. Cent badges.',
+    docTitle: 'NameFill',
     untitled: 'Nouveaux badges',
     projectName: 'Nom du projet (cliquez pour renommer)',
     new: 'Nouveau',
@@ -626,11 +626,11 @@ export const fr: Strings = {
     title: 'Pour chaque occasion.',
     items: [
       { id: 'meeting', title: 'Réunions', hook: 'Une liste.\nUn nom à chaque place.' },
-      { id: 'conference', title: 'Conférences', hook: 'Un badge autour du cou,\net tout le programme du jour.' },
+      { id: 'conference', title: 'Conférences', hook: 'Des centaines de participants,\nprêts en une seule fois.' },
       { id: 'onboarding', title: 'Intégration', hook: 'Premier jour,\naccueilli par son nom.' },
-      { id: 'kids', title: 'Écoles', hook: 'Pour qu’un nouveau copain\npuisse l’appeler par son prénom.' },
+      { id: 'kids', title: 'Écoles', hook: 'Enchanté !\nOn devient copains ?' },
       { id: 'sports', title: 'Journées sportives', hook: 'Équipe bleue, équipe blanche.\nVisible de loin.' },
-      { id: 'wedding', title: 'Mariages', hook: 'Pour vos invités les plus chers,\nune place à leur nom.' },
+      { id: 'wedding', title: 'Mariages', hook: 'Tous les yeux sur les mariés.\nLes places, aux marque-places.' },
     ] as { id: string; title: string; hook: string }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
