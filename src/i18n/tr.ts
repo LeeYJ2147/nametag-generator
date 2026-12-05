@@ -624,14 +624,17 @@ export const tr: Strings = {
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
     title: 'Her etkinliğe uygun.',
+    start: 'Bu tasarımla başla',
+    prev: 'Önceki',
+    next: 'Sonraki',
     items: [
-      { id: 'meeting', title: 'Toplantılar', hook: 'Tek liste.\nHer koltukta bir isim.' },
-      { id: 'conference', title: 'Konferanslar', hook: 'Yüzlerce katılımcı olsa da,\nhazırlık tek seferde.' },
-      { id: 'onboarding', title: 'Oryantasyon', hook: 'İlk gün,\nadınızla karşılanın.' },
-      { id: 'kids', title: 'Okullar', hook: 'Tanıştığımıza sevindim,\nhaydi arkadaş olalım!' },
-      { id: 'sports', title: 'Spor günleri', hook: 'Mavi takım, beyaz takım.\nUzaktan bile belli.' },
-      { id: 'wedding', title: 'Düğünler', hook: 'Günün yıldızı gelin ve damat.\nYerleri kartlar gösterir.' },
-    ] as { id: string; title: string; hook: string }[],
+      { id: 'meeting', title: 'Toplantılar', hook: 'Tek liste.\nHer koltukta bir isim.', who: ['Acme Enstitüsü', 'Müdür'] },
+      { id: 'conference', title: 'Konferanslar', hook: 'Yüzlerce katılımcı olsa da,\nhazırlık tek seferde.', who: ['Kuzey Üniversitesi', 'Profesör'] },
+      { id: 'onboarding', title: 'Oryantasyon', hook: 'İlk gün,\nadınızla karşılanın.', who: ['Pazarlama', 'Yeni çalışan'] },
+      { id: 'kids', title: 'Okullar', hook: 'Tanıştığımıza sevindim,\nhaydi arkadaş olalım!', who: ['Güneş Anaokulu', 'Tavşan Sınıfı'] },
+      { id: 'sports', title: 'Spor günleri', hook: 'Mavi takım, beyaz takım.\nUzaktan bile belli.', who: ['Kuzey Spor Kulübü', 'Mavi Takım'] },
+      { id: 'wedding', title: 'Düğünler', hook: 'Günün yıldızı gelin ve damat.\nYerleri kartlar gösterir.', who: ['Gelin tarafı', 'Masa 3'] },
+    ] as { id: string; title: string; hook: string; who: [string, string] }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

@@ -624,14 +624,17 @@ export const en: Strings = {
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
     title: 'Made for every occasion.',
+    start: 'Start with this design',
+    prev: 'Previous',
+    next: 'Next',
     items: [
-      { id: 'meeting', title: 'Meetings', hook: 'One list.\nA name at every seat.' },
-      { id: 'conference', title: 'Conferences', hook: 'Hundreds of attendees.\nReady in one go.' },
-      { id: 'onboarding', title: 'Onboarding', hook: 'Day one,\nwelcomed by name.' },
-      { id: 'kids', title: 'Schools & kindergartens', hook: 'Nice to meet you!\nLet’s be friends.' },
-      { id: 'sports', title: 'Sports days', hook: 'Blue team, white team.\nClear from across the field.' },
-      { id: 'wedding', title: 'Weddings', hook: 'All eyes on the couple.\nThe place cards do the seating.' },
-    ] as { id: string; title: string; hook: string }[],
+      { id: 'meeting', title: 'Meetings', hook: 'One list.\nA name at every seat.', who: ['Acme Institute', 'Director'] },
+      { id: 'conference', title: 'Conferences', hook: 'Hundreds of attendees.\nReady in one go.', who: ['Northfield University', 'Professor'] },
+      { id: 'onboarding', title: 'Onboarding', hook: 'Day one,\nwelcomed by name.', who: ['Marketing', 'New hire'] },
+      { id: 'kids', title: 'Schools & kindergartens', hook: 'Nice to meet you!\nLet’s be friends.', who: ['Sunshine Preschool', 'Bunny Class'] },
+      { id: 'sports', title: 'Sports days', hook: 'Blue team, white team.\nClear from across the field.', who: ['Northside FC', 'Blue Team'] },
+      { id: 'wedding', title: 'Weddings', hook: 'All eyes on the couple.\nThe place cards do the seating.', who: ['Bride’s guest', 'Table 3'] },
+    ] as { id: string; title: string; hook: string; who: [string, string] }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

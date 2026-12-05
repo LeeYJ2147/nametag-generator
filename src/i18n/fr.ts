@@ -624,14 +624,17 @@ export const fr: Strings = {
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
     title: 'Pour chaque occasion.',
+    start: 'Commencer avec ce modèle',
+    prev: 'Précédent',
+    next: 'Suivant',
     items: [
-      { id: 'meeting', title: 'Réunions', hook: 'Une liste.\nUn nom à chaque place.' },
-      { id: 'conference', title: 'Conférences', hook: 'Des centaines de participants,\nprêts en une seule fois.' },
-      { id: 'onboarding', title: 'Intégration', hook: 'Premier jour,\naccueilli par son nom.' },
-      { id: 'kids', title: 'Écoles', hook: 'Enchanté !\nOn devient copains ?' },
-      { id: 'sports', title: 'Journées sportives', hook: 'Équipe bleue, équipe blanche.\nVisible de loin.' },
-      { id: 'wedding', title: 'Mariages', hook: 'Tous les yeux sur les mariés.\nLes places, aux marque-places.' },
-    ] as { id: string; title: string; hook: string }[],
+      { id: 'meeting', title: 'Réunions', hook: 'Une liste.\nUn nom à chaque place.', who: ['Institut Acme', 'Directrice'] },
+      { id: 'conference', title: 'Conférences', hook: 'Des centaines de participants,\nprêts en une seule fois.', who: ['Université du Nord', 'Professeur'] },
+      { id: 'onboarding', title: 'Intégration', hook: 'Premier jour,\naccueilli par son nom.', who: ['Marketing', 'Nouvelle recrue'] },
+      { id: 'kids', title: 'Écoles', hook: 'Enchanté !\nOn devient copains ?', who: ['École maternelle Soleil', 'Classe des lapins'] },
+      { id: 'sports', title: 'Journées sportives', hook: 'Équipe bleue, équipe blanche.\nVisible de loin.', who: ['FC du Nord', 'Équipe bleue'] },
+      { id: 'wedding', title: 'Mariages', hook: 'Tous les yeux sur les mariés.\nLes places, aux marque-places.', who: ['Invitée de la mariée', 'Table 3'] },
+    ] as { id: string; title: string; hook: string; who: [string, string] }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

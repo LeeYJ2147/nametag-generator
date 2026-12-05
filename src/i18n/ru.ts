@@ -637,14 +637,17 @@ export const ru: Strings = {
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
     title: 'Для любого события.',
+    start: 'Начать с этим дизайном',
+    prev: 'Назад',
+    next: 'Вперёд',
     items: [
-      { id: 'meeting', title: 'Совещания', hook: 'Один список.\nИмя на каждом месте.' },
-      { id: 'conference', title: 'Конференции', hook: 'Даже если участников сотни,\nвсё готово за один раз.' },
-      { id: 'onboarding', title: 'Адаптация новичков', hook: 'Первый день —\nи все знают ваше имя.' },
-      { id: 'kids', title: 'Школы и детсады', hook: 'Привет, давай знакомиться!\nБудем дружить?' },
-      { id: 'sports', title: 'Спортивные праздники', hook: 'Синие и белые.\nВидно издалека.' },
-      { id: 'wedding', title: 'Свадьбы', hook: 'Все взгляды — на пару.\nМеста подскажут карточки.' },
-    ] as { id: string; title: string; hook: string }[],
+      { id: 'meeting', title: 'Совещания', hook: 'Один список.\nИмя на каждом месте.', who: ['Институт «Акме»', 'Директор'] },
+      { id: 'conference', title: 'Конференции', hook: 'Даже если участников сотни,\nвсё готово за один раз.', who: ['Северный университет', 'Профессор'] },
+      { id: 'onboarding', title: 'Адаптация новичков', hook: 'Первый день —\nи все знают ваше имя.', who: ['Маркетинг', 'Новый сотрудник'] },
+      { id: 'kids', title: 'Школы и детсады', hook: 'Привет, давай знакомиться!\nБудем дружить?', who: ['Детский сад «Солнышко»', 'Группа «Зайчики»'] },
+      { id: 'sports', title: 'Спортивные праздники', hook: 'Синие и белые.\nВидно издалека.', who: ['ФК «Север»', 'Синие'] },
+      { id: 'wedding', title: 'Свадьбы', hook: 'Все взгляды — на пару.\nМеста подскажут карточки.', who: ['Гость невесты', 'Стол 3'] },
+    ] as { id: string; title: string; hook: string; who: [string, string] }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

@@ -633,14 +633,17 @@ export const ko = {
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
     title: '어느 자리에나, 꼭 맞게.',
+    start: '이 디자인으로 시작',
+    prev: '이전',
+    next: '다음',
     items: [
-      { id: 'meeting', title: '회의·간담회 명패', hook: '명단은 한 장.\n명패는 자리마다.' },
-      { id: 'conference', title: '세미나·학회 명찰', hook: '수백 명이 모여도,\n준비는 한 번에.' },
-      { id: 'onboarding', title: '신입 연수·워크숍', hook: '첫 출근,\n이름부터 반갑게.' },
-      { id: 'kids', title: '유치원·학교 행사', hook: '만나서 반가워,\n잘 부탁해!' },
-      { id: 'sports', title: '체육대회·동호회', hook: '청팀, 백팀.\n멀리서도 한눈에.' },
-      { id: 'wedding', title: '결혼식·돌잔치 좌석 명패', hook: '주인공은 두 사람.\n자리 안내는 명패가.' },
-    ] as { id: string; title: string; hook: string }[],
+      { id: 'meeting', title: '회의·간담회 명패', hook: '명단은 한 장.\n명패는 자리마다.', who: ['가나다연구원', '원장'] },
+      { id: 'conference', title: '세미나·학회 명찰', hook: '수백 명이 모여도,\n준비는 한 번에.', who: ['가나다대학교', '교수'] },
+      { id: 'onboarding', title: '신입 연수·워크숍', hook: '첫 출근,\n이름부터 반갑게.', who: ['마케팅팀', '신입사원'] },
+      { id: 'kids', title: '유치원·학교 행사', hook: '만나서 반가워,\n잘 부탁해!', who: ['햇살유치원', '토끼반'] },
+      { id: 'sports', title: '체육대회·동호회', hook: '청팀, 백팀.\n멀리서도 한눈에.', who: ['가나다 축구회', '청팀'] },
+      { id: 'wedding', title: '결혼식·돌잔치 좌석 명패', hook: '주인공은 두 사람.\n자리 안내는 명패가.', who: ['신부 측 하객', '3번 테이블'] },
+    ] as { id: string; title: string; hook: string; who: [string, string] }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

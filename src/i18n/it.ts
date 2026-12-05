@@ -624,14 +624,17 @@ export const it: Strings = {
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
     title: 'Per ogni occasione.',
+    start: 'Inizia con questo design',
+    prev: 'Precedente',
+    next: 'Successivo',
     items: [
-      { id: 'meeting', title: 'Riunioni', hook: 'Un elenco.\nUn nome a ogni posto.' },
-      { id: 'conference', title: 'Convegni', hook: 'Centinaia di partecipanti,\ntutto pronto in una volta.' },
-      { id: 'onboarding', title: 'Inserimento', hook: 'Primo giorno,\naccolti per nome.' },
-      { id: 'kids', title: 'Scuole', hook: 'Piacere di conoscerti!\nDiventiamo amici?' },
-      { id: 'sports', title: 'Giornate sportive', hook: 'Squadra blu, squadra bianca.\nSi vede da lontano.' },
-      { id: 'wedding', title: 'Matrimoni', hook: 'Tutti gli occhi sugli sposi.\nAi posti, i segnaposto.' },
-    ] as { id: string; title: string; hook: string }[],
+      { id: 'meeting', title: 'Riunioni', hook: 'Un elenco.\nUn nome a ogni posto.', who: ['Istituto Acme', 'Direttrice'] },
+      { id: 'conference', title: 'Convegni', hook: 'Centinaia di partecipanti,\ntutto pronto in una volta.', who: ['Università del Nord', 'Professore'] },
+      { id: 'onboarding', title: 'Inserimento', hook: 'Primo giorno,\naccolti per nome.', who: ['Marketing', 'Nuovo assunto'] },
+      { id: 'kids', title: 'Scuole', hook: 'Piacere di conoscerti!\nDiventiamo amici?', who: ['Scuola dell’infanzia Sole', 'Classe Coniglietti'] },
+      { id: 'sports', title: 'Giornate sportive', hook: 'Squadra blu, squadra bianca.\nSi vede da lontano.', who: ['FC del Nord', 'Squadra blu'] },
+      { id: 'wedding', title: 'Matrimoni', hook: 'Tutti gli occhi sugli sposi.\nAi posti, i segnaposto.', who: ['Ospite della sposa', 'Tavolo 3'] },
+    ] as { id: string; title: string; hook: string; who: [string, string] }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

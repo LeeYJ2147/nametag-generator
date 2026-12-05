@@ -624,14 +624,17 @@ export const zhHant: Strings = {
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
     title: '每個場合，都剛剛好。',
+    start: '用這個設計開始',
+    prev: '上一頁',
+    next: '下一頁',
     items: [
-      { id: 'meeting', title: '會議桌牌', hook: '一份名單，\n每個座位都有名字。' },
-      { id: 'conference', title: '研討會·學術會議', hook: '與會者再多，\n準備一次搞定。' },
-      { id: 'onboarding', title: '新進員工培訓', hook: '報到第一天，\n先叫出你的名字。' },
-      { id: 'kids', title: '幼兒園·學校活動', hook: '很高興認識你，\n以後多多關照！' },
-      { id: 'sports', title: '運動會', hook: '紅隊藍隊，\n遠遠就能認出。' },
-      { id: 'wedding', title: '婚禮座位卡', hook: '主角是兩位新人，\n座位就交給席卡。' },
-    ] as { id: string; title: string; hook: string }[],
+      { id: 'meeting', title: '會議桌牌', hook: '一份名單，\n每個座位都有名字。', who: ['甲乙研究院', '院長'] },
+      { id: 'conference', title: '研討會·學術會議', hook: '與會者再多，\n準備一次搞定。', who: ['北山大學', '教授'] },
+      { id: 'onboarding', title: '新進員工培訓', hook: '報到第一天，\n先叫出你的名字。', who: ['行銷部', '新進員工'] },
+      { id: 'kids', title: '幼兒園·學校活動', hook: '很高興認識你，\n以後多多關照！', who: ['陽光幼兒園', '小兔班'] },
+      { id: 'sports', title: '運動會', hook: '紅隊藍隊，\n遠遠就能認出。', who: ['北山足球隊', '紅隊'] },
+      { id: 'wedding', title: '婚禮座位卡', hook: '主角是兩位新人，\n座位就交給席卡。', who: ['新娘親友', '3號桌'] },
+    ] as { id: string; title: string; hook: string; who: [string, string] }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

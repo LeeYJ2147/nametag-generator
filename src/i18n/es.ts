@@ -626,14 +626,17 @@ export const es: Strings = {
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
     title: 'Para cada ocasión.',
+    start: 'Empezar con este diseño',
+    prev: 'Anterior',
+    next: 'Siguiente',
     items: [
-      { id: 'meeting', title: 'Reuniones', hook: 'Una lista.\nUn nombre en cada asiento.' },
-      { id: 'conference', title: 'Congresos', hook: 'Aunque sean cientos,\nlo preparas de una vez.' },
-      { id: 'onboarding', title: 'Incorporaciones', hook: 'Primer día,\nrecibidos por su nombre.' },
-      { id: 'kids', title: 'Escuelas', hook: '¡Encantado de conocerte!\n¿Somos amigos?' },
-      { id: 'sports', title: 'Jornadas deportivas', hook: 'Equipo azul, equipo blanco.\nSe ve desde lejos.' },
-      { id: 'wedding', title: 'Bodas', hook: 'Los protagonistas son ellos.\nDe los sitios, las tarjetas.' },
-    ] as { id: string; title: string; hook: string }[],
+      { id: 'meeting', title: 'Reuniones', hook: 'Una lista.\nUn nombre en cada asiento.', who: ['Instituto Acme', 'Directora'] },
+      { id: 'conference', title: 'Congresos', hook: 'Aunque sean cientos,\nlo preparas de una vez.', who: ['Universidad del Norte', 'Profesor'] },
+      { id: 'onboarding', title: 'Incorporaciones', hook: 'Primer día,\nrecibidos por su nombre.', who: ['Marketing', 'Nuevo ingreso'] },
+      { id: 'kids', title: 'Escuelas', hook: '¡Encantado de conocerte!\n¿Somos amigos?', who: ['Escuela Infantil Sol', 'Clase Conejitos'] },
+      { id: 'sports', title: 'Jornadas deportivas', hook: 'Equipo azul, equipo blanco.\nSe ve desde lejos.', who: ['Club Deportivo Norte', 'Equipo azul'] },
+      { id: 'wedding', title: 'Bodas', hook: 'Los protagonistas son ellos.\nDe los sitios, las tarjetas.', who: ['Invitada de la novia', 'Mesa 3'] },
+    ] as { id: string; title: string; hook: string; who: [string, string] }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

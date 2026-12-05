@@ -624,14 +624,17 @@ export const de: Strings = {
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
     title: 'Für jeden Anlass gemacht.',
+    start: 'Mit diesem Design starten',
+    prev: 'Zurück',
+    next: 'Weiter',
     items: [
-      { id: 'meeting', title: 'Besprechungen', hook: 'Eine Liste.\nEin Name an jedem Platz.' },
-      { id: 'conference', title: 'Konferenzen', hook: 'Hunderte Teilnehmende,\nin einem Rutsch vorbereitet.' },
-      { id: 'onboarding', title: 'Onboarding', hook: 'Erster Arbeitstag,\nbegrüßt mit Namen.' },
-      { id: 'kids', title: 'Kita & Schule', hook: 'Schön, dich kennenzulernen!\nWollen wir Freunde sein?' },
-      { id: 'sports', title: 'Sportfeste', hook: 'Team Blau, Team Weiß.\nSchon von Weitem klar.' },
-      { id: 'wedding', title: 'Hochzeiten', hook: 'Alle Augen aufs Paar.\nDie Plätze zeigen die Tischkarten.' },
-    ] as { id: string; title: string; hook: string }[],
+      { id: 'meeting', title: 'Besprechungen', hook: 'Eine Liste.\nEin Name an jedem Platz.', who: ['Acme Institut', 'Direktorin'] },
+      { id: 'conference', title: 'Konferenzen', hook: 'Hunderte Teilnehmende,\nin einem Rutsch vorbereitet.', who: ['Universität Nordfeld', 'Professor'] },
+      { id: 'onboarding', title: 'Onboarding', hook: 'Erster Arbeitstag,\nbegrüßt mit Namen.', who: ['Marketing', 'Neu im Team'] },
+      { id: 'kids', title: 'Kita & Schule', hook: 'Schön, dich kennenzulernen!\nWollen wir Freunde sein?', who: ['Kita Sonnenschein', 'Hasengruppe'] },
+      { id: 'sports', title: 'Sportfeste', hook: 'Team Blau, Team Weiß.\nSchon von Weitem klar.', who: ['FC Nordfeld', 'Team Blau'] },
+      { id: 'wedding', title: 'Hochzeiten', hook: 'Alle Augen aufs Paar.\nDie Plätze zeigen die Tischkarten.', who: ['Gast der Braut', 'Tisch 3'] },
+    ] as { id: string; title: string; hook: string; who: [string, string] }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

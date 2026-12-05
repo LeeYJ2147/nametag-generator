@@ -632,14 +632,17 @@ export const ar: Strings = {
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
     title: 'لكل مناسبة.',
+    start: 'ابدأ بهذا التصميم',
+    prev: 'السابق',
+    next: 'التالي',
     items: [
-      { id: 'meeting', title: 'الاجتماعات', hook: 'قائمة واحدة.\nاسم على كل مقعد.' },
-      { id: 'conference', title: 'المؤتمرات', hook: 'مئات المشاركين،\nوالتحضير مرة واحدة.' },
-      { id: 'onboarding', title: 'الموظفون الجدد', hook: 'اليوم الأول،\nترحيب بالاسم.' },
-      { id: 'kids', title: 'المدارس ورياض الأطفال', hook: 'سعيد بلقائك،\nلنكن أصدقاء!' },
-      { id: 'sports', title: 'الأيام الرياضية', hook: 'الفريق الأزرق والأبيض.\nواضح من بعيد.' },
-      { id: 'wedding', title: 'حفلات الزفاف', hook: 'العروسان هما النجمان.\nوبطاقات المقاعد ترشد الضيوف.' },
-    ] as { id: string; title: string; hook: string }[],
+      { id: 'meeting', title: 'الاجتماعات', hook: 'قائمة واحدة.\nاسم على كل مقعد.', who: ['معهد أكمي', 'المديرة'] },
+      { id: 'conference', title: 'المؤتمرات', hook: 'مئات المشاركين،\nوالتحضير مرة واحدة.', who: ['جامعة الشمال', 'أستاذ'] },
+      { id: 'onboarding', title: 'الموظفون الجدد', hook: 'اليوم الأول،\nترحيب بالاسم.', who: ['التسويق', 'موظف جديد'] },
+      { id: 'kids', title: 'المدارس ورياض الأطفال', hook: 'سعيد بلقائك،\nلنكن أصدقاء!', who: ['روضة الشمس', 'صف الأرانب'] },
+      { id: 'sports', title: 'الأيام الرياضية', hook: 'الفريق الأزرق والأبيض.\nواضح من بعيد.', who: ['نادي الشمال', 'الفريق الأزرق'] },
+      { id: 'wedding', title: 'حفلات الزفاف', hook: 'العروسان هما النجمان.\nوبطاقات المقاعد ترشد الضيوف.', who: ['ضيفة العروس', 'الطاولة 3'] },
+    ] as { id: string; title: string; hook: string; who: [string, string] }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

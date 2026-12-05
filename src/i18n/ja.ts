@@ -624,14 +624,17 @@ export const ja: Strings = {
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
     title: 'どんな場面にも、ぴったり。',
+    start: 'このデザインで始める',
+    prev: '前へ',
+    next: '次へ',
     items: [
-      { id: 'meeting', title: '会議の卓上名札', hook: 'リストは一枚。\n名前は全部の席に。' },
-      { id: 'conference', title: 'セミナー・学会', hook: '参加者が何百人でも、\n準備は一度で。' },
-      { id: 'onboarding', title: '新人研修', hook: '入社初日、\nまず名前で迎える。' },
-      { id: 'kids', title: '幼稚園・学校行事', hook: 'はじめまして、\nよろしくね！' },
-      { id: 'sports', title: '運動会', hook: '紅組も白組も、\n遠くからひと目で。' },
-      { id: 'wedding', title: '結婚式の席札', hook: '主役はふたり。\n席の案内は席札に。' },
-    ] as { id: string; title: string; hook: string }[],
+      { id: 'meeting', title: '会議の卓上名札', hook: 'リストは一枚。\n名前は全部の席に。', who: ['あいう研究所', '所長'] },
+      { id: 'conference', title: 'セミナー・学会', hook: '参加者が何百人でも、\n準備は一度で。', who: ['北山大学', '教授'] },
+      { id: 'onboarding', title: '新人研修', hook: '入社初日、\nまず名前で迎える。', who: ['マーケティング部', '新入社員'] },
+      { id: 'kids', title: '幼稚園・学校行事', hook: 'はじめまして、\nよろしくね！', who: ['ひまわり幼稚園', 'うさぎ組'] },
+      { id: 'sports', title: '運動会', hook: '紅組も白組も、\n遠くからひと目で。', who: ['あいうFC', '紅組'] },
+      { id: 'wedding', title: '結婚式の席札', hook: '主役はふたり。\n席の案内は席札に。', who: ['新婦側ゲスト', '3番テーブル'] },
+    ] as { id: string; title: string; hook: string; who: [string, string] }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

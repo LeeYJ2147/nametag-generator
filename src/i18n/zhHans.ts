@@ -624,14 +624,17 @@ export const zhHans: Strings = {
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
     title: '每个场合，都刚刚好。',
+    start: '用这个设计开始',
+    prev: '上一页',
+    next: '下一页',
     items: [
-      { id: 'meeting', title: '会议桌牌', hook: '一份名单，\n每个座位都有名字。' },
-      { id: 'conference', title: '研讨会·学术会议', hook: '参会者再多，\n准备一次搞定。' },
-      { id: 'onboarding', title: '新员工培训', hook: '入职第一天，\n先叫出你的名字。' },
-      { id: 'kids', title: '幼儿园·学校活动', hook: '很高兴认识你，\n以后多多关照！' },
-      { id: 'sports', title: '运动会', hook: '红队蓝队，\n远远就能认出。' },
-      { id: 'wedding', title: '婚礼座位卡', hook: '主角是两位新人，\n座位就交给席卡。' },
-    ] as { id: string; title: string; hook: string }[],
+      { id: 'meeting', title: '会议桌牌', hook: '一份名单，\n每个座位都有名字。', who: ['甲乙研究院', '院长'] },
+      { id: 'conference', title: '研讨会·学术会议', hook: '参会者再多，\n准备一次搞定。', who: ['北山大学', '教授'] },
+      { id: 'onboarding', title: '新员工培训', hook: '入职第一天，\n先叫出你的名字。', who: ['市场部', '新员工'] },
+      { id: 'kids', title: '幼儿园·学校活动', hook: '很高兴认识你，\n以后多多关照！', who: ['阳光幼儿园', '小兔班'] },
+      { id: 'sports', title: '运动会', hook: '红队蓝队，\n远远就能认出。', who: ['北山足球队', '红队'] },
+      { id: 'wedding', title: '婚礼座位卡', hook: '主角是两位新人，\n座位就交给席卡。', who: ['新娘亲友', '3号桌'] },
+    ] as { id: string; title: string; hook: string; who: [string, string] }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {

@@ -1,6 +1,6 @@
 // Intro page: one line about the tool, where to start, and the steps with pictures.
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
-import { ArrowRight, Check, ChevronDown, FileSpreadsheet, Globe, Heart, Mail, PlayCircle } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, FileSpreadsheet, Globe, Heart, Mail, PlayCircle } from 'lucide-react'
 import { LANGS, lang, s, setLang } from '../i18n'
 import { smoothly } from '../lib/transition'
 import { handOff } from '../lib/handoff'
@@ -8,8 +8,13 @@ import { useStore, type Step } from '../store/useStore'
 import { Button, cx } from '../components/ui'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { SceneThumb } from '../components/Tutorial'
-import { newProject } from '../model/defaults'
-import { DEFAULT_BRAND } from '../model/designTemplates'
+import { FaceCanvas } from '../components/FaceCanvas'
+import { usePreload } from '../lib/hooks'
+import { defaultSpec, newProject } from '../model/defaults'
+import { DEFAULT_BRAND, buildTemplate, sampleRow, type Brand, type DesignTemplate } from '../model/designTemplates'
+import { ALL_TEMPLATES } from '../model/themeTemplates'
+import { guessFields } from '../model/fieldMatch'
+import type { Face, Row } from '../model/types'
 import { CONTACT_EMAIL, SPONSOR_URL, contactHref } from '../config'
 import { goStep } from '../App'
 
@@ -78,6 +83,21 @@ export function Home() {
     load(newProject())
     start()
   }
+  // a design picked on a shelf: a new tag with that design in those colours, then on to the list as usual
+  const startWith = (t: DesignTemplate, brand: Brand) => {
+    if (hasWork && !confirm(s.app.newConfirm)) return
+    const p = newProject()
+    const fields = guessFields([], [], null)
+    Object.assign(p.faces[0], buildTemplate(t, { ...TAG_SIZE, brand, fields }), { template: t.id })
+    try {
+      // the design step's colour picker starts from these
+      localStorage.setItem(BRAND_KEY, JSON.stringify(brand))
+    } catch {
+      /* private mode */
+    }
+    load(p)
+    start()
+  }
 
   const page = useRef<HTMLDivElement>(null)
   useReveal(page)
@@ -85,7 +105,7 @@ export function Home() {
   const [scrolled, setScrolled] = useState(false)
 
   return (
-    <div ref={page} className="h-full overflow-auto bg-surface" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 8)}>
+    <div ref={page} className="h-full overflow-x-hidden overflow-y-auto bg-surface" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 8)}>
       {/* the top bar runs edge to edge; once the page scrolls under it, what passes behind is blurred, fading out below the bar (.top-blur, .top-fade in index.css).
           The bar has no entrance animation itself: an animated ancestor would keep the blur from reaching what is behind */}
       <div className="sticky top-0 z-30">
@@ -97,7 +117,7 @@ export function Home() {
             aria-label={s.app.name}
             onClick={(e) => {
               e.preventDefault()
-              e.currentTarget.closest('.overflow-auto')?.scrollTo({ top: 0, behavior: 'smooth' })
+              e.currentTarget.closest('.overflow-y-auto')?.scrollTo({ top: 0, behavior: 'smooth' })
             }}
             style={d(0)}
             className="enter relative -ml-2 flex cursor-pointer items-center gap-2.5 rounded-xl px-2 py-1.5 transition-colors select-none hover:bg-panel"
@@ -151,7 +171,7 @@ export function Home() {
           </ol>
         </section>
 
-        <UseCases />
+        <UseCases onPick={startWith} />
 
         <div className="reveal flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line py-6 text-[13px] text-muted">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -216,31 +236,138 @@ function useReveal(root: RefObject<HTMLElement | null>) {
   }, [root])
 }
 
-/** situations it is made for: a picture, a small label and a two-line hook each, sides taking turns */
-function UseCases() {
+/**
+ * Which ready-made designs each situation shows, and in which colours (ids from src/model/*Templates.ts).
+ * To show another design on a shelf, add its id here; the shelf order follows s.uses.items.
+ */
+const SHELVES: Record<string, { brand: Brand; templates: string[] }> = {
+  meeting: { brand: DEFAULT_BRAND, templates: ['tent', 'company', 'civic', 'corner', 'starter'] },
+  conference: { brand: { main: '#1e2f4f', accent: '#e07a5f' }, templates: ['summit', 'lecture', 'academic', 'gallery', 'profile'] },
+  onboarding: { brand: { main: '#2f5d50', accent: '#d4a373' }, templates: ['hello', 'photo', 'circles', 'hairline'] },
+  kids: { brand: { main: '#f08a24', accent: '#3fa7d6' }, templates: ['sunny', 'crayon', 'blocks', 'pocket', 'notebook', 'chalkboard'] },
+  sports: { brand: { main: '#2453b3', accent: '#ffc83d' }, templates: ['team', 'track', 'crew', 'volunteer', 'camp'] },
+  wedding: { brand: { main: '#6d2e46', accent: '#d89a8a' }, templates: ['grace', 'confetti', 'piano', 'snow'] },
+}
+const BRAND_KEY = 'nametag-brand'
+const TAG_W = 220
+const TAG_SIZE = (() => {
+  const { width: W, height: H, bleed } = defaultSpec()
+  return { W, H, bleed }
+})()
+
+/** situations it is made for, as shelves: the situation in one line, then its photo and the designs that suit it, side by side */
+function UseCases({ onPick }: { onPick: (t: DesignTemplate, brand: Brand) => void }) {
+  // one made-up tag size and person per shelf, so every card reads like a real tag for that event
+  const project = useMemo(() => newProject(), [])
+  const fields = useMemo(() => guessFields([], [], null), [])
+  const shelves = useMemo(
+    () =>
+      s.uses.items.map((u, i) => {
+        const cfg = SHELVES[u.id] ?? { brand: DEFAULT_BRAND, templates: [] }
+        const people = s.data.sampleRows.slice(1)
+        const row: Row = { ...sampleRow(fields) }
+        if (fields.org) row[fields.org] = u.who[0]
+        if (fields.title) row[fields.title] = u.who[1]
+        if (fields.name) row[fields.name] = people[i % people.length][1]
+        const cards = cfg.templates
+          .map((id) => ALL_TEMPLATES.find((t) => t.id === id))
+          .filter((t): t is DesignTemplate => !!t)
+          .map((t) => ({ t, face: { id: `${u.id}-${t.id}`, name: s.tpl.names[t.id], ...buildTemplate(t, { ...TAG_SIZE, brand: cfg.brand, fields }) } as Face }))
+        return { u, brand: cfg.brand, row, cards }
+      }),
+    [fields],
+  )
+  const faces = useMemo(() => shelves.flatMap((sh) => sh.cards.map((c) => c.face)), [shelves])
+  const rows = useMemo(() => shelves.map((sh) => sh.row), [shelves])
+  usePreload(project, faces, rows)
+
   return (
     <section className="border-t border-line py-14">
-      <h2 className="reveal mb-12 text-[32px] leading-tight font-bold tracking-[-0.03em] max-sm:text-[26px]">{s.uses.title}</h2>
-      <div className="space-y-12 md:space-y-24">
-        {s.uses.items.map((u, i) => (
-          <article key={u.id} className="reveal grid items-center gap-5 md:grid-cols-12 md:gap-10 lg:gap-14">
-            <UsePicture id={u.id} alt={u.title} className={cx('md:col-span-7', i % 2 === 1 && 'md:order-2')} />
-            <div className="md:col-span-5">
-              <p className="text-[15px] font-semibold text-accent max-sm:text-[14px]">{u.title}</p>
-              <h3
-                className={cx(
-                  'mt-3 leading-[1.22] font-bold tracking-[-0.035em] text-balance whitespace-pre-line text-ink max-sm:mt-2',
-                  // Korean, Chinese, Japanese and Arabic hooks are short; Latin and Cyrillic ones run longer, so they get a smaller size to stay on two or three lines
-                  /^(ko|ja|zh|ar)/.test(lang) ? 'text-[clamp(26px,2.9vw,40px)]' : 'text-[clamp(24px,2.4vw,34px)]',
-                )}
+      <h2 className="reveal mb-10 text-[32px] leading-tight font-bold tracking-[-0.03em] max-sm:mb-8 max-sm:text-[26px]">{s.uses.title}</h2>
+      <div className="space-y-14 max-sm:space-y-10">
+        {shelves.map((sh) => (
+          <Shelf key={sh.u.id} title={sh.u.title} hook={sh.u.hook}>
+            <UsePicture id={sh.u.id} alt={sh.u.title} className="h-[340px] shrink-0 snap-start max-sm:h-[240px]" />
+            {sh.cards.map(({ t, face }) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => onPick(t, sh.brand)}
+                aria-label={`${s.tpl.names[t.id]} · ${s.uses.start}`}
+                className="group/card flex h-[340px] w-[280px] shrink-0 snap-start flex-col rounded-3xl bg-panel p-6 text-left transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,0,0,0.10)] max-sm:h-[240px] max-sm:w-[220px] max-sm:p-4"
               >
-                {u.hook}
-              </h3>
-            </div>
-          </article>
+                <span className="flex flex-1 items-center justify-center">
+                  <FaceCanvas
+                    face={face}
+                    project={project}
+                    row={sh.row}
+                    width={TAG_W}
+                    className="h-auto max-w-full rounded-[4px] shadow-[0_1px_2px_rgba(0,0,0,0.08),0_10px_28px_rgba(0,0,0,0.12)] transition-transform duration-300 ease-out group-hover/card:scale-[1.03]"
+                  />
+                </span>
+                <span className="mt-4 block text-[16px] font-semibold text-ink max-sm:mt-2 max-sm:text-[14px]">{s.tpl.names[t.id]}</span>
+                <span className="mt-1 flex items-center gap-0.5 text-[14px] text-accent max-sm:text-[13px]">
+                  {s.uses.start} <ChevronRight size={15} className="transition-transform group-hover/card:translate-x-0.5 rtl:rotate-180" />
+                </span>
+              </button>
+            ))}
+          </Shelf>
         ))}
       </div>
     </section>
+  )
+}
+
+/** a heading in two tones and a row that scrolls sideways, running out to the window edge; arrows on wide screens */
+function Shelf({ title, hook, children }: { title: string; hook: string; children: ReactNode }) {
+  const row = useRef<HTMLDivElement>(null)
+  const [ends, setEnds] = useState({ start: true, end: false })
+  // how far the heading sits from the window edge: the row starts its cards there, and snaps back to it
+  const [gutter, setGutter] = useState(0)
+  const measure = () => {
+    const el = row.current
+    if (!el) return
+    const x = Math.abs(el.scrollLeft)
+    setEnds({ start: x < 4, end: x + el.clientWidth > el.scrollWidth - 4 })
+    setGutter(Math.max(0, Math.round(el.parentElement?.getBoundingClientRect().left ?? 0)))
+  }
+  useEffect(() => {
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [])
+  const move = (dir: 1 | -1) => {
+    const el = row.current
+    if (!el) return
+    const rtl = getComputedStyle(el).direction === 'rtl' ? -1 : 1
+    el.scrollBy({ left: dir * rtl * el.clientWidth * 0.75, behavior: 'smooth' })
+  }
+  const arrow = 'flex h-9 w-9 items-center justify-center rounded-full bg-panel text-ink transition-[background-color,opacity] hover:bg-panel-2 disabled:opacity-30 disabled:hover:bg-panel'
+  return (
+    <div className="reveal">
+      <div className="flex items-end gap-6">
+        <h3 className="text-[26px] leading-[1.3] font-bold tracking-[-0.03em] text-balance max-sm:text-[21px]">
+          <span className="text-ink">{title}.</span> <span className="text-muted">{hook.replace(/\n/g, ' ')}</span>
+        </h3>
+        <span className="ml-auto flex shrink-0 gap-2 max-md:hidden">
+          <button type="button" aria-label={s.uses.prev} disabled={ends.start} onClick={() => move(-1)} className={arrow}>
+            <ChevronLeft size={18} className="rtl:rotate-180" />
+          </button>
+          <button type="button" aria-label={s.uses.next} disabled={ends.end} onClick={() => move(1)} className={arrow}>
+            <ChevronRight size={18} className="rtl:rotate-180" />
+          </button>
+        </span>
+      </div>
+      {/* the row is as wide as the window; its padding puts the first card back in line with the heading */}
+      <div
+        ref={row}
+        onScroll={measure}
+        style={{ marginInline: 'calc(50% - 50vw)', paddingInline: gutter, scrollPaddingInline: gutter }}
+        className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pt-1 pb-6 [scrollbar-width:none] max-sm:mt-4 max-sm:gap-3 [&::-webkit-scrollbar]:hidden"
+      >
+        {children}
+      </div>
+    </div>
   )
 }
 

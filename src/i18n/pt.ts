@@ -626,14 +626,17 @@ export const pt: Strings = {
   // intro page: situations it is made for; pictures in public/usecases/<id>.jpg (docs/usecases/README.md)
   uses: {
     title: 'Para cada ocasião.',
+    start: 'Começar com este design',
+    prev: 'Anterior',
+    next: 'Próximo',
     items: [
-      { id: 'meeting', title: 'Reuniões', hook: 'Uma lista.\nUm nome em cada lugar.' },
-      { id: 'conference', title: 'Congressos', hook: 'Centenas de participantes,\ntudo pronto de uma vez.' },
-      { id: 'onboarding', title: 'Integração', hook: 'Primeiro dia,\nrecebido pelo nome.' },
-      { id: 'kids', title: 'Escolas', hook: 'Prazer em te conhecer!\nVamos ser amigos?' },
-      { id: 'sports', title: 'Dias esportivos', hook: 'Time azul, time branco.\nDá para ver de longe.' },
-      { id: 'wedding', title: 'Casamentos', hook: 'As estrelas são os noivos.\nOs lugares ficam com os cartões.' },
-    ] as { id: string; title: string; hook: string }[],
+      { id: 'meeting', title: 'Reuniões', hook: 'Uma lista.\nUm nome em cada lugar.', who: ['Instituto Acme', 'Diretora'] },
+      { id: 'conference', title: 'Congressos', hook: 'Centenas de participantes,\ntudo pronto de uma vez.', who: ['Universidade do Norte', 'Professor'] },
+      { id: 'onboarding', title: 'Integração', hook: 'Primeiro dia,\nrecebido pelo nome.', who: ['Marketing', 'Recém-contratado'] },
+      { id: 'kids', title: 'Escolas', hook: 'Prazer em te conhecer!\nVamos ser amigos?', who: ['Escola Infantil Sol', 'Turma dos Coelhinhos'] },
+      { id: 'sports', title: 'Dias esportivos', hook: 'Time azul, time branco.\nDá para ver de longe.', who: ['FC do Norte', 'Time azul'] },
+      { id: 'wedding', title: 'Casamentos', hook: 'As estrelas são os noivos.\nOs lugares ficam com os cartões.', who: ['Convidada da noiva', 'Mesa 3'] },
+    ] as { id: string; title: string; hook: string; who: [string, string] }[],
   },
   // what search engines and link previews show for this language's page (also read by vite.config.ts)
   seo: {
