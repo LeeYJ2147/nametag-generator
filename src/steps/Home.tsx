@@ -221,13 +221,21 @@ function UseCases() {
   return (
     <section className="border-t border-line py-14">
       <h2 className="reveal mb-12 text-[32px] leading-tight font-bold tracking-[-0.03em] max-sm:text-[26px]">{s.uses.title}</h2>
-      <div className="space-y-14 md:space-y-20">
+      <div className="space-y-12 md:space-y-24">
         {s.uses.items.map((u, i) => (
-          <article key={u.id} className="reveal grid items-center gap-6 md:grid-cols-2 md:gap-14">
-            <UsePicture id={u.id} alt={u.title} className={cx(i % 2 === 1 && 'md:order-2')} />
-            <div className="md:px-2">
-              <p className="text-[14px] font-semibold text-accent">{u.title}</p>
-              <h3 className="mt-2 text-[30px] leading-[1.25] font-bold tracking-[-0.03em] whitespace-pre-line text-ink max-sm:text-[26px]">{u.hook}</h3>
+          <article key={u.id} className="reveal grid items-center gap-5 md:grid-cols-12 md:gap-10 lg:gap-14">
+            <UsePicture id={u.id} alt={u.title} className={cx('md:col-span-7', i % 2 === 1 && 'md:order-2')} />
+            <div className="md:col-span-5">
+              <p className="text-[15px] font-semibold text-accent max-sm:text-[14px]">{u.title}</p>
+              <h3
+                className={cx(
+                  'mt-3 leading-[1.22] font-bold tracking-[-0.035em] text-balance whitespace-pre-line text-ink max-sm:mt-2',
+                  // Korean, Chinese, Japanese and Arabic hooks are short; Latin and Cyrillic ones run longer, so they get a smaller size to stay on two or three lines
+                  /^(ko|ja|zh|ar)/.test(lang) ? 'text-[clamp(26px,2.9vw,40px)]' : 'text-[clamp(24px,2.4vw,34px)]',
+                )}
+              >
+                {u.hook}
+              </h3>
             </div>
           </article>
         ))}
