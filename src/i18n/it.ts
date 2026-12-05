@@ -638,8 +638,6 @@ export const it: Strings = {
     description: 'Carica un elenco Excel o CSV, crea badge che cambiano per ogni persona e scarica un PDF pronto per la stampa con segni di taglio. Gratis, senza registrazione, e il tuo elenco non lascia mai il browser.',
     about: 'Carica un elenco Excel o CSV e crea badge in cui reparto, nome e ruolo cambiano per ogni persona. Vanno bene badge con cordino, formato tessera e badge piegati a metà che mostrano il nome su entrambi i lati. Scegli quanti metterne su un foglio e salva un PDF pronto per la stampa con segni di taglio e di piega, oppure stampa subito. Gratis, senza registrazione, e il tuo elenco non lascia mai il browser.',
     imageAlt: 'Un foglio A4 stampato con quattro badge piegati a metà e segni di taglio',
-    /** on the Korean main page, offered to visitors whose browser is set to this language */
-    offer: 'Visualizza in italiano',
     /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
     featuresTitle: 'Cosa fa NameFill',
     features: [

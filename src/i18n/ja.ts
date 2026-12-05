@@ -638,8 +638,6 @@ export const ja: Strings = {
     description: 'ExcelやCSVの名簿をアップロードするだけで、一人ひとり名前が変わる名札をまとめてデザインし、トンボ付きの印刷用PDFで保存できる無料の名札作成サービス。登録不要で、名簿はブラウザの外に出ません。',
     about: 'ExcelやCSVの名簿をアップロードすると、所属・氏名・役職が一人ずつ変わる名札をまとめて作れます。ネックストラップ用、カードサイズのほか、二つ折りにして表裏どちらからも名前が見える名札にも対応。用紙1枚に何枚並べるかを決めれば、トンボと折り線まで入った印刷用PDFとして保存、またはそのまま印刷できます。登録不要・無料で、名簿はブラウザの外に出ません。',
     imageAlt: '二つ折りの名札4枚がトンボ付きで印刷されたA4用紙',
-    /** on the Korean main page, offered to visitors whose browser is set to this language */
-    offer: '日本語で表示',
     /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
     featuresTitle: 'NameFillでできること',
     features: [

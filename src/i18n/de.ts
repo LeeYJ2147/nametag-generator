@@ -638,8 +638,6 @@ export const de: Strings = {
     description: 'Excel- oder CSV-Liste hochladen, Namensschilder für jede Person gestalten und als druckfertiges PDF mit Schnittmarken herunterladen. Kostenlos, ohne Anmeldung – deine Liste verlässt nie deinen Browser.',
     about: 'Lade eine Excel- oder CSV-Liste hoch und erstelle Namensschilder, auf denen Abteilung, Name und Funktion für jede Person wechseln. Umhängeschilder, Kartenformat und in der Mitte gefaltete Schilder, die den Namen auf beiden Seiten zeigen, sind möglich. Lege fest, wie viele auf ein Blatt passen, und speichere ein druckfertiges PDF mit Schnitt- und Falzmarken oder drucke direkt. Kostenlos, ohne Anmeldung, und deine Liste verlässt nie deinen Browser.',
     imageAlt: 'Ein A4-Blatt mit vier gedruckten Faltnamensschildern und Schnittmarken',
-    /** on the Korean main page, offered to visitors whose browser is set to this language */
-    offer: 'Auf Deutsch ansehen',
     /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
     featuresTitle: 'Was NameFill kann',
     features: [

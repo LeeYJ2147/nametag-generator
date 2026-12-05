@@ -638,8 +638,6 @@ export const fr: Strings = {
     description: 'Importez une liste Excel ou CSV, créez des badges personnalisés pour chaque personne et téléchargez un PDF prêt à imprimer avec traits de coupe. Gratuit, sans inscription, et votre liste ne quitte jamais votre navigateur.',
     about: 'Importez une liste Excel ou CSV et créez des badges dont le service, le nom et la fonction changent pour chaque personne. Badges à cordon, format carte et badges pliés en deux qui affichent le nom des deux côtés sont possibles. Choisissez combien en mettre par feuille, puis enregistrez un PDF prêt à imprimer avec traits de coupe et de pliage, ou imprimez directement. Gratuit, sans inscription, et votre liste ne quitte jamais votre navigateur.',
     imageAlt: 'Une feuille A4 imprimée avec quatre badges pliés en deux et des traits de coupe',
-    /** on the Korean main page, offered to visitors whose browser is set to this language */
-    offer: 'Voir en français',
     /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
     featuresTitle: 'Ce que fait NameFill',
     features: [

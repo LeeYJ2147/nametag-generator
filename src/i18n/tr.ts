@@ -638,8 +638,6 @@ export const tr: Strings = {
     description: 'Excel veya CSV listenizi yükleyin, her kişi için değişen yaka kartları tasarlayın ve kesim işaretli, baskıya hazır PDF olarak indirin. Ücretsiz, üyelik gerektirmez; listeniz tarayıcınızdan hiç çıkmaz.',
     about: 'Excel veya CSV listenizi yükleyin; birim, ad ve unvanın her kişi için değiştiği yaka kartları oluşturun. Boyun askılı kartlar, kart boyutu ve ortadan katlanıp adı iki yüzde de gösteren kartlar desteklenir. Bir sayfaya kaç tane sığacağını seçin, ardından kesim ve katlama işaretli, baskıya hazır PDF kaydedin ya da hemen yazdırın. Ücretsiz, üyelik gerektirmez ve listeniz tarayıcınızdan hiç çıkmaz.',
     imageAlt: 'Ortadan katlanan dört yaka kartı ve kesim işaretleri basılmış bir A4 sayfa',
-    /** on the Korean main page, offered to visitors whose browser is set to this language */
-    offer: 'Türkçe görüntüle',
     /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
     featuresTitle: 'NameFill neler yapar',
     features: [

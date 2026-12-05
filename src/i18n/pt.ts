@@ -640,8 +640,6 @@ export const pt: Strings = {
     description: 'Envie uma lista do Excel ou CSV, crie crachás que mudam para cada pessoa e baixe um PDF pronto para impressão com marcas de corte. Grátis, sem cadastro, e sua lista nunca sai do seu navegador.',
     about: 'Envie uma lista do Excel ou CSV e crie crachás em que o setor, o nome e o cargo mudam para cada pessoa. Funciona para crachás com cordão, cartões e crachás dobrados ao meio que mostram o nome dos dois lados. Escolha quantos cabem em uma folha e salve um PDF pronto para impressão com marcas de corte e dobra, ou imprima na hora. Grátis, sem cadastro, e sua lista nunca sai do seu navegador.',
     imageAlt: 'Uma folha A4 impressa com quatro crachás dobrados ao meio e marcas de corte',
-    /** on the Korean main page, offered to visitors whose browser is set to this language */
-    offer: 'Ver em português',
     /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
     featuresTitle: 'O que o NameFill faz',
     features: [

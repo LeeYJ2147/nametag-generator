@@ -1,7 +1,7 @@
 // Intro page: one line about the tool, where to start, and the steps with pictures.
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { ArrowRight, Check, ChevronDown, FileSpreadsheet, Globe, Heart, Mail, PlayCircle } from 'lucide-react'
-import { LANGS, lang, offerLabel, s, setLang, suggestedLang } from '../i18n'
+import { LANGS, lang, s, setLang } from '../i18n'
 import { smoothly } from '../lib/transition'
 import { handOff } from '../lib/handoff'
 import { useStore, type Step } from '../store/useStore'
@@ -106,7 +106,6 @@ export function Home() {
             <Wordmark size={24} />
           </a>
           <span className="enter relative ml-auto flex items-center gap-1" style={d(0)}>
-            <LanguageOffer />
             <ThemeToggle />
             <LanguagePicker />
           </span>
@@ -303,23 +302,6 @@ function StepCard({ index, name, hint, onOpen, delay }: { index: number; name: s
 }
 
 /** language menu: a small button that opens a list, current language checked */
-/** a visitor whose browser asks for another language we have, and who hasn't picked one: offer it in their own words */
-function LanguageOffer() {
-  const [id] = useState(suggestedLang)
-  if (!id) return null
-  return (
-    <button
-      type="button"
-      lang={id}
-      onClick={() => smoothly(() => setLang(id))}
-      className="mr-1 flex h-9 items-center gap-1.5 rounded-full bg-accent-soft px-3.5 text-[13px] font-semibold text-accent transition-colors hover:bg-accent-soft-2"
-    >
-      <Globe size={14} />
-      {offerLabel(id)}
-    </button>
-  )
-}
-
 function LanguagePicker() {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)

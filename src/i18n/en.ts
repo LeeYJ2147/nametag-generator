@@ -638,8 +638,6 @@ export const en: Strings = {
     description: 'Upload an Excel or CSV list and design name tags that change for each person, then download a print-ready PDF with cut marks. Free, no sign-up, and your list never leaves your browser.',
     about: 'Upload an Excel or CSV list and make name tags where the department, name and title change for every person. Lanyard badges, card-size tags and fold-in-half tags that show the name on both sides all work. Choose how many go on a sheet, then save a print-ready PDF with cut and fold marks, or print right away. Free to use with no sign-up, and your list never leaves your browser.',
     imageAlt: 'An A4 sheet printed with four fold-in-half name tags and cut marks',
-    /** on the Korean main page, offered to visitors whose browser is set to this language */
-    offer: 'View in English',
     /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
     featuresTitle: 'What NameFill does',
     features: [

@@ -43,24 +43,24 @@ function saved(): string | null {
 }
 /** the language of the page's own address (…/en/, …/ja/): set on <html data-page-lang> by the build */
 const pageLang = typeof document !== 'undefined' ? document.documentElement.dataset.pageLang : undefined
-function pick(): string {
-  if (pageLang && pageLang in languages) return pageLang
-  return saved() ?? 'ko'
-}
 
-/** a language the visitor's browser asks for, offered on the main page when they haven't picked one yet */
-export function suggestedLang(): string | null {
-  if (pageLang || saved() || typeof navigator === 'undefined') return null
+/** the first language the visitor's browser asks for that we have (search crawlers keep the page's own language) */
+function browserLang(): string | null {
+  if (typeof navigator === 'undefined' || /bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)) return null
   for (const want of navigator.languages ?? [navigator.language]) {
     const w = want.toLowerCase()
     const hit =
       w.startsWith('zh') ? (/(hant|tw|hk|mo)/.test(w) ? 'zh-Hant' : 'zh-Hans') : Object.keys(languages).find((id) => id === w.split('-')[0])
-    if (hit) return hit === lang ? null : hit
+    if (hit) return hit
   }
   return null
 }
-/** that language's own words for "view in …" */
-export const offerLabel = (id: string) => languages[id]?.strings.seo.offer ?? ''
+
+/** a language page (…/en/) shows its language; otherwise the one picked before, else the browser's, else Korean */
+function pick(): string {
+  if (pageLang && pageLang in languages) return pageLang
+  return saved() ?? browserLang() ?? 'ko'
+}
 
 type Bag = Record<string, unknown>
 // only plain { } objects are walked; patterns (/…/), functions and the like are kept as they are

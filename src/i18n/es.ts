@@ -640,8 +640,6 @@ export const es: Strings = {
     description: 'Sube una lista de Excel o CSV, diseña credenciales que cambian para cada persona y descarga un PDF listo para imprimir con marcas de corte. Gratis, sin registro y tu lista nunca sale de tu navegador.',
     about: 'Sube una lista de Excel o CSV y crea credenciales en las que el departamento, el nombre y el cargo cambian para cada persona. Sirve para credenciales con cordón, tarjetas tamaño carné y credenciales plegadas por la mitad que muestran el nombre por ambos lados. Elige cuántas caben en una hoja y guarda un PDF listo para imprimir con marcas de corte y de plegado, o imprime directamente. Gratis, sin registro, y tu lista nunca sale de tu navegador.',
     imageAlt: 'Una hoja A4 impresa con cuatro credenciales plegadas por la mitad y marcas de corte',
-    /** on the Korean main page, offered to visitors whose browser is set to this language */
-    offer: 'Ver en español',
     /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
     featuresTitle: 'Qué hace NameFill',
     features: [

@@ -646,8 +646,6 @@ export const ar: Strings = {
     description: 'ارفع قائمة Excel أو CSV وصمّم بطاقات أسماء تتغيّر لكل شخص، ثم نزّل ملف PDF جاهزًا للطباعة مع علامات القص. مجاني ومن دون تسجيل، ولا تغادر قائمتك متصفحك.',
     about: 'ارفع قائمة Excel أو CSV وأنشئ بطاقات أسماء يتغيّر فيها القسم والاسم والمسمى الوظيفي لكل شخص. تصلح لبطاقات الحبل والبطاقات بحجم الكرت والبطاقات المطوية من المنتصف التي تُظهر الاسم على الوجهين. اختر عدد البطاقات في الورقة الواحدة، ثم احفظ ملف PDF جاهزًا للطباعة مع علامات القص والطي أو اطبع مباشرة. مجاني ومن دون تسجيل، ولا تغادر قائمتك متصفحك.',
     imageAlt: 'ورقة A4 مطبوع عليها أربع بطاقات أسماء تُطوى من المنتصف مع علامات القص',
-    /** on the Korean main page, offered to visitors whose browser is set to this language */
-    offer: 'عرض بالعربية',
     /** the plain page for search engines (and AI search): a list of plain facts, also the JSON-LD featureList and /llms.txt */
     featuresTitle: 'ماذا يفعل NameFill',
     features: [
