@@ -45,7 +45,7 @@ export const fr: Strings = {
     resume: 'Reprendre',
     startOver: 'Recommencer',
     tutorial: 'Voir comment ça marche',
-    stepsTitle: 'Cinq étapes. Prêt à imprimer.',
+    stepsTitle: 'De la liste aux badges, d’un seul trait.',
     stepOpen: 'voir le détail de cette étape',
     contact: 'Un problème ou une idée ? Écrivez-nous',
     contactSubject: '[NameFill] Retour',

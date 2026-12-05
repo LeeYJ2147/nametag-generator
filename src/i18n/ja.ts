@@ -45,7 +45,7 @@ export const ja: Strings = {
     resume: '続きから',
     startOver: '最初から',
     tutorial: '使い方を見る',
-    stepsTitle: '5ステップで、印刷まで。',
+    stepsTitle: '名簿から名札まで、ひと続きで。',
     stepOpen: 'このステップの使い方を見る',
     contact: '不具合や要望があればお知らせください',
     contactSubject: '[NameFill] ご意見',

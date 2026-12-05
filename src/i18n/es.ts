@@ -45,7 +45,7 @@ export const es: Strings = {
     resume: 'Continuar',
     startOver: 'Empezar de nuevo',
     tutorial: 'Ver cómo funciona',
-    stepsTitle: 'Cinco pasos. Listo para imprimir.',
+    stepsTitle: 'De la lista a las credenciales, de una vez.',
     stepOpen: 'ver cómo funciona este paso',
     contact: '¿Encontraste un problema o te falta algo? Cuéntanos',
     contactSubject: '[NameFill] Comentarios',

@@ -45,7 +45,7 @@ export const en: Strings = {
     resume: 'Continue',
     startOver: 'Start over',
     tutorial: 'See how it works',
-    stepsTitle: 'Five steps to print.',
+    stepsTitle: 'From guest list to name tags, in one go.',
     stepOpen: 'see how this step works',
     contact: 'Found a problem or missing something? Let us know',
     contactSubject: '[NameFill] Feedback',

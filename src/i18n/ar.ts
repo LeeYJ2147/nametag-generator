@@ -53,7 +53,7 @@ export const ar: Strings = {
     resume: 'متابعة',
     startOver: 'ابدأ من جديد',
     tutorial: 'شاهد كيف يعمل',
-    stepsTitle: 'خمس خطوات، وجاهز للطباعة.',
+    stepsTitle: 'من القائمة إلى بطاقات الأسماء، دفعة واحدة.',
     stepOpen: 'شاهد كيف تعمل هذه الخطوة',
     contact: 'وجدت مشكلة أو ينقصك شيء؟ أخبرنا',
     contactSubject: '[NameFill] ملاحظات',

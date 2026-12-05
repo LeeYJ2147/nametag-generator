@@ -45,7 +45,7 @@ export const tr: Strings = {
     resume: 'Devam et',
     startOver: 'Baştan başla',
     tutorial: 'Nasıl çalıştığını gör',
-    stepsTitle: 'Beş adım. Baskıya hazır.',
+    stepsTitle: 'Listeden yaka kartına, tek seferde.',
     stepOpen: 'bu adımın nasıl çalıştığını gör',
     contact: 'Bir sorun mu buldunuz ya da bir şey mi eksik? Bize yazın',
     contactSubject: '[NameFill] Geri bildirim',

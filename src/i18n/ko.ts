@@ -47,7 +47,7 @@ export const ko = {
     resume: '이어서 하기',
     startOver: '새로 시작',
     tutorial: '사용법 보기',
-    stepsTitle: '다섯 단계면, 인쇄까지.',
+    stepsTitle: '명단에서 명찰까지, 한 번에.',
     stepOpen: '이 단계 사용법 보기',
     contact: '오류를 발견했거나 바라는 기능이 있으면 알려 주세요',
     contactSubject: '[네임필] 문의',

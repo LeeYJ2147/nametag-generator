@@ -45,7 +45,7 @@ export const zhHant: Strings = {
     resume: '繼續上次',
     startOver: '重新開始',
     tutorial: '看看怎麼用',
-    stepsTitle: '五步，直接列印。',
+    stepsTitle: '從名單到名牌，一氣呵成。',
     stepOpen: '查看這一步的用法',
     contact: '發現問題或想要新功能？歡迎告訴我們',
     contactSubject: '[NameFill] 意見回饋',

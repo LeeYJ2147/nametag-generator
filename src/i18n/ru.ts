@@ -58,7 +58,7 @@ export const ru: Strings = {
     resume: 'Продолжить',
     startOver: 'Начать заново',
     tutorial: 'Как это работает',
-    stepsTitle: 'Пять шагов — и можно печатать.',
+    stepsTitle: 'От списка до бейджей — за один подход.',
     stepOpen: 'посмотреть, как работает этот шаг',
     contact: 'Нашли ошибку или чего-то не хватает? Напишите нам',
     contactSubject: '[NameFill] Отзыв',

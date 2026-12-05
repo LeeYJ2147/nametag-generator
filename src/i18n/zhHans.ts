@@ -45,7 +45,7 @@ export const zhHans: Strings = {
     resume: '继续上次',
     startOver: '重新开始',
     tutorial: '看看怎么用',
-    stepsTitle: '五步，直接打印。',
+    stepsTitle: '从名单到胸牌，一气呵成。',
     stepOpen: '查看这一步的用法',
     contact: '发现问题或想要新功能？欢迎告诉我们',
     contactSubject: '[NameFill] 意见反馈',
