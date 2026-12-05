@@ -305,7 +305,9 @@ function UseCases({ onPick }: { onPick: (t: DesignTemplate, brand: Brand) => voi
                     project={project}
                     row={sh.row}
                     width={TAG_W}
-                    className="h-auto max-w-full rounded-[4px] shadow-[0_1px_2px_rgba(0,0,0,0.08),0_10px_28px_rgba(0,0,0,0.12)] transition-transform duration-300 ease-out group-hover/card:scale-[1.03]"
+                    // on a phone the card is narrower than the tag: shrink it whole, keeping its shape (the inline size would squash it)
+                    style={{ maxWidth: '100%', height: 'auto' }}
+                    className="rounded-[4px] shadow-[0_1px_2px_rgba(0,0,0,0.08),0_10px_28px_rgba(0,0,0,0.12)] transition-transform duration-300 ease-out group-hover/card:scale-[1.03]"
                   />
                 </span>
                 <span className="mt-4 block text-[16px] font-semibold text-ink max-sm:mt-2 max-sm:text-[14px]">{s.tpl.names[t.id]}</span>
