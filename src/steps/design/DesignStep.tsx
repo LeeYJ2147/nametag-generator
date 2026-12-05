@@ -323,7 +323,7 @@ function TextTool() {
     <>
       {cols.length ? (
         <>
-          <BigTile icon={<WandSparkles size={18} />} title={s.design.quickLayout} sub={layoutCols.join(' · ')} onClick={() => quickLayout(layoutCols)} />
+          <BigTile icon={<WandSparkles size={18} />} title={s.design.quickLayout} sub={layoutCols.join(', ')} onClick={() => quickLayout(layoutCols)} />
           <PanelLabel>{s.design.fromList}</PanelLabel>
           <div className="flex flex-wrap gap-1.5">
             {cols.map((c) => (
@@ -564,7 +564,7 @@ function Layers_() {
               ) : (
                 <span className="min-w-0 flex-1 truncate text-[13px]">
                   {el.name}
-                  {el.condition && <span className="ml-1 text-[11px] text-muted">· {s.design.condTag}</span>}
+                  {el.condition && <span className="ml-1.5 text-[11px] text-muted">{s.design.condTag}</span>}
                 </span>
               )}
               <span className={cx('flex', !el.locked && !el.hidden && 'invisible group-hover:visible')}>
@@ -671,7 +671,7 @@ function CanvasBar() {
     return `${i + 1}. ${firstCols
       .map((c) => r[c])
       .filter(Boolean)
-      .join(' · ')}`
+      .join(', ')}`
   }
   const narrow = useNarrow()
   const zoomStep = (dir: 1 | -1) => {

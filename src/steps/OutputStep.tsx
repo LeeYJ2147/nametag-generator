@@ -306,7 +306,7 @@ function Checks() {
                   <span className={cx('font-medium', w.kind === 'shrunk' ? 'text-warn' : 'text-danger')}>{label[w.kind]}</span>
                   <span className="block truncate text-muted">
                     {who} {w.element}
-                    {w.detail ? ` · ${w.detail}` : ''}
+                    {w.detail ? `: ${w.detail}` : ''}
                   </span>
                 </span>
                 {w.at ? (

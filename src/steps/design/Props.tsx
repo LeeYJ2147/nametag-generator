@@ -579,7 +579,7 @@ function ImageProps({ el, patch }: { el: ImageEl; patch: Patch<ImageEl> }) {
           </Button>
         )}
       </Section>
-      <Group title={changed ? `${s.design.adjust} · ${changed}` : s.design.adjust} open>
+      <Group title={changed ? `${s.design.adjust} (${changed})` : s.design.adjust} open>
         {adj('brightness', s.design.brightness, -100, 100)}
         {adj('contrast', s.design.contrast, -100, 100)}
         {adj('saturation', s.design.saturation, -100, 100)}
@@ -655,7 +655,7 @@ function ConditionProps({ el, patch }: { el: El; patch: Patch<El> }) {
   ]
   if (!data.columns.length && !c) return null
   return (
-    <Group title={c ? `${s.design.condition} · ${s.design.on}` : s.design.condition} info={s.design.conditionHint} open={!!c}>
+    <Group title={c ? `${s.design.condition} (${s.design.on})` : s.design.condition} info={s.design.conditionHint} open={!!c}>
       <Switch
         checked={!!c}
         onChange={(v) => patch((e) => void (e.condition = v ? { column: data.columns[0] ?? '', op: 'eq', value: '' } : null))}

@@ -145,7 +145,7 @@ export function LayoutStep() {
                     <GridThumb cols={f.cols} rows={f.rows} cellW={footprint(unit, f.rotated).w} cellH={footprint(unit, f.rotated).h} on={sheet.rotateCells === f.rotated} />
                     <span className={cx('mt-2 text-[15px] font-bold', sheet.rotateCells === f.rotated && 'text-accent')}>{s.layout.optionCount(f.count)}</span>
                     <span className="text-[12px] text-sub">
-                      {s.layout.optionGrid(f.cols, f.rows)} · {f.rotated ? s.layout.rotated : s.layout.notRotated}
+                      {s.layout.optionGrid(f.cols, f.rows)}, {f.rotated ? s.layout.rotated : s.layout.notRotated}
                     </span>
                   </button>
                 ))}
@@ -329,7 +329,7 @@ function CountMode() {
                 <span className="block font-semibold">{s.layout.countOption(o.tagW, o.tagH)}</span>
                 <span className="block text-[12px] text-sub">
                   {s.layout.optionGrid(o.cols, o.rows)}
-                  {o.rotated && ` · ${s.layout.rotated}`}
+                  {o.rotated && `, ${s.layout.rotated}`}
                 </span>
               </span>
             </button>

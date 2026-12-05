@@ -171,7 +171,7 @@ function Preview({ pending, onDone }: { pending: Pending; onDone: () => void }) 
               setSheetIdx(i)
               setHeader(guessHeaderRow(pending.sheets[i].grid))
             }}
-            options={pending.sheets.map((sh, i) => ({ value: i, label: `${s.data.sheet} · ${sh.name} (${sh.grid.length})` }))}
+            options={pending.sheets.map((sh, i) => ({ value: i, label: `${s.data.sheet} ${sh.name} (${sh.grid.length})` }))}
           />
         )}
         <div className="ml-auto flex gap-2">

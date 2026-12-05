@@ -3,6 +3,13 @@ import { defaultFamily } from '../lib/fonts'
 import type { El, ShapeEl } from './types'
 import { circle, INK, mix, PAPER, photo, qr, rect, serif, SUB, text, tok, type Build, type Ctx, type DesignTemplate } from './designTemplates'
 
+/** title and team on one line, the way people write it: "기획팀 팀장" in Korean, Chinese and Japanese, "Manager, Planning" elsewhere */
+function roleLine(title: string | null, org: string | null): string {
+  const east = /^(ko|ja|zh)/.test(lang)
+  const parts = (east ? [org, title] : [title, org]).filter(Boolean).map((k) => tok(k!))
+  return parts.join(east ? ' ' : ', ')
+}
+
 // Quiet, printed-stationery designs: a white card, lots of air, one band or rule
 // in the brand colour, the name large, small letter-spaced lines for the rest.
 // Their backs are one of two kinds:
@@ -165,7 +172,7 @@ function contactBack(
   const org = field(cx, 'org')
   const email = field(cx, 'email')
   const els: El[] = [...(o.deco ?? [])]
-  const line = [title, org].filter(Boolean).map((k) => tok(k!)).join('  ·  ')
+  const line = roleLine(title, org)
   const onWhite = !o.background || o.background === PAPER
   const tile = (x: number, y: number, q: number) => {
     const pad = q * 0.08
@@ -287,7 +294,7 @@ const CLEAN: { id: string; cat: string; tags: string[]; build: Build; back: Buil
         label(P().greet, s.tpl.hello, mx, mid - nameH / 2 - u * 0.085, w, u * 0.06, INK, { weight: 800, tracking: 60, latin: /^[A-Z ]+$/.test(s.tpl.hello) }),
       ]
       if (name) els.push(text(name, tok(name), mx, mid - nameH / 2, w, nameH, { color: INK, weight: 400, family: serif() }))
-      const line = [title, org].filter(Boolean).map((k) => tok(k!)).join('  ·  ')
+      const line = roleLine(title, org)
       if (line) els.push(label(title ?? org!, line, mx, mid + nameH / 2 + u * 0.03, w, u * 0.04, INK, { weight: 600, tracking: 160 }))
       els.push(label(P().event, s.tpl.event, mx, H - m - u * 0.085, w, u * 0.038, c.mainText, { weight: 600, tracking: 240 }))
       return { background: WARM, elements: els }
@@ -414,7 +421,7 @@ const CLEAN: { id: string; cat: string; tags: string[]; build: Build; back: Buil
       const ny = H * (cx.land ? 0.6 : 0.57)
       const nh = H * (cx.land ? 0.15 : 0.085)
       if (name) els.push(text(name, tok(name), mx, ny, w, nh, { color: ink, weight: 400, align: 'left', tracking: 40 }))
-      const line = [title, org].filter(Boolean).map((k) => tok(k!)).join('  ·  ')
+      const line = roleLine(title, org)
       if (line) els.push(label(title ?? org!, line, mx, ny + nh + u * 0.02, w, u * 0.042, c.accent, { align: 'left', weight: 600, tracking: 140 }))
       els.push(label(P().event, s.tpl.event, mx, H * (cx.land ? 0.86 : 0.8), w, u * 0.04, ink, { align: 'left', weight: 500, tracking: 200 }))
       return { background: bg, elements: els }

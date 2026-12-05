@@ -393,7 +393,7 @@ function SceneOutput() {
     <>
       <Panel x={22} y={16} w={56} h={68} className="flex flex-col items-center justify-center gap-1">
         <p className="text-[15px] font-bold">{s.layout.summary(8, 2, false)}</p>
-        <p className="text-[11px] text-sub">A4 · {s.layout.perPage(4)}</p>
+        <p className="text-[11px] text-sub">A4, {s.layout.perPage(4)}</p>
         <div className="mt-4 flex h-9 w-[46%] items-center justify-center rounded-lg bg-accent text-[12px] font-semibold text-white">{s.output.pdf}</div>
       </Panel>
       {/* download icon in the corner, like a browser's downloads button */}

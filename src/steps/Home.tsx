@@ -8,6 +8,7 @@ import { useStore, type Step } from '../store/useStore'
 import { Button, cx } from '../components/ui'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { SceneThumb } from '../components/Tutorial'
+import { HomeFaq } from '../components/HomeFaq'
 import { FaceCanvas } from '../components/FaceCanvas'
 import { usePreload } from '../lib/hooks'
 import { defaultSpec, newProject } from '../model/defaults'
@@ -173,6 +174,8 @@ export function Home() {
 
         <UseCases onPick={startWith} />
 
+        <HomeFaq />
+
         <div className="reveal flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line py-6 text-[13px] text-muted">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Mail size={14} />
@@ -293,7 +296,7 @@ function UseCases({ onPick }: { onPick: (t: DesignTemplate, brand: Brand) => voi
                 key={t.id}
                 type="button"
                 onClick={() => onPick(t, sh.brand)}
-                aria-label={`${s.tpl.names[t.id]} · ${s.uses.start}`}
+                aria-label={`${s.tpl.names[t.id]}, ${s.uses.start}`}
                 className="group/card flex h-[340px] w-[280px] shrink-0 snap-start flex-col rounded-3xl bg-panel p-6 text-left transition-[translate,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(0,0,0,0.10)] max-sm:h-[240px] max-sm:w-[220px] max-sm:p-4"
               >
                 <span className="flex flex-1 items-center justify-center">
@@ -336,18 +339,50 @@ function Shelf({ title, hook, children }: { title: string; hook: string; childre
     window.addEventListener('resize', measure)
     return () => window.removeEventListener('resize', measure)
   }, [])
+  // the arrows glide the row about a screen's width, easing in and out, and stop with a card lined up under the heading.
+  // Snapping is paused while it glides, otherwise the browser would cut the motion short.
+  const glide = useRef(0)
   const move = (dir: 1 | -1) => {
     const el = row.current
     if (!el) return
-    const rtl = getComputedStyle(el).direction === 'rtl' ? -1 : 1
-    el.scrollBy({ left: dir * rtl * el.clientWidth * 0.75, behavior: 'smooth' })
+    const rtl = getComputedStyle(el).direction === 'rtl'
+    const max = el.scrollWidth - el.clientWidth
+    const [lo, hi] = rtl ? [-max, 0] : [0, max]
+    const from = el.scrollLeft
+    const want = from + dir * (rtl ? -1 : 1) * el.clientWidth * 0.75
+    // the card start nearest to where a screen's width would land
+    const box = el.getBoundingClientRect()
+    const line = rtl ? box.right - gutter : box.left + gutter
+    let to = want
+    let best = Infinity
+    for (const c of el.children) {
+      const r = c.getBoundingClientRect()
+      const at = from + (rtl ? r.right - line : r.left - line)
+      if (Math.abs(at - want) < best) [best, to] = [Math.abs(at - want), at]
+    }
+    to = Math.min(hi, Math.max(lo, to))
+    cancelAnimationFrame(glide.current)
+    el.style.scrollSnapType = 'none'
+    const t0 = performance.now()
+    const ms = 700
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / ms)
+      el.scrollLeft = from + (to - from) * ease(t)
+      if (t < 1) glide.current = requestAnimationFrame(step)
+      else el.style.scrollSnapType = ''
+    }
+    glide.current = requestAnimationFrame(step)
   }
   const arrow = 'flex h-9 w-9 items-center justify-center rounded-full bg-panel text-ink transition-[background-color,opacity] hover:bg-panel-2 disabled:opacity-30 disabled:hover:bg-panel'
   return (
     <div className="reveal">
       <div className="flex items-end gap-6">
         <h3 className="text-[26px] leading-[1.3] font-bold tracking-[-0.03em] text-balance max-sm:text-[21px]">
-          <span className="text-ink">{title}.</span> <span className="text-muted">{hook.replace(/\n/g, ' ')}</span>
+          {/* one line on wide screens; on a phone the situation and the hook each get their own line, so nothing breaks mid-phrase */}
+          <span className="text-ink max-sm:block">{title}.</span>
+          <span className="max-sm:hidden"> </span>
+          <span className="text-muted max-sm:mt-0.5 max-sm:block">{hook.replace(/\n/g, ' ')}</span>
         </h3>
         <span className="ml-auto flex shrink-0 gap-2 max-md:hidden">
           <button type="button" aria-label={s.uses.prev} disabled={ends.start} onClick={() => move(-1)} className={arrow}>
@@ -415,7 +450,7 @@ function StepCard({ index, name, hint, onOpen, delay }: { index: number; name: s
     >
       <button
         type="button"
-        aria-label={`${name} · ${s.home.stepOpen}`}
+        aria-label={`${name}, ${s.home.stepOpen}`}
         onClick={onOpen}
         onPointerEnter={() => setHover(true)}
         onPointerLeave={() => setHover(false)}
