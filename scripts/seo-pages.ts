@@ -77,6 +77,15 @@ export function seoPages(site: string, offline: boolean): Plugin {
       inLanguage: id,
       mainEntity: t.seo.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
     }
+    // the steps, for answers to "how do I make name tags from a list" (AI Overviews and Gemini read these)
+    const howTo = {
+      '@context': 'https://schema.org',
+      '@type': 'HowTo',
+      name: t.home.stepsTitle,
+      inLanguage: id,
+      tool: { '@type': 'HowToTool', name: t.app.brand.join('') },
+      step: t.app.steps.map((name, i) => ({ '@type': 'HowToStep', position: i + 1, name, text: t.app.stepHints[i] })),
+    }
     // the site name and logo search results show next to the address (read from the main page only)
     const site_ = {
       '@context': 'https://schema.org',
@@ -97,6 +106,8 @@ export function seoPages(site: string, offline: boolean): Plugin {
       id === MAIN ? '' : '<base href="../" />',
       `<title>${title}</title>`,
       `<meta name="description" content="${description}" />`,
+      // lets search engines quote long passages and show the large preview image (AI answers quote whole FAQ answers)
+      '<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />',
       `<link rel="canonical" href="${url(id)}" />`,
       ...alternates,
       '<meta property="og:type" content="website" />',
@@ -119,6 +130,7 @@ export function seoPages(site: string, offline: boolean): Plugin {
       id === MAIN ? json(org) : '',
       json(app),
       json(faq),
+      json(howTo),
     ]
       .filter(Boolean)
       .join('\n    ')
